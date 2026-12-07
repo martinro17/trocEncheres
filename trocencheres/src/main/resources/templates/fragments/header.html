@@ -1,0 +1,44 @@
+<header class="site-header"
+		xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+		th:fragment="header">
+		<div>
+			<a class="logo" th:href="@{/}"> 
+				<img th:src="@{/images/logo.png}"
+					 alt="Logo">
+			</a>
+		</div>
+
+		<div>
+			<nav class="nav-links">
+				<!-- Visible par tout le monde -->
+				<a th:href="@{/}">Accueil</a>
+
+				<!-- Visible uniquement si connecté -->
+				<div sec:authorize="isAuthenticated()">
+					<a th:href="@{/vendre}">Vendre un article</a>
+					<a th:href="@{/profil}">Mon profil</a>
+				</div>
+					
+				<!-- Visible uniquement pour les administrateurs -->
+				<div sec:authorize="hasRole('ADMIN')">
+					<a th:href="@{/admin}">Administration</a>
+				</div>
+
+				<!-- Visible uniquement si déconnecté -->
+				<div sec:authorize="isAnonymous()">
+					<a th:href="@{/connexion}">Se connecter</a> <a
+					   th:href="@{/inscription}">S'inscrire</a>
+				</div>
+			</nav>
+
+			<div class="encart">
+				<p>Date</p>
+				<div sec:authorize="isAuthenticated()">
+			        <p>Pseudo du participant</p>
+			        <p>Solde de points</p>
+			    </div>
+			</div>
+		</div>
+
+</header>
+
