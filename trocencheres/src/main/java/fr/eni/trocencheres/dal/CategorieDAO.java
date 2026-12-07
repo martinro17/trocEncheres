@@ -1,0 +1,9 @@
+package fr.eni.trocencheres.dal;
+
+public interface CategorieDAO {
+   void save(Categorie categorie);
+   Categorie findById(long id);
+   Categorie findByLibelle(String libelle);
+   List<Categorie> findAll();
+   void deleteById(long id);
+}
