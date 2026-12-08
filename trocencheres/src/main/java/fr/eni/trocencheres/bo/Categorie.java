@@ -6,11 +6,15 @@ public class Categorie {
 
     public Categorie() {
     }
-
-    public Categorie(long id, String libelle) {
-        this.id = id;
-        this.libelle = libelle;
-    }
+    
+	public Categorie(long id, String libelle) {
+		this.id = id;
+		this.libelle = libelle;
+	}
+	
+    public Categorie(String libelle) {
+		this.libelle = libelle;
+	}
 
     public long getId() {
         return id;
@@ -32,5 +36,7 @@ public class Categorie {
     public String toString() {
         return "Categorie[id=" + id + ", libelle=" + libelle + "]";
     }
+
+}
 
 }
