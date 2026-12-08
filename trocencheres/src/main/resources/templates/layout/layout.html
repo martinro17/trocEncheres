@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+	th:fragment="layout(titrePage, contenuPage, ressourcesSupp)">
+
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="description"
+		content="Bienvenue sur Troc-Enchères, proposé par l'Association Les objets sont nos amis">
+	
+	<title th:replace="${titrePage}">TrocEncheres</title>
+	
+	<link rel="stylesheet" th:href="@{/css/style.css}">
+	
+	<!--  Ressources supplémentaires -->
+	<th:block th:replace="${ressourcesSupp}"></th:block>
+
+</head>
+
+<body>
+	<!-- Fragment header -->
+	<header th:replace="~{fragments/header :: header}"></header>
+
+	<main th:replace="${contenuPage}">
+		<!-- Contenu spécifique de chaque page -->
+	</main>
+
+	<!-- Fragment footer -->
+	<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>
