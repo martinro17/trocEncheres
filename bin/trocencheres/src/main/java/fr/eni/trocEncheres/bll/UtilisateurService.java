@@ -1,0 +1,148 @@
+package fr.eni.trocEncheres.bll;
+
+
+import org.springframework.security.crypto.factory.PasswordEncoderFactories;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+import fr.eni.trocEncheres.bo.Utilisateur;
+import fr.eni.trocencheres.dal.UtilisateurDAO;
+
+@Service
+public class UtilisateurService {
+
+    //Points offerts à chaque inscription. 
+    public static final int CREDIT_INITIAL = 10;
+
+    private static final int MOT_DE_PASSE_MIN = 8;
+    private static final int MOT_DE_PASSE_MAX = 20;
+
+    private final UtilisateurDAO utilisateurDAO;
+
+    private final PasswordEncoder passwordEncoder = PasswordEncoderFactories.createDelegatingPasswordEncoder();
+
+    public UtilisateurService(UtilisateurDAO utilisateurDAO) {
+        this.utilisateurDAO = utilisateurDAO;
+    }
+
+    //Inscription : contrôles, mot de passe chiffré, 10 points offerts.
+    public void inscrire(Utilisateur utilisateur) {
+        if (utilisateur == null) {
+            throw new BusinessException("Les informations de l'utilisateur sont obligatoires.");
+        }
+        verifierRempli(utilisateur.getPseudo(), "Le pseudo est obligatoire.");
+        verifierRempli(utilisateur.getEmail(), "L'email est obligatoire.");
+
+        if (utilisateurDAO.existsByPseudo(utilisateur.getPseudo())) {
+            throw new BusinessException("Ce pseudo est déjà utilisé.");
+        }
+        if (utilisateurDAO.existsByEmail(utilisateur.getEmail())) {
+            throw new BusinessException("Cet email est déjà utilisé.");
+        }
+
+        verifierMotDePasse(utilisateur.getMotDePasse());
+
+        // On ne stocke jamais le mot de passe en clair.
+        utilisateur.setMotDePasse(passwordEncoder.encode(utilisateur.getMotDePasse()));
+        utilisateur.setCredit(CREDIT_INITIAL);
+        utilisateur.setAdmin(false);
+
+        utilisateurDAO.save(utilisateur);
+    }
+
+    //Affichage d'un profil (le sien, ou celui d'un vendeur).
+    public Utilisateur consulterProfil(String pseudo) {
+        Utilisateur utilisateur = utilisateurDAO.findByPseudo(pseudo);
+        if (utilisateur == null) {
+            throw new BusinessException("Utilisateur introuvable.");
+        }
+        return utilisateur;
+    }
+
+    
+     //Modification de son profil.
+     //Le mot de passe n'est modifié que s'il est renseigné.
+     
+    public void modifierProfil(String pseudoActuel, Utilisateur donnees) {
+        Utilisateur existant = consulterProfil(pseudoActuel);
+
+        verifierRempli(donnees.getPseudo(), "Le pseudo est obligatoire.");
+        verifierRempli(donnees.getEmail(), "L'email est obligatoire.");
+
+        if (!donnees.getPseudo().equals(existant.getPseudo())
+                && utilisateurDAO.existsByPseudo(donnees.getPseudo())) {
+            throw new BusinessException("Ce pseudo est déjà utilisé.");
+        }
+        if (!donnees.getEmail().equals(existant.getEmail())
+                && utilisateurDAO.existsByEmail(donnees.getEmail())) {
+            throw new BusinessException("Cet email est déjà utilisé.");
+        }
+
+        if (donnees.getMotDePasse() != null && !donnees.getMotDePasse().isBlank()) {
+            verifierMotDePasse(donnees.getMotDePasse());
+            existant.setMotDePasse(passwordEncoder.encode(donnees.getMotDePasse()));
+        }
+
+        existant.setPseudo(donnees.getPseudo());
+        existant.setNom(donnees.getNom());
+        existant.setPrenom(donnees.getPrenom());
+        existant.setEmail(donnees.getEmail());
+        existant.setTelephone(donnees.getTelephone());
+        existant.setAdresse(donnees.getAdresse());
+
+        utilisateurDAO.save(existant);
+    }
+
+    
+     //Créditer le compte
+     
+    public void crediterSolde(String pseudo, int points) {
+        if (points <= 0) {
+            throw new BusinessException("Le nombre de points à acheter doit être positif.");
+        }
+        Utilisateur utilisateur = consulterProfil(pseudo);
+        utilisateur.setCredit(utilisateur.getCredit() + points);
+        utilisateurDAO.save(utilisateur);
+    }
+
+    // Contrôles
+
+    private void verifierRempli(String valeur, String message) {
+        if (valeur == null || valeur.isBlank()) {
+            throw new BusinessException(message);
+        }
+    }
+
+    // 8 à 20 caractères, au moins une majuscule, un chiffre et un caractère spécial. 
+    private void verifierMotDePasse(String motDePasse) {
+        if (motDePasse == null
+                || motDePasse.length() < MOT_DE_PASSE_MIN
+                || motDePasse.length() > MOT_DE_PASSE_MAX) {
+            throw new BusinessException(
+                    "Le mot de passe doit contenir entre " + MOT_DE_PASSE_MIN + " et " + MOT_DE_PASSE_MAX + " caractères.");
+        }
+
+        boolean majuscule = false;
+        boolean chiffre = false;
+        boolean special = false;
+        for (char c : motDePasse.toCharArray()) {
+            if (Character.isUpperCase(c)) {
+                majuscule = true;
+            } else if (Character.isDigit(c)) {
+                chiffre = true;
+            } else if (!Character.isLetter(c) && !Character.isWhitespace(c)) {
+                special = true;
+            }
+        }
+
+        if (!majuscule) {
+            throw new BusinessException("Le mot de passe doit contenir au moins une majuscule.");
+        }
+        if (!chiffre) {
+            throw new BusinessException("Le mot de passe doit contenir au moins un chiffre.");
+        }
+        if (!special) {
+            throw new BusinessException("Le mot de passe doit contenir au moins un caractère spécial.");
+        }
+    }
+}
