@@ -1,4 +1,4 @@
-package fr.eni.trocEncheres.bo;
+package fr.eni.trocencheres.bo;
 
 public class Categorie {
     private long id;
@@ -6,11 +6,11 @@ public class Categorie {
 
     public Categorie() {
     }
-    
+
     public Categorie(long id, String libelle) {
-		this.id = id;
-		this.libelle = libelle;
-	}
+        this.id = id;
+        this.libelle = libelle;
+    }
 
     public long getId() {
         return id;
@@ -32,6 +32,5 @@ public class Categorie {
     public String toString() {
         return "Categorie[id=" + id + ", libelle=" + libelle + "]";
     }
-	
-}
 
+}

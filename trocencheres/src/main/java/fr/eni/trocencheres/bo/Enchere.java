@@ -1,22 +1,22 @@
-package fr.eni.trocEncheres.bo;
+package fr.eni.trocencheres.bo;
 
 import java.time.LocalDateTime;
 
 public class Enchere {
-	private LocalDateTime date;
+    private LocalDateTime date;
     private int montant;
     private Utilisateur acquereur;
     private ArticleAVendre articleAVendre;
 
     public Enchere() {
     }
-    
+
     public Enchere(LocalDateTime date, int montant, Utilisateur acquereur, ArticleAVendre articleAVendre) {
-		this.date = date;
-		this.montant = montant;
-		this.acquereur = acquereur;
-		this.articleAVendre = articleAVendre;
-	}
+        this.date = date;
+        this.montant = montant;
+        this.acquereur = acquereur;
+        this.articleAVendre = articleAVendre;
+    }
 
     public LocalDateTime getDate() {
         return date;

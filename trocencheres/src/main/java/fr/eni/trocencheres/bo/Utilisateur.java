@@ -1,106 +1,107 @@
-package fr.eni.trocEncheres.bo;
+package fr.eni.trocencheres.bo;
 
 public class Utilisateur {
-	  	private String pseudo;
-	    private String nom;
-	    private String prenom;
-	    private String email;
-	    private String telephone;
-	    private String motDePasse;
-	    private int credit;
-	    private boolean admin;
-	    private Adresse adresse;
+    private String pseudo;
+    private String nom;
+    private String prenom;
+    private String email;
+    private String telephone;
+    private String motDePasse;
+    private int credit;
+    private boolean admin;
+    private Adresse adresse;
 
-	    public Utilisateur() {
-	    }
-	    
-		public Utilisateur(String pseudo, String nom, String prenom, String email, String telephone, String motDePasse,
-				int credit, boolean admin, Adresse adresse) {
-			this.pseudo = pseudo;
-			this.nom = nom;
-			this.prenom = prenom;
-			this.email = email;
-			this.telephone = telephone;
-			this.motDePasse = motDePasse;
-			this.credit = credit;
-			this.admin = admin;
-			this.adresse = adresse;
-		}
+    public Utilisateur() {
+    }
 
-	    public String getPseudo() {
-	        return pseudo;
-	    }
+    public Utilisateur(String pseudo, String nom, String prenom, String email, String telephone, String motDePasse,
+            int credit, boolean admin, Adresse adresse) {
+        this.pseudo = pseudo;
+        this.nom = nom;
+        this.prenom = prenom;
+        this.email = email;
+        this.telephone = telephone;
+        this.motDePasse = motDePasse;
+        this.credit = credit;
+        this.admin = admin;
+        this.adresse = adresse;
+    }
 
-	    public void setPseudo(String pseudo) {
-	        this.pseudo = pseudo;
-	    }
+    public String getPseudo() {
+        return pseudo;
+    }
 
-	    public String getNom() {
-	        return nom;
-	    }
+    public void setPseudo(String pseudo) {
+        this.pseudo = pseudo;
+    }
 
-	    public void setNom(String nom) {
-	        this.nom = nom;
-	    }
+    public String getNom() {
+        return nom;
+    }
 
-	    public String getPrenom() {
-	        return prenom;
-	    }
+    public void setNom(String nom) {
+        this.nom = nom;
+    }
 
-	    public void setPrenom(String prenom) {
-	        this.prenom = prenom;
-	    }
+    public String getPrenom() {
+        return prenom;
+    }
 
-	    public String getEmail() {
-	        return email;
-	    }
+    public void setPrenom(String prenom) {
+        this.prenom = prenom;
+    }
 
-	    public void setEmail(String email) {
-	        this.email = email;
-	    }
+    public String getEmail() {
+        return email;
+    }
 
-	    public String getTelephone() {
-	        return telephone;
-	    }
+    public void setEmail(String email) {
+        this.email = email;
+    }
 
-	    public void setTelephone(String telephone) {
-	        this.telephone = telephone;
-	    }
+    public String getTelephone() {
+        return telephone;
+    }
 
-	    public String getMotDePasse() {
-	        return motDePasse;
-	    }
+    public void setTelephone(String telephone) {
+        this.telephone = telephone;
+    }
 
-	    public void setMotDePasse(String motDePasse) {
-	        this.motDePasse = motDePasse;
-	    }
+    public String getMotDePasse() {
+        return motDePasse;
+    }
 
-	    public int getCredit() {
-	        return credit;
-	    }
+    public void setMotDePasse(String motDePasse) {
+        this.motDePasse = motDePasse;
+    }
 
-	    public void setCredit(int credit) {
-	        this.credit = credit;
-	    }
+    public int getCredit() {
+        return credit;
+    }
 
-	    public boolean isAdmin() {
-	        return admin;
-	    }
+    public void setCredit(int credit) {
+        this.credit = credit;
+    }
 
-	    public void setAdmin(boolean admin) {
-	        this.admin = admin;
-	    }
+    public boolean isAdmin() {
+        return admin;
+    }
 
-	    public Adresse getAdresse() {
-	        return adresse;
-	    }
+    public void setAdmin(boolean admin) {
+        this.admin = admin;
+    }
 
-	    public void setAdresse(Adresse adresse) {
-	        this.adresse = adresse;
-	    }
+    public Adresse getAdresse() {
+        return adresse;
+    }
 
-	    @Override
-	    public String toString() {
-	        return "Utilisateur[pseudo=" + pseudo + ", nom=" + nom + ", prenom=" + prenom + ", email=" + email + ", telephone=" + telephone + ", credit=" + credit + ", admin=" + admin + "]";
-	    }
+    public void setAdresse(Adresse adresse) {
+        this.adresse = adresse;
+    }
+
+    @Override
+    public String toString() {
+        return "Utilisateur[pseudo=" + pseudo + ", nom=" + nom + ", prenom=" + prenom + ", email=" + email
+                + ", telephone=" + telephone + ", credit=" + credit + ", admin=" + admin + "]";
+    }
 }
