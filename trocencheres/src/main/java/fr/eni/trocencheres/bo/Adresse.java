@@ -9,8 +9,14 @@ public class Adresse {
 	    public Adresse() {
 	    }
 	    
-		public Adresse(long id, String rue, String codePostal, String ville) {
+	    public Adresse(long id, String rue, String codePostal, String ville) {
 			this.id = id;
+			this.rue = rue;
+			this.codePostal = codePostal;
+			this.ville = ville;
+		}
+	    
+		public Adresse(String rue, String codePostal, String ville) {
 			this.rue = rue;
 			this.codePostal = codePostal;
 			this.ville = ville;

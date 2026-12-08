@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ArticleAVendre {
-	  private long id;
+	    private long id;
 	    private String nom;
 	    private String description;
 	    private LocalDate dateDebutEncheres;
@@ -21,10 +21,26 @@ public class ArticleAVendre {
 	    public ArticleAVendre() {
 	    }
 	    
-	    public ArticleAVendre(long id, String nom, String description, LocalDate dateDebutEncheres,
+		public ArticleAVendre(long id, String nom, String description, LocalDate dateDebutEncheres,
 				LocalDate dateFinEncheres, int statut, int prixInitial, int prixVente, Categorie categorie,
 				Adresse retrait, Utilisateur vendeur, List<Enchere> encheres) {
 			this.id = id;
+			this.nom = nom;
+			this.description = description;
+			this.dateDebutEncheres = dateDebutEncheres;
+			this.dateFinEncheres = dateFinEncheres;
+			this.statut = statut;
+			this.prixInitial = prixInitial;
+			this.prixVente = prixVente;
+			this.categorie = categorie;
+			this.retrait = retrait;
+			this.vendeur = vendeur;
+			this.encheres = encheres;
+		}	
+	    
+	    public ArticleAVendre(String nom, String description, LocalDate dateDebutEncheres,
+				LocalDate dateFinEncheres, int statut, int prixInitial, int prixVente, Categorie categorie,
+				Adresse retrait, Utilisateur vendeur, List<Enchere> encheres) {
 			this.nom = nom;
 			this.description = description;
 			this.dateDebutEncheres = dateDebutEncheres;
@@ -137,5 +153,6 @@ public class ArticleAVendre {
 	    @Override
 	    public String toString() {
 	        return "ArticleAVendre[id=" + id + ", nom=" + nom + ", description=" + description + ", dateDebutEncheres=" + dateDebutEncheres + ", dateFinEncheres=" + dateFinEncheres + ", statut=" + statut + ", prixInitial=" + prixInitial + ", prixVente=" + prixVente + "]";
-	    }	
+	    }
+
 }
