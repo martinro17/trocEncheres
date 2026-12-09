@@ -1,4 +1,4 @@
-package fr.eni.trocEncheres.bo;
+package fr.eni.trocencheres.bo;
 
 public class Categorie {
     private long id;
