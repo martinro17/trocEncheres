@@ -1,5 +1,8 @@
 package fr.eni.trocencheres.controller;
 
+import java.security.Principal;
+import java.util.Objects;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -7,79 +10,143 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
+import fr.eni.trocencheres.bo.Adresse;
 import fr.eni.trocencheres.bo.Utilisateur;
 import jakarta.validation.Valid;
 
 @Controller
 public class UtilisateurController {
 
-	private final UtilisateurService utilisateurService;
-
-	public UtilisateurController(UtilisateurService utilisateurService) {
-		this.utilisateurService = utilisateurService;
-	}
-
+	/*
+	 * private final UtilisateurService utilisateurService;
+	 * 
+	 * public UtilisateurController(UtilisateurService utilisateurService) {
+	 * this.utilisateurService = utilisateurService; }
+	 */
+	 
+	
 	@GetMapping("/inscription")
-	public String afficherInscription() {
+	public String afficherInscription(Model model) {
+
+		Utilisateur utilisateur = new Utilisateur();
+		utilisateur.setAdresse(new Adresse());
+
+		model.addAttribute("utilisateur", utilisateur);
 
 		return "inscription";
 	}
 
-	@PostMapping("/inscription")
-	public String inscrireUtilisateur(@ModelAttribute Utilisateur utilisateur, Model model) {
-
-		// Vérifier nom méthode service
-		try {
-			utilisateurService.inscrireUtilisateur(utilisateur);
-			return "redirect:/connexion";
-
-		} catch (PseudoDejaUtiliseException e) {
-			model.addAttribute("erreur", "Ce pseudo est déjà utilisé.");
-			return "inscription";
+	
+	@PostMapping("/inscription") 
+	public String inscrireUtilisateur(
+		@Valid @ModelAttribute("utilisateur") Utilisateur utilisateur, BindingResult
+		bindingResult, @RequestParam("confirmation") String confirmation, Model model) {
+	  
+		if(bindingResult.hasErrors()) { 
+			return "inscription"; 
 		}
+		  
+		if (!Objects.equals(utilisateur.getMotDePasse(), confirmation)) {
+			model.addAttribute("erreur", "Les mots de passe ne correspondent pas");
+		    return "inscription"; 
+		} 
+		
+		try { 
+			utilisateurService.inscrireUtilisateur(utilisateur); 
+			return "redirect:/login"; 
+			} 
+		// TODO : Vérifier noms exceptions 
+		catch (PseudoDejaUtiliseException e) { 
+			model.addAttribute("erreurPseudo", "Ce pseudo est déjà utilisé."); 
+			return "inscription"; 
+		}
+		catch (EmailDejaUtiliseException e) {
+			model.addAttribute("erreurEmail", "Cet email est déjà utilisé.");
+			return "inscription"; 
+		}
+	}
+	 
+
+	@GetMapping("/login")
+	public String afficherLogin() {
+		return "login";
 	}
 
 	@GetMapping("/profil")
-	public String afficherProfil() {
+	public String afficherProfil(Model model) {
+
+		// TODO : Vérifier nom méthode service
+		Utilisateur utilisateur = utilisateurService.recupererProfilConnecte();
+		model.addAttribute("utilisateur", utilisateur);
 
 		return "profil";
 	}
 
+	@PostMapping("/profil")
+	public String modifierProfil(
+			@Valid @ModelAttribute("utilisateur") Utilisateur utilisateur, 
+			BindingResult bindingResult,
+			Model model) {
+		
+		if (bindingResult.hasErrors()) {
+			return "profil";
+		}
+
+		// TODO : Vérifier nom méthode service
+		try {
+			utilisateurService.modifierProfil(utilisateur);
+			return "redirect:/profil";
+
+		} catch (EmailDejaUtiliseException e) {
+			model.addAttribute("erreur", "Cette adresse mail est déjà utilisée.");
+			return "profil";
+		}
+	}
+	
+	@GetMapping("/profil/modifier")
+	public String afficherModificationMdp() {
+	    return "modifier-mdp";
+	}
+	
+	@PostMapping("/profil/modifier")
+	public String modifierMdp(
+			@RequestParam("ancienMotDePasse") String ancienMotDePasse,
+			@RequestParam("nouveauMotDePasse") String nouveauMotDePasse,
+			@RequestParam("confirmation") String confirmation,
+			Model model) {
+		
+	    // TODO : vérifier que l'ancien mot de passe est correct
+	    // TODO : vérifier que le nouveau mot de passe et sa confirmation correspondent
+	    // TODO : vérifier le format du nouveau mot de passe
+	    // TODO : appeler la méthode du service d'Hélène pour modifier le mot de passe
+	    // TODO : gérer les éventuelles exceptions
+		
+		return "redirect:/profil";
+	}
+	
+	@GetMapping("/profil/supprimer")
+	public String afficherSupprimerProfil() {
+		return "supprimer";
+	}
+	
+	@PostMapping("/profil/supprimer")
+	public String supprimerProfil(
+			@RequestParam("motDePasse") String motDePasse,
+			Model model) {
+		
+	    // TODO : vérifier le mot de passe actuel
+	    // TODO : supprimer le compte connecté
+	    // TODO : déconnecter l'utilisateur
+		return "redirect:/";
+	}
+		
+	
 	@GetMapping("/profil/{id:\\d+}")
 	public String afficherProfilUtilisateur(@PathVariable("id") long idUtilisateur, Model model) {
 		model.addAttribute("idUtilisateur", idUtilisateur);
 
 		return "profil";
 	}
-
-	@GetMapping("/profil/modifier")
-	public String afficherModificationProfil(Model model) {
-		// Vérifier nom méthode service
-		Utilisateur utilisateur = utilisateurService.recupererProfilConnecte();
-		model.addAttribute("utilisateur", utilisateur);
-		return "modifier-profil";
-	}
-
-	@PostMapping("/profil/modifier")
-	public String modifierProfil(@Valid @ModelAttribute Utilisateur utilisateur, BindingResult bindingResult,
-			Model model) {
-
-		if (bindingResult.hasErrors()) {
-			// Réalimenter le Model
-			return "modifier-profil";
-		}
-
-		// Vérifier nom méthode service
-		try {
-			utilisateurService.modifierInfosPerso(utilisateur);
-			return "redirect:/profil";
-
-		} catch (EmailDejaUtiliseException e) {
-			model.addAttribute("erreur", "Cette adresse mail est déjà utilisée.");
-			// Réalimenter le Model
-			return "modifier-profil";
-		}
-	}
-
 }

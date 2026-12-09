@@ -10,12 +10,13 @@ public class AccueilController {
 
 	@GetMapping("/")
 	public String afficherAccueil(
-			@RequestParam(required = false) String nomArticle,
-			@RequestParam(required = false) Long idCategorie,
-			Model model) {
-		model.addAttribute("nomArticle", nomArticle);
-		model.addAttribute("categorie", idCategorie);
+	        @RequestParam(name = "nomArticle", required = false) String nomArticle,
+	        @RequestParam(name = "idCategorie", required = false) Long idCategorie,
+	        Model model) {
 
-		return "accueil";
+	    model.addAttribute("nomArticle", nomArticle);
+	    model.addAttribute("categorie", idCategorie);
+
+	    return "accueil";
 	}
 }
