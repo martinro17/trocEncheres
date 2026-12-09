@@ -1,4 +1,4 @@
-package fr.eni.trocEncheres.bo;
+package fr.eni.trocencheres.bo;
 
 public class Adresse {
 	  	private long id;

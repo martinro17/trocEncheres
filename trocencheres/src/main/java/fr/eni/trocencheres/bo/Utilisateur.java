@@ -1,4 +1,4 @@
-package fr.eni.trocEncheres.bo;
+package fr.eni.trocencheres.bo;
 
 public class Utilisateur {
 	  	private String pseudo;
@@ -108,16 +108,9 @@ public class Utilisateur {
 	    }
 
 	    public void setMotDePasse(String motDePasse) {
-	    	if (motDePasse == null || motDePasse.trim().isEmpty()) {
-	    		throw new IllegalArgumentException("Le mot de passe est obligatoire.");
-	    	}
-	    	if (motDePasse.length() <8 || motDePasse.length() > 128) {
-	    		throw new IllegalArgumentException("Le mot de passe doit contenir entre 8 et 128 caractères.");
-	    	}
-	    	if (!motDePasse.matches("^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z0-9])\\S+$")) {
-	    		throw new IllegalArgumentException(
-	    				"Le mot de passe doit contenir au moins une majuscule, une minuscule, un chiffre et un caractère spécial ( sans espace).");
-	    	}
+	        if (motDePasse == null || motDePasse.trim().isEmpty()) {
+	            throw new IllegalArgumentException("Le mot de passe est obligatoire.");
+	        }
 	        this.motDePasse = motDePasse;
 	    }
 
