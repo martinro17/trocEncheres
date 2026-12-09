@@ -12,10 +12,10 @@ public class Enchere {
     }
     
     public Enchere(LocalDateTime date, int montant, Utilisateur acquereur, ArticleAVendre articleAVendre) {
-		this.date = date;
-		this.montant = montant;
-		this.acquereur = acquereur;
-		this.articleAVendre = articleAVendre;
+    	setDate(date);
+        setMontant(montant);
+        setAcquereur(acquereur);
+        setArticleAVendre(articleAVendre);
 	}
 
     public LocalDateTime getDate() {
@@ -23,6 +23,9 @@ public class Enchere {
     }
 
     public void setDate(LocalDateTime date) {
+    	if (date == null) {
+            throw new IllegalArgumentException("La date de l'enchère est obligatoire.");
+        }
         this.date = date;
     }
 
@@ -31,6 +34,9 @@ public class Enchere {
     }
 
     public void setMontant(int montant) {
+    	if (montant <= 0) {
+    		throw new IllegalArgumentException("Le montant de l'enchère doit être supérieur à 0.");
+    	}
         this.montant = montant;
     }
 
@@ -39,6 +45,9 @@ public class Enchere {
     }
 
     public void setAcquereur(Utilisateur acquereur) {
+    	 if (acquereur == null) {
+    	        throw new IllegalArgumentException("L'acquéreur est obligatoire.");
+    	    }
         this.acquereur = acquereur;
     }
 
@@ -47,6 +56,9 @@ public class Enchere {
     }
 
     public void setArticleAVendre(ArticleAVendre articleAVendre) {
+    	if (articleAVendre == null) {
+            throw new IllegalArgumentException("L'article est obligatoire.");
+        }
         this.articleAVendre = articleAVendre;
     }
 

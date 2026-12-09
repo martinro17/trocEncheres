@@ -10,16 +10,16 @@ public class Adresse {
 	    }
 	    
 	    public Adresse(long id, String rue, String codePostal, String ville) {
-			this.id = id;
-			this.rue = rue;
-			this.codePostal = codePostal;
-			this.ville = ville;
-		}
+	    	 setId(id);
+	    	 setRue(rue);
+	    	 setCodePostal(codePostal);
+	    	 setVille(ville);
+	    }
 	    
 		public Adresse(String rue, String codePostal, String ville) {
-			this.rue = rue;
-			this.codePostal = codePostal;
-			this.ville = ville;
+			 setRue(rue);
+		     setCodePostal(codePostal);
+			 setVille(ville);
 		}
 
 	    public long getId() {
@@ -35,6 +35,9 @@ public class Adresse {
 	    }
 
 	    public void setRue(String rue) {
+	    	if (rue != null && rue.trim().length() >150) {
+	    		throw new IllegalArgumentException("La rue est trop longue (150 caractères max).");
+	    	}
 	        this.rue = rue;
 	    }
 
@@ -43,6 +46,10 @@ public class Adresse {
 	    }
 
 	    public void setCodePostal(String codePostal) {
+	    	if (codePostal != null && !codePostal.isBlank() 
+	    			&& !codePostal.trim().matches("[A-Za-z0-9\\s-]{2,12}")) {
+	    		throw new IllegalArgumentException("Le format du code postal est invalide.");
+	    	}
 	        this.codePostal = codePostal;
 	    }
 
@@ -51,13 +58,16 @@ public class Adresse {
 	    }
 
 	    public void setVille(String ville) {
+	    	if (ville != null && ville.trim().length() >100) {
+	    		throw new IllegalArgumentException("La ville est trop longue (100 caractères max).");
+	    	}
 	        this.ville = ville;
 	    }
 
 
 	    @Override
 	    public String toString() {
-	        return "Adresse[id=" + id + ", rue=" + rue + ", codePostal=" + codePostal + ", ville=" + ville + ", adresseEni=" + "]";
+	        return "Adresse[id=" + id + ", rue=" + rue + ", codePostal=" + codePostal + ", ville=" + ville + "]";
 	    }
 
 	}

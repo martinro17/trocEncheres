@@ -24,34 +24,34 @@ public class ArticleAVendre {
 		public ArticleAVendre(long id, String nom, String description, LocalDate dateDebutEncheres,
 				LocalDate dateFinEncheres, int statut, int prixInitial, int prixVente, Categorie categorie,
 				Adresse retrait, Utilisateur vendeur, List<Enchere> encheres) {
-			this.id = id;
-			this.nom = nom;
-			this.description = description;
-			this.dateDebutEncheres = dateDebutEncheres;
-			this.dateFinEncheres = dateFinEncheres;
-			this.statut = statut;
-			this.prixInitial = prixInitial;
-			this.prixVente = prixVente;
-			this.categorie = categorie;
-			this.retrait = retrait;
-			this.vendeur = vendeur;
-			this.encheres = encheres;
+				setId(id);
+			  	setNom(nom);
+			    setDescription(description);
+			    setDateDebutEncheres(dateDebutEncheres);
+			    setDateFinEncheres(dateFinEncheres);
+			    setStatut(statut);
+			    setPrixInitial(prixInitial);
+			    setPrixVente(prixVente);
+			    setCategorie(categorie);
+			    setRetrait(retrait);
+			    setVendeur(vendeur);
+			    setEncheres(encheres);
 		}	
 	    
 	    public ArticleAVendre(String nom, String description, LocalDate dateDebutEncheres,
 				LocalDate dateFinEncheres, int statut, int prixInitial, int prixVente, Categorie categorie,
 				Adresse retrait, Utilisateur vendeur, List<Enchere> encheres) {
-			this.nom = nom;
-			this.description = description;
-			this.dateDebutEncheres = dateDebutEncheres;
-			this.dateFinEncheres = dateFinEncheres;
-			this.statut = statut;
-			this.prixInitial = prixInitial;
-			this.prixVente = prixVente;
-			this.categorie = categorie;
-			this.retrait = retrait;
-			this.vendeur = vendeur;
-			this.encheres = encheres;
+	    		setNom(nom);
+	    	    setDescription(description);
+	    	    setDateDebutEncheres(dateDebutEncheres);
+	    	    setDateFinEncheres(dateFinEncheres);
+	    	    setStatut(statut);
+	    	    setPrixInitial(prixInitial);
+	    	    setPrixVente(prixVente);
+	    	    setCategorie(categorie);
+	    	    setRetrait(retrait);
+	    	    setVendeur(vendeur);
+	    	    setEncheres(encheres);
 		}
 
 	    public long getId() {
@@ -67,7 +67,13 @@ public class ArticleAVendre {
 	    }
 
 	    public void setNom(String nom) {
-	        this.nom = nom;
+	    	if (nom == null || nom.trim().isEmpty()) {
+	    		throw new IllegalArgumentException("Le nom de l'article est obligatoire.");
+	    	}
+	    	if (nom.trim().length() > 150) {
+	    		throw new IllegalArgumentException("Le nom de l'article est trop long (150 caractères max).");	
+	    	}
+	    		this.nom = nom;
 	    }
 
 	    public String getDescription() {
@@ -75,6 +81,12 @@ public class ArticleAVendre {
 	    }
 
 	    public void setDescription(String description) {
+	    	if (description == null || description.trim().isEmpty()) {
+	    		throw new IllegalArgumentException("La description de l'article est obligatoire.");
+	    	}
+	    	if (description.trim().length() > 550) {
+	    		throw new IllegalArgumentException("La description est trop longue (550 caractères max).");	
+	    	}
 	        this.description = description;
 	    }
 
@@ -83,6 +95,10 @@ public class ArticleAVendre {
 	    }
 
 	    public void setDateDebutEncheres(LocalDate dateDebutEncheres) {
+	    	if (dateDebutEncheres != null && this.dateFinEncheres != null
+	    			&& dateDebutEncheres.isAfter(this.dateFinEncheres)) {
+	    		throw new IllegalArgumentException("La date de début ne peut pas être après la date de fin.");
+	    	}
 	        this.dateDebutEncheres = dateDebutEncheres;
 	    }
 
@@ -91,6 +107,10 @@ public class ArticleAVendre {
 	    }
 
 	    public void setDateFinEncheres(LocalDate dateFinEncheres) {
+	    	if (dateFinEncheres != null && this.dateDebutEncheres != null
+	    			&& dateFinEncheres.isBefore(this.dateDebutEncheres)) {
+	    		throw new IllegalArgumentException("La date de fin ne peut pas être avant la date de début.");
+	    	}
 	        this.dateFinEncheres = dateFinEncheres;
 	    }
 
@@ -99,6 +119,10 @@ public class ArticleAVendre {
 	    }
 
 	    public void setStatut(int statut) {
+	        if (statut != 0 && statut != 1 && statut != 2 && statut != 3 && statut != 100) {
+	            throw new IllegalArgumentException(
+	                "Le statut doit être 0 (non commencée), 1 (en cours), 2 (clôturée), 3 (livrée) ou 100 (annulée).");
+	        }
 	        this.statut = statut;
 	    }
 
@@ -107,6 +131,9 @@ public class ArticleAVendre {
 	    }
 
 	    public void setPrixInitial(int prixInitial) {
+	    	if (prixInitial < 0) {
+	    		throw new IllegalArgumentException("Le prix initial ne peut pas être négatif.");
+	    	}
 	        this.prixInitial = prixInitial;
 	    }
 
@@ -115,6 +142,9 @@ public class ArticleAVendre {
 	    }
 
 	    public void setPrixVente(int prixVente) {
+	    	if (prixVente <0) {
+	    		throw new IllegalArgumentException("Le prix de vente ne peut pas être négatif.");
+	    	}
 	        this.prixVente = prixVente;
 	    }
 
@@ -147,7 +177,7 @@ public class ArticleAVendre {
 	    }
 
 	    public void setEncheres(List<Enchere> encheres) {
-	        this.encheres = encheres;
+	        this.encheres = (encheres != null) ? encheres : new ArrayList<>();
 	    }
 
 	    @Override
