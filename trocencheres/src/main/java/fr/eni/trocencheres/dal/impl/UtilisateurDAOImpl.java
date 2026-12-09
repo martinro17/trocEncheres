@@ -1,0 +1,152 @@
+package fr.eni.trocencheres.dal.impl;
+
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.RowMapper;
+import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import org.springframework.stereotype.Repository;
+
+import fr.eni.trocencheres.bo.Adresse;
+import fr.eni.trocencheres.bo.Utilisateur;
+import fr.eni.trocencheres.dal.UtilisateurDAO;
+
+@Repository
+public class UtilisateurDAOImpl implements UtilisateurDAO {
+
+    private static final String SELECT_UTILISATEUR = """
+                SELECT
+                    u.pseudo,
+                    u.nom,
+                    u.prenom,
+                    u.email,
+                    u.telephone,
+                    u.credit,
+                    u.administrateur,
+                    ad.no_adresse,
+                    ad.rue,
+                    ad.code_postal,
+                    ad.ville
+                FROM UTILISATEURS u
+                INNER JOIN ADRESSES ad ON u.no_adresse = ad.no_adresse
+            """;
+    private static final String FIND_ALL = SELECT_UTILISATEUR;
+    private static final String FIND_BY_ID = SELECT_UTILISATEUR + " WHERE pseudo = :pseudo";
+    private static final String FIND_BY_EMAIL = SELECT_UTILISATEUR + " WHERE email = :email";
+    private static final String INSERT = """
+                INSERT INTO UTILISATEURS(
+                    pseudo,
+                    nom,
+                    prenom,
+                    email,
+                    telephone,
+                    mot_de_passe,
+                    credit,
+                    administrateur,
+                    no_adresse)
+                VALUES (
+                    :pseudo,
+                    :nom,
+                    :prenom,
+                    :email,
+                    :telephone,
+                    :motDePasse,
+                    :credit,
+                    :administrateur,
+                    :noAdresse)
+            """;
+    private static final String DELETE_BY_ID = "DELETE FROM UTILISATEURS WHERE pseudo = :pseudo";
+    private static final String EXISTS_BY_EMAIL = "SELECT COUNT(*) FROM UTILISATEURS WHERE email = :email";
+    private static final String EXISTS_BY_PSEUDO = "SELECT COUNT(*) FROM UTILISATEURS WHERE pseudo = :pseudo";
+
+    @Autowired
+    private NamedParameterJdbcTemplate jdbcTemplate;
+
+    @Override
+    public void deleteById(String pseudo) {
+        MapSqlParameterSource namedParameters = new MapSqlParameterSource();
+        namedParameters.addValue("pseudo", pseudo);
+        jdbcTemplate.update(DELETE_BY_ID, namedParameters);
+    }
+
+    @Override
+    public boolean existsByEmail(String email) {
+        MapSqlParameterSource namedParameters = new MapSqlParameterSource();
+        namedParameters.addValue("email", email);
+        Integer count = jdbcTemplate.queryForObject(EXISTS_BY_EMAIL, namedParameters, Integer.class);
+        return count != null && count > 0;
+    }
+
+    @Override
+    public boolean existsByPseudo(String pseudo) {
+        MapSqlParameterSource namedParameters = new MapSqlParameterSource();
+        namedParameters.addValue("pseudo", pseudo);
+        Integer count = jdbcTemplate.queryForObject(EXISTS_BY_PSEUDO, namedParameters, Integer.class);
+        return count != null && count > 0;
+    }
+
+    @Override
+    public List<Utilisateur> findAll() {
+        return jdbcTemplate.query(FIND_ALL, new UtilisateurRowMapper());
+    }
+
+    @Override
+    public Utilisateur findByEmail(String email) {
+        MapSqlParameterSource namedParameters = new MapSqlParameterSource();
+        namedParameters.addValue("email", email);
+        return jdbcTemplate.queryForObject(FIND_BY_EMAIL, namedParameters, new UtilisateurRowMapper());
+    }
+
+    @Override
+    public Utilisateur findById(String pseudo) {
+        MapSqlParameterSource namedParameters = new MapSqlParameterSource();
+        namedParameters.addValue("pseudo", pseudo);
+        return jdbcTemplate.queryForObject(FIND_BY_ID, namedParameters, new UtilisateurRowMapper());
+    }
+
+    @Override
+    public void save(Utilisateur utilisateur) {
+        MapSqlParameterSource namedParameters = new MapSqlParameterSource();
+        namedParameters.addValue("pseudo", utilisateur.getPseudo());
+        namedParameters.addValue("nom", utilisateur.getNom());
+        namedParameters.addValue("prenom", utilisateur.getPrenom());
+        namedParameters.addValue("email", utilisateur.getEmail());
+        namedParameters.addValue("telephone", utilisateur.getTelephone());
+        namedParameters.addValue("motDePasse", utilisateur.getMotDePasse());
+        namedParameters.addValue("credit", utilisateur.getCredit());
+        namedParameters.addValue("administrateur", utilisateur.isAdmin());
+        namedParameters.addValue("noAdresse", utilisateur.getAdresse().getId());
+        jdbcTemplate.update(INSERT, namedParameters);
+    }
+
+    class UtilisateurRowMapper implements RowMapper<Utilisateur> {
+        @Override
+        public Utilisateur mapRow(ResultSet rs, int rowNum) throws SQLException {
+            Utilisateur utilisateur = new Utilisateur();
+            utilisateur.setPseudo(rs.getString("pseudo"));
+            utilisateur.setNom(rs.getString("nom"));
+            utilisateur.setPrenom(rs.getString("prenom"));
+            utilisateur.setEmail(rs.getString("email"));
+            utilisateur.setTelephone(rs.getString("telephone"));
+            utilisateur.setCredit(rs.getInt("credit"));
+            utilisateur.setAdmin(rs.getBoolean("administrateur"));
+
+            Adresse adresse = new Adresse();
+            adresse.setId(rs.getLong("no_adresse"));
+            adresse.setRue(rs.getString("rue"));
+            adresse.setCodePostal(rs.getString("code_postal"));
+            adresse.setVille(rs.getString("ville"));
+            // TODO: handle adresse_eni
+            // adresse.setAdresseEni(rs.getBoolean("adresse_eni"));
+
+            utilisateur.setAdresse(adresse);
+
+            return utilisateur;
+        }
+
+    }
+
+}
