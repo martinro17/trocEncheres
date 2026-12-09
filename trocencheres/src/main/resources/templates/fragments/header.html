@@ -26,8 +26,8 @@
 
 				<!-- Visible uniquement si déconnecté -->
 				<div sec:authorize="isAnonymous()">
-					<a th:href="@{/connexion}">Se connecter</a> <a
-					   th:href="@{/inscription}">S'inscrire</a>
+					<a th:href="@{/login}">Se connecter</a>
+					<a th:href="@{/inscription}">S'inscrire</a>
 				</div>
 			</nav>
 

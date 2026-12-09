@@ -1,35 +1,104 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
-      th:replace="~{layout/layout :: layout(
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+	th:replace="~{layout/layout :: layout(
           titrePage=~{::title},
           contenuPage=~{::main},
           ressourcesSupp=~{::#ressources-css}
       )}">
 
 <head>
-    <title>Inscription - Troc-Enchères</title>
+<title>Créer nouveau profil</title>
 
-    <th:block id="ressources-css">
-        <!-- CSS spécifique à l'accueil -->
-    </th:block>
+<th:block id="ressources-css">
+	<!-- CSS spécifique à l'accueil -->
+</th:block>
 </head>
 
 <body>
-    <main class="main-content">
-        <!-- Contenu actuel -->
-        <h1></h1>
-        
-        <section class="">
+	<main class="main-content">
+		<!-- Contenu actuel -->
+		<h1>Nouveau profil</h1>
 
+		<section>
+			
+			<form th:action="@{/inscription}" th:object="${utilisateur}"
+				method="post" class="modifier-profil-form">
+
+				<div>
+					<label for="pseudo">Pseudo(*) :</label>
+					<input type="text" th:field="*{pseudo}" required>
+					<p th:if="${#fields.hasErrors('pseudo')}" th:errors="*{pseudo}"></p>
+					<p th:if="${erreurPseudo}" th:text="${erreurPseudo}" role="alert"></p>
+				</div>
+
+				<div>
+					<label for="nom">Nom(*) :</label>
+					<input type="text" th:field="*{nom}" required>
+					<p th:if="${#fields.hasErrors('nom')}" th:errors="*{nom}"></p>
+				</div>
+				
+				<div>
+					<label for="prenom">Prénom(*) :</label> <input type="text" th:field="*{prenom}" required>
+					<p th:if="${#fields.hasErrors('prenom')}" th:errors="*{prenom}"></p>
+				</div>
+				
+				<div>
+					<label for="email">Email(*) :</label> <input type="email" th:field="*{email}" required>
+					<p th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
+				</div>
+				
+				<div>
+					<label for="telephone">Téléphone :</label> <input type="tel" th:field="*{telephone}">
+				<p th:if="${#fields.hasErrors('telephone')}" th:errors="*{telephone}"></p>
+				</div>
+
+				<div class="form-group">
+					<p>Adresse (*) :</p>
+
+					<div class="adresse-fields">
+
+						<div>
+							<input type="text" th:field="*{adresse.rue}" placeholder="Rue" aria-label="Rue">
+							<p th:if="${#fields.hasErrors('adresse.rue')}" 	th:errors="*{adresse.rue}"></p>
+						</div>
+
+						<div>
+							<input type="text" th:field="*{adresse.codePostal}" placeholder="Code postal" aria-label="Code postal">
+							<p th:if="${#fields.hasErrors('adresse.codePostal')}" th:errors="*{adresse.codePostal}"></p>
+						</div>
+
+						<div>
+							<input type="text" th:field="*{adresse.ville}" placeholder="Ville" aria-label="Ville">
+							<p th:if="${#fields.hasErrors('adresse.ville')}" th:errors="*{adresse.ville}"></p>
+						</div>
+
+					</div>
+				</div>
+
+				<div>
+				<!-- Consigne : Pour les mdp utiliser JS pour valider pattern et correspondance -->
+					<label for="motDePasse">Mot de passe(*) : </label>
+					<input type="password" th:field="*{motDePasse}" required>
+					<p th:if="${#fields.hasErrors('motDePasse')}" th:errors="*{motDePasse}"></p>
+					
+					<label for="confirmation">Confirmation(*) : </label>
+					<input type="password" id="confirmation" name="confirmation" required>
+					
+					<p id="erreurMdp" role="alert"></p>
+				</div>
+
+				<div>
+					<!-- Créer = enregistrer nouvel utilisateur et revient sur page login -->
+					<button type="submit">Créer</button>
+					<!-- Annuler revient accueil et n'enregistre rien -->
+					<a th:href="@{/}">Annuler</a> 
+				</div>
+
+			</form>
 		</section>
-		
-		<!-- Visible uniquement si connecté -->
-		<section sec:authorize="isAuthenticated()">
 
-		</section>
-
-    </main>
+	</main>
 </body>
 
 </html>

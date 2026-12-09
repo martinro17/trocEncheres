@@ -1,62 +1,57 @@
+<!DOCTYPE html>
 <!-- Mise en place du layout -->
-
 <html xmlns:th="http://www.thymeleaf.org"
-
-    data-th-replace="~{layouts/layout :: layout-demo(titrePage=~{:: title},
-
-                contenuPage=~{:: main},
-
-            ressourcesSupp=~{:: #ressources-css})}">
+      th:replace="~{layout/layout :: layout(
+          titrePage=~{::title},
+          contenuPage=~{::main},
+          ressourcesSupp=~{::#ressources-css}
+      )}">
 
 <head>
-	<meta charset="UTF-8">		
-	<!-- Accueil comme titre de page -->
-	<title data-th-text="#{login.title}"></title>
-	<!-- Ajout de CSS demo-form.css -->
-	<th:block id="ressources-css">
-	    <link rel="stylesheet" data-th-href="@{/css/demo-form.css}" />
-	    <link rel="stylesheet" data-th-href="@{/css/demo-error.css}" />
-	</th:block>
+<meta charset="UTF-8">
+<!-- Accueil comme titre de page -->
+<title data-th-text="#{login.title}"></title>
+<!-- Ajout de CSS demo-form.css -->
+<th:block id="ressources-css">
+	<link rel="stylesheet" data-th-href="@{/css/demo-form.css}" />
+	<link rel="stylesheet" data-th-href="@{/css/demo-error.css}" />
+</th:block>
 </head>
 
 <body>
 
-    <main >
+	<main class="main-content">
 
-        <form th:action="@{/login}" method="post">
+		<form th:action="@{/login}" method="post">
 
-            <h1 data-th-text="#{login.h1}"></h1>
+			<h1 data-th-text="#{login.h1}"></h1>
 
-            <div class="cards" th:if="${param.error}" data-th-text="#{login.error}"></div>
+			<div class="cards" th:if="${param.error}"
+				data-th-text="#{login.error}"></div>
 
-            <div th:if="${param.logout}" data-th-text="#{login.logout}"></div>
+			<div th:if="${param.logout}" data-th-text="#{login.logout}"></div>
 
-            <ul class="flex-outer">
+			<ul class="flex-outer">
 
-                <li>
+				<li><label for="inputUsername" data-th-text="#{login.username}"></label>
 
-                    <label for="inputUsername" data-th-text="#{login.username}"></label> 
+					<input id="inputUsername" type="email" name="username" required /></li>
 
-                    <input id="inputUsername" type="text" name="username" />
+				<li><label for="inputPwd" data-th-text="#{login.pwd}"></label>
 
-                </li>
+					<input id="inputPwd" type="password" name="password" required/></li>
 
-                <li>
+				<li>
 
-                    <label for="inputPwd" data-th-text="#{login.pwd}"></label> 
+					<button type="submit" data-th-text="#{login.button}"></button>
 
-                    <input id="inputPwd" type="password" name="password" />
+				</li>
 
-                </li>
+			</ul>
 
-                <li>
+		</form>
 
-                    <button type="submit" data-th-text="#{login.button}" ></button>
-
-                </li>
-
-            </ul>
-
-        </form>
-
-    </main>
+	</main>
+	
+</body>
+</html>
