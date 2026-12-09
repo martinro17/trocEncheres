@@ -1,19 +1,24 @@
 package fr.eni.trocencheres.bo;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
 public class Categorie {
     private long id;
+    @NotBlank(message = "Le libellé de la catégorie est obligatoire.")
+    @Size(max = 100, message = "Le libellé est trop long (100 caractères max).")
     private String libelle;
 
     public Categorie() {
     }
     
 	public Categorie(long id, String libelle) {
-		this.id = id;
-		this.libelle = libelle;
+		setId(id);
+	    setLibelle(libelle);
 	}
 	
     public Categorie(String libelle) {
-		this.libelle = libelle;
+    	setLibelle(libelle);
 	}
 
     public long getId() {
@@ -29,6 +34,12 @@ public class Categorie {
     }
 
     public void setLibelle(String libelle) {
+    	if (libelle == null || libelle.trim().isEmpty()) {
+    		throw new IllegalArgumentException("Le libellé de la catégorie est obligatoire.");
+    	}
+    	if (libelle.trim().length() > 100) {
+    		throw new IllegalArgumentException("Le libellé est trop long (100 caractères max).");
+    	}
         this.libelle = libelle;
     }
 
