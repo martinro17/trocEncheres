@@ -1,7 +1,12 @@
 package fr.eni.trocencheres.bo;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
 public class Categorie {
     private long id;
+    @NotBlank(message = "Le libellé de la catégorie est obligatoire.")
+    @Size(max = 100, message = "Le libellé est trop long (100 caractères max).")
     private String libelle;
 
     public Categorie() {

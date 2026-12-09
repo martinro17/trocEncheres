@@ -4,14 +4,29 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
 public class ArticleAVendre {
 	    private long id;
+	    @NotBlank(message = "Le nom de l'article est obligatoire.")
+	    @Size(max = 150, message = "Le nom est trop long (150 caractères max).")
 	    private String nom;
+
+	    @NotBlank(message = "La description est obligatoire.")
+	    @Size(max = 550, message = "La description est trop longue (550 caractères max).")
 	    private String description;
+
 	    private LocalDate dateDebutEncheres;
 	    private LocalDate dateFinEncheres;
 	    private int statut;
+
+	    @Min(value = 0, message = "Le prix initial ne peut pas être négatif.")
 	    private int prixInitial;
+
+	    @Min(value = 0, message = "Le prix de vente ne peut pas être négatif.")
 	    private int prixVente;
 	    private Categorie categorie;
 	    private Adresse retrait;
@@ -179,6 +194,8 @@ public class ArticleAVendre {
 	    public void setEncheres(List<Enchere> encheres) {
 	        this.encheres = (encheres != null) ? encheres : new ArrayList<>();
 	    }
+	    
+	    
 
 	    @Override
 	    public String toString() {

@@ -1,15 +1,46 @@
 package fr.eni.trocencheres.bo;
 
+
+
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+
 public class Utilisateur {
-	  	private String pseudo;
-	    private String nom;
-	    private String prenom;
-	    private String email;
-	    private String telephone;
-	    private String motDePasse;
-	    private int credit;
+	@NotBlank(message = "Le pseudo est obligatoire.")
+	@Size(min = 2, max = 50, message = "Le pseudo doit contenir entre 2 et 50 caractères.")
+	private String pseudo;
+
+	@NotBlank(message = "Le nom est obligatoire.")
+	@Size(max = 100, message = "Le nom est trop long (100 caractères max).")
+	private String nom;
+
+	@NotBlank(message = "Le prénom est obligatoire.")
+	@Size(max = 100, message = "Le prénom est trop long (100 caractères max).")
+	private String prenom;
+
+	@NotBlank(message = "L'email est obligatoire.")
+	@Size(max = 150, message = "L'email est trop long (150 caractères max).")
+	@Pattern(regexp = "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$", message = "L'adresse email est invalide.")
+	private String email;
+
+	@Pattern(regexp = "^$|^[+0-9][0-9\\s().-]{5,19}$", message = "Le numéro de téléphone est invalide.")
+	private String telephone;
+
+	@NotBlank(message = "Le mot de passe est obligatoire.")
+	private String motDePasse;
+
+	@Min(value = 0, message = "Le crédit ne peut pas être négatif.")
+	@Max(value = 1_000_000_000, message = "Le crédit est trop élevé.")
+	private int credit;
+
+	@NotNull(message = "L'adresse est obligatoire.")
+	private Adresse adresse;
 	    private boolean admin;
-	    private Adresse adresse;
+	    
 
 	    public Utilisateur() {
 	    }

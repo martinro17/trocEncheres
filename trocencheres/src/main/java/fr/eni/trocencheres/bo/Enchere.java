@@ -2,11 +2,21 @@ package fr.eni.trocencheres.bo;
 
 import java.time.LocalDateTime;
 
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
+
 public class Enchere {
+	@NotNull(message = "La date de l'enchère est obligatoire.")
 	private LocalDateTime date;
-    private int montant;
-    private Utilisateur acquereur;
-    private ArticleAVendre articleAVendre;
+
+	@Min(value = 1, message = "Le montant de l'enchère doit être supérieur à 0.")
+	private int montant;
+
+	@NotNull(message = "L'acquéreur est obligatoire.")
+	private Utilisateur acquereur;
+
+	@NotNull(message = "L'article est obligatoire.")
+	private ArticleAVendre articleAVendre;
 
     public Enchere() {
     }
