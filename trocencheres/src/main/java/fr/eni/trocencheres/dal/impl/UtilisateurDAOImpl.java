@@ -8,11 +8,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import org.springframework.stereotype.Repository;
 
 import fr.eni.trocencheres.bo.Adresse;
 import fr.eni.trocencheres.bo.Utilisateur;
 import fr.eni.trocencheres.dal.UtilisateurDAO;
 
+@Repository
 public class UtilisateurDAOImpl implements UtilisateurDAO {
 
     private static final String SELECT_UTILISATEUR = """
@@ -32,7 +34,7 @@ public class UtilisateurDAOImpl implements UtilisateurDAO {
                 INNER JOIN ADRESSES ad ON u.no_adresse = ad.no_adresse
             """;
     private static final String FIND_ALL = SELECT_UTILISATEUR;
-    private static final String FIND_BY_ID = SELECT_UTILISATEUR + " WHERE pseudo = :id";
+    private static final String FIND_BY_ID = SELECT_UTILISATEUR + " WHERE pseudo = :pseudo";
     private static final String FIND_BY_EMAIL = SELECT_UTILISATEUR + " WHERE email = :email";
     private static final String INSERT = """
                 INSERT INTO UTILISATEURS(
@@ -56,7 +58,7 @@ public class UtilisateurDAOImpl implements UtilisateurDAO {
                     :administrateur,
                     :noAdresse)
             """;
-    private static final String DELETE_BY_ID = "DELETE FROM UTILISATEURS WHERE pseudo = :id";
+    private static final String DELETE_BY_ID = "DELETE FROM UTILISATEURS WHERE pseudo = :pseudo";
     private static final String EXISTS_BY_EMAIL = "SELECT COUNT(*) FROM UTILISATEURS WHERE email = :email";
     private static final String EXISTS_BY_PSEUDO = "SELECT COUNT(*) FROM UTILISATEURS WHERE pseudo = :pseudo";
 
@@ -64,9 +66,9 @@ public class UtilisateurDAOImpl implements UtilisateurDAO {
     private NamedParameterJdbcTemplate jdbcTemplate;
 
     @Override
-    public void deleteById(long id) {
+    public void deleteById(String pseudo) {
         MapSqlParameterSource namedParameters = new MapSqlParameterSource();
-        namedParameters.addValue("id", id);
+        namedParameters.addValue("pseudo", pseudo);
         jdbcTemplate.update(DELETE_BY_ID, namedParameters);
     }
 
@@ -99,9 +101,9 @@ public class UtilisateurDAOImpl implements UtilisateurDAO {
     }
 
     @Override
-    public Utilisateur findById(long id) {
+    public Utilisateur findById(String pseudo) {
         MapSqlParameterSource namedParameters = new MapSqlParameterSource();
-        namedParameters.addValue("id", id);
+        namedParameters.addValue("pseudo", pseudo);
         return jdbcTemplate.queryForObject(FIND_BY_ID, namedParameters, new UtilisateurRowMapper());
     }
 

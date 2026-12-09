@@ -44,7 +44,7 @@ public class ArticleAVendreDAOImpl implements ArticleAVendreDAO {
                 ad.no_adresse,
                 ad.rue,
                 ad.code_postal,
-                ad.ville,
+                ad.ville
             FROM ARTICLES_A_VENDRE a
             INNER JOIN UTILISATEURS u ON a.id_utilisateur = u.pseudo
             INNER JOIN CATEGORIES c ON a.no_categorie = c.no_categorie
@@ -125,8 +125,8 @@ public class ArticleAVendreDAOImpl implements ArticleAVendreDAO {
         namedParameters.addValue("nomArticle", articleAVendre.getNom());
         namedParameters.addValue("description", articleAVendre.getDescription());
         // TODO: handle photos
-        // namedParameters.addValue("photo", articleAVendre.getPhoto()); // isPhoto() si
-        // boolean
+        // namedParameters.addValue("photo", articleAVendre.getPhoto());
+        namedParameters.addValue("photo", null);
         namedParameters.addValue("dateDebutEncheres", articleAVendre.getDateDebutEncheres());
         namedParameters.addValue("dateFinEncheres", articleAVendre.getDateFinEncheres());
         namedParameters.addValue("statutEnchere", articleAVendre.getStatut());
@@ -185,8 +185,8 @@ public class ArticleAVendreDAOImpl implements ArticleAVendreDAO {
             adresse.setRue(rs.getString("rue"));
             adresse.setCodePostal(rs.getString("code_postal"));
             adresse.setVille(rs.getString("ville"));
-            // TODO: adresse_eni ?
-            // adresse.setAdresseEni(rs.getString("ville"));
+            // TODO: adresse_eni pour prochaine iteration
+            // adresse.setAdresseEni(rs.getBoolean("adresse_eni"));
             articleAVendre.setRetrait(adresse);
             articleAVendre.getVendeur().setAdresse(adresse);
 

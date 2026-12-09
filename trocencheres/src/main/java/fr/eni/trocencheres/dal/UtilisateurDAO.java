@@ -9,13 +9,13 @@ public interface UtilisateurDAO {
 
     List<Utilisateur> findAll();
 
-    Utilisateur findById(long id);
+    Utilisateur findById(String pseudo);
 
     Utilisateur findByEmail(String email);
-
-    void deleteById(long id);
 
     boolean existsByPseudo(String pseudo);
 
     boolean existsByEmail(String email);
+
+    void deleteById(String pseudo);
 }

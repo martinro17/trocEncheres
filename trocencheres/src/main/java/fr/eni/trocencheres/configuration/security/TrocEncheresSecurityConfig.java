@@ -19,7 +19,7 @@ public class TrocEncheresSecurityConfig {
     UserDetailsManager userDetailsManager(DataSource dataSource) {
         JdbcUserDetailsManager jdbcUserDetailsManager = new JdbcUserDetailsManager(dataSource);
         jdbcUserDetailsManager.setUsersByUsernameQuery("""
-                SELECT pseudo, mot_de_passe, 1 FROM UTILISATEURS
+                SELECT email, mot_de_passe, 1 FROM UTILISATEURS
                 WHERE email = ?
                 """);
         jdbcUserDetailsManager.setAuthoritiesByUsernameQuery("""
@@ -31,13 +31,23 @@ public class TrocEncheresSecurityConfig {
         return jdbcUserDetailsManager;
     }
 
+    // TODO: update paths, form POST only USERS (ADMIN?)
     @Bean
-    SecurityFilterChain filterCahin(HttpSecurity http) throws Exception {
+    SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(auth -> {
-            auth.requestMatchers(HttpMethod.GET, "/", "/css/**", "/images/**").permitAll()
-                    .requestMatchers(HttpMethod.GET, "/vendre", "/profil").hasAnyRole("USER", "ADMIN");
+            auth.requestMatchers(HttpMethod.GET,
+                    "/",
+                    "/inscription",
+                    "/encheres",
+                    "/css/**",
+                    "/images/**").permitAll()
+                    .requestMatchers(HttpMethod.GET,
+                            "/vendre",
+                            "/profil",
+                            "/profil/modifier")
+                    .hasAnyRole("USER", "ADMIN");
             // .requestMatchers(HttpMethod.GET, "", "").hasAnyRole("USER", "ADMIN");
-            ;
+            // .requestMatchers(HttpMethod.POST, "", "").hasAnyRole("USER", "ADMIN");
             auth.anyRequest().denyAll();
         });
 
