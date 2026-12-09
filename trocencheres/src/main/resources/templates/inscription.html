@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/layout :: layout(
+          titrePage=~{::title},
+          contenuPage=~{::main},
+          ressourcesSupp=~{::#ressources-css}
+      )}">
+
+<head>
+    <title>Inscription - Troc-Enchères</title>
+
+    <th:block id="ressources-css">
+        <!-- CSS spécifique à l'accueil -->
+    </th:block>
+</head>
+
+<body>
+    <main class="main-content">
+        <!-- Contenu actuel -->
+        <h1></h1>
+        
+        <section class="">
+
+		</section>
+		
+		<!-- Visible uniquement si connecté -->
+		<section sec:authorize="isAuthenticated()">
+
+		</section>
+
+    </main>
+</body>
+
+</html>
