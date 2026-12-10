@@ -1,16 +1,21 @@
 package fr.eni.trocencheres.bo;
 
+import jakarta.validation.constraints.NotBlank;
+
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public class Adresse {
 	  	private long id;
+	  	
+	  	@NotBlank(message = "La rue est obligatoire.")
 	  	@Size(max = 150, message = "La rue est trop longue (150 caractères max).")
 	  	private String rue;
 
 	  	@Pattern(regexp = "^\\s*$|^\\s*[A-Za-z0-9\\s-]{2,12}\\s*$", message = "Le format du code postal est invalide.")
 	  	private String codePostal;
-
+	  	
+	  	@NotBlank(message = "La ville est obligatoire.")
 	  	@Size(max = 100, message = "La ville est trop longue (100 caractères max).")
 	  	private String ville;
 	    
