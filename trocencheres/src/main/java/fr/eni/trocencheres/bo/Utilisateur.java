@@ -2,6 +2,8 @@ package fr.eni.trocencheres.bo;
 
 
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -23,14 +25,14 @@ public class Utilisateur {
 	private String prenom;
 
 	@NotBlank(message = "L'email est obligatoire.")
+	@Email(message = "L'adresse email est invalide.")
 	@Size(max = 150, message = "L'email est trop long (150 caractères max).")
-	@Pattern(regexp = "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$", message = "L'adresse email est invalide.")
 	private String email;
 
 	@Pattern(regexp = "^$|^[+0-9][0-9\\s().-]{5,19}$", message = "Le numéro de téléphone est invalide.")
 	private String telephone;
 
-	
+	@NotBlank(message = "Le mot de passe est obligatoire.")
 	private String motDePasse;
 
 	@Min(value = 0, message = "Le crédit ne peut pas être négatif.")
@@ -38,6 +40,7 @@ public class Utilisateur {
 	private int credit;
 
 	@NotNull(message = "L'adresse est obligatoire.")
+	@Valid
 	private Adresse adresse;
 	    private boolean admin;
 	    

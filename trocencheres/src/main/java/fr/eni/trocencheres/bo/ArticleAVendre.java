@@ -4,9 +4,10 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 public class ArticleAVendre {
@@ -19,8 +20,12 @@ public class ArticleAVendre {
 	    @Size(max = 550, message = "La description est trop longue (550 caractères max).")
 	    private String description;
 
+	    @NotNull(message = "La date de début des enchères est obligatoire.")
 	    private LocalDate dateDebutEncheres;
+	    
+	    @NotNull(message = "La date de fin des enchères est obligatoire.")
 	    private LocalDate dateFinEncheres;
+	    
 	    private int statut;
 
 	    @Min(value = 0, message = "Le prix initial ne peut pas être négatif.")
@@ -28,9 +33,17 @@ public class ArticleAVendre {
 
 	    @Min(value = 0, message = "Le prix de vente ne peut pas être négatif.")
 	    private int prixVente;
+	    
+	    @NotNull(message = "La catégorie est obligatoire.")
 	    private Categorie categorie;
+	    
+	    @Valid
+	    @NotNull(message = "L'adresse de retrait est obligatoire.")
 	    private Adresse retrait;
+	    
+	    @NotNull(message = "Le vendeur est obligatoire.")
 	    private Utilisateur vendeur;
+	    
 	    private List<Enchere> encheres = new ArrayList<>();
 
 	    public ArticleAVendre() {
