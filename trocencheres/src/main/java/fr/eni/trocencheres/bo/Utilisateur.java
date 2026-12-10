@@ -30,7 +30,7 @@ public class Utilisateur {
 	@Pattern(regexp = "^$|^[+0-9][0-9\\s().-]{5,19}$", message = "Le numéro de téléphone est invalide.")
 	private String telephone;
 
-	@NotBlank(message = "Le mot de passe est obligatoire.")
+	
 	private String motDePasse;
 
 	@Min(value = 0, message = "Le crédit ne peut pas être négatif.")
@@ -139,9 +139,6 @@ public class Utilisateur {
 	    }
 
 	    public void setMotDePasse(String motDePasse) {
-	        if (motDePasse == null || motDePasse.trim().isEmpty()) {
-	            throw new IllegalArgumentException("Le mot de passe est obligatoire.");
-	        }
 	        this.motDePasse = motDePasse;
 	    }
 

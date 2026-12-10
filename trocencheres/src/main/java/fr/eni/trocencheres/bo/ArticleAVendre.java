@@ -110,10 +110,6 @@ public class ArticleAVendre {
 	    }
 
 	    public void setDateDebutEncheres(LocalDate dateDebutEncheres) {
-	    	if (dateDebutEncheres != null && this.dateFinEncheres != null
-	    			&& dateDebutEncheres.isAfter(this.dateFinEncheres)) {
-	    		throw new IllegalArgumentException("La date de début ne peut pas être après la date de fin.");
-	    	}
 	        this.dateDebutEncheres = dateDebutEncheres;
 	    }
 
@@ -122,10 +118,6 @@ public class ArticleAVendre {
 	    }
 
 	    public void setDateFinEncheres(LocalDate dateFinEncheres) {
-	    	if (dateFinEncheres != null && this.dateDebutEncheres != null
-	    			&& dateFinEncheres.isBefore(this.dateDebutEncheres)) {
-	    		throw new IllegalArgumentException("La date de fin ne peut pas être avant la date de début.");
-	    	}
 	        this.dateFinEncheres = dateFinEncheres;
 	    }
 
