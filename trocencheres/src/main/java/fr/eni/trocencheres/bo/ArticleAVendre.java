@@ -45,13 +45,14 @@ public class ArticleAVendre {
 	    private Utilisateur vendeur;
 	    
 	    private List<Enchere> encheres = new ArrayList<>();
+	    private String photo;
 
 	    public ArticleAVendre() {
 	    }
 	    
 		public ArticleAVendre(long id, String nom, String description, LocalDate dateDebutEncheres,
 				LocalDate dateFinEncheres, int statut, int prixInitial, int prixVente, Categorie categorie,
-				Adresse retrait, Utilisateur vendeur, List<Enchere> encheres) {
+				Adresse retrait, Utilisateur vendeur, List<Enchere> encheres, String photo) {
 				setId(id);
 			  	setNom(nom);
 			    setDescription(description);
@@ -64,11 +65,12 @@ public class ArticleAVendre {
 			    setRetrait(retrait);
 			    setVendeur(vendeur);
 			    setEncheres(encheres);
+			    setPhoto(photo);
 		}	
 	    
 	    public ArticleAVendre(String nom, String description, LocalDate dateDebutEncheres,
 				LocalDate dateFinEncheres, int statut, int prixInitial, int prixVente, Categorie categorie,
-				Adresse retrait, Utilisateur vendeur, List<Enchere> encheres) {
+				Adresse retrait, Utilisateur vendeur, List<Enchere> encheres, String photo) {
 	    		setNom(nom);
 	    	    setDescription(description);
 	    	    setDateDebutEncheres(dateDebutEncheres);
@@ -80,9 +82,18 @@ public class ArticleAVendre {
 	    	    setRetrait(retrait);
 	    	    setVendeur(vendeur);
 	    	    setEncheres(encheres);
+	    	    setPhoto(photo);
 		}
 
-	    public long getId() {
+	    public String getPhoto() {
+			return photo;
+		}
+
+		public void setPhoto(String photo) {
+			this.photo = photo;
+		}
+
+		public long getId() {
 	        return id;
 	    }
 
@@ -204,7 +215,7 @@ public class ArticleAVendre {
 
 	    @Override
 	    public String toString() {
-	        return "ArticleAVendre[id=" + id + ", nom=" + nom + ", description=" + description + ", dateDebutEncheres=" + dateDebutEncheres + ", dateFinEncheres=" + dateFinEncheres + ", statut=" + statut + ", prixInitial=" + prixInitial + ", prixVente=" + prixVente + "]";
+	        return "ArticleAVendre[id=" + id + ", nom=" + nom + ", description=" + description + ", dateDebutEncheres=" + dateDebutEncheres + ", dateFinEncheres=" + dateFinEncheres + ", statut=" + statut + ", prixInitial=" + prixInitial + ", prixVente=" + prixVente + ", photo=" + photo + "]";
 	    }
 
 }
