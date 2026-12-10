@@ -12,4 +12,6 @@ public interface AdresseDAO {
     List<Adresse> findAll();
 
     void deleteById(long id);
+
+    void update(Adresse adresse);
 }

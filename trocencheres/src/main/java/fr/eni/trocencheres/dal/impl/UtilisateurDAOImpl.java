@@ -5,6 +5,7 @@ import java.sql.SQLException;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -13,6 +14,7 @@ import org.springframework.stereotype.Repository;
 import fr.eni.trocencheres.bo.Adresse;
 import fr.eni.trocencheres.bo.Utilisateur;
 import fr.eni.trocencheres.dal.UtilisateurDAO;
+import fr.eni.trocencheres.dal.exception.UtilisateurDAOException;
 
 @Repository
 public class UtilisateurDAOImpl implements UtilisateurDAO {
@@ -24,6 +26,7 @@ public class UtilisateurDAOImpl implements UtilisateurDAO {
                     u.prenom,
                     u.email,
                     u.telephone,
+                    u.mot_de_passe,
                     u.credit,
                     u.administrateur,
                     ad.no_adresse,
@@ -61,65 +64,135 @@ public class UtilisateurDAOImpl implements UtilisateurDAO {
     private static final String DELETE_BY_ID = "DELETE FROM UTILISATEURS WHERE pseudo = :pseudo";
     private static final String EXISTS_BY_EMAIL = "SELECT COUNT(*) FROM UTILISATEURS WHERE email = :email";
     private static final String EXISTS_BY_PSEUDO = "SELECT COUNT(*) FROM UTILISATEURS WHERE pseudo = :pseudo";
+    private static final String UPDATE = """
+            UPDATE UTILISATEURS
+            SET
+                nom = :nom,
+                prenom = :prenom,
+                email = :email,
+                telephone = :telephone,
+                mot_de_passe = :motDePasse,
+                credit = :credit,
+                administrateur = :administrateur,
+                no_adresse = :noAdresse
+            WHERE pseudo = :pseudo
+            """;
 
     @Autowired
     private NamedParameterJdbcTemplate jdbcTemplate;
 
     @Override
     public void deleteById(String pseudo) {
-        MapSqlParameterSource namedParameters = new MapSqlParameterSource();
-        namedParameters.addValue("pseudo", pseudo);
-        jdbcTemplate.update(DELETE_BY_ID, namedParameters);
+        try {
+            MapSqlParameterSource namedParameters = new MapSqlParameterSource();
+            namedParameters.addValue("pseudo", pseudo);
+            jdbcTemplate.update(DELETE_BY_ID, namedParameters);
+        } catch (DataAccessException e) {
+            throw new UtilisateurDAOException("Erreur lors de la suppression de l'utilisateur " + pseudo, e);
+        }
     }
 
     @Override
     public boolean existsByEmail(String email) {
-        MapSqlParameterSource namedParameters = new MapSqlParameterSource();
-        namedParameters.addValue("email", email);
-        Integer count = jdbcTemplate.queryForObject(EXISTS_BY_EMAIL, namedParameters, Integer.class);
-        return count != null && count > 0;
+        try {
+            MapSqlParameterSource namedParameters = new MapSqlParameterSource();
+            namedParameters.addValue("email", email);
+            Integer count = jdbcTemplate.queryForObject(EXISTS_BY_EMAIL, namedParameters, Integer.class);
+            return count != null && count > 0;
+        } catch (DataAccessException e) {
+            throw new UtilisateurDAOException("Erreur lors de la vérification de l'email " + email, e);
+        }
     }
 
     @Override
     public boolean existsByPseudo(String pseudo) {
-        MapSqlParameterSource namedParameters = new MapSqlParameterSource();
-        namedParameters.addValue("pseudo", pseudo);
-        Integer count = jdbcTemplate.queryForObject(EXISTS_BY_PSEUDO, namedParameters, Integer.class);
-        return count != null && count > 0;
+        try {
+            MapSqlParameterSource namedParameters = new MapSqlParameterSource();
+            namedParameters.addValue("pseudo", pseudo);
+            Integer count = jdbcTemplate.queryForObject(EXISTS_BY_PSEUDO, namedParameters, Integer.class);
+            return count != null && count > 0;
+        } catch (DataAccessException e) {
+            throw new UtilisateurDAOException("Erreur lors de la vérification du pseudo " + pseudo, e);
+        }
     }
 
     @Override
     public List<Utilisateur> findAll() {
-        return jdbcTemplate.query(FIND_ALL, new UtilisateurRowMapper());
+        try {
+            return jdbcTemplate.query(FIND_ALL, new UtilisateurRowMapper());
+        } catch (DataAccessException e) {
+            throw new UtilisateurDAOException("Erreur lors de la récupération des utilisateurs", e);
+        }
     }
 
     @Override
     public Utilisateur findByEmail(String email) {
-        MapSqlParameterSource namedParameters = new MapSqlParameterSource();
-        namedParameters.addValue("email", email);
-        return jdbcTemplate.queryForObject(FIND_BY_EMAIL, namedParameters, new UtilisateurRowMapper());
+        try {
+            MapSqlParameterSource namedParameters = new MapSqlParameterSource();
+            namedParameters.addValue("email", email);
+            return jdbcTemplate.queryForObject(FIND_BY_EMAIL, namedParameters, new UtilisateurRowMapper());
+        } catch (DataAccessException e) {
+            throw new UtilisateurDAOException("Erreur lors de la recherche de l'utilisateur avec l'email " + email, e);
+        }
     }
 
     @Override
     public Utilisateur findById(String pseudo) {
-        MapSqlParameterSource namedParameters = new MapSqlParameterSource();
-        namedParameters.addValue("pseudo", pseudo);
-        return jdbcTemplate.queryForObject(FIND_BY_ID, namedParameters, new UtilisateurRowMapper());
+        try {
+            MapSqlParameterSource namedParameters = new MapSqlParameterSource();
+            namedParameters.addValue("pseudo", pseudo);
+            return jdbcTemplate.queryForObject(FIND_BY_ID, namedParameters, new UtilisateurRowMapper());
+        } catch (DataAccessException e) {
+            throw new UtilisateurDAOException("Erreur lors de la recherche de l'utilisateur " + pseudo, e);
+        }
     }
 
     @Override
     public void save(Utilisateur utilisateur) {
-        MapSqlParameterSource namedParameters = new MapSqlParameterSource();
-        namedParameters.addValue("pseudo", utilisateur.getPseudo());
-        namedParameters.addValue("nom", utilisateur.getNom());
-        namedParameters.addValue("prenom", utilisateur.getPrenom());
-        namedParameters.addValue("email", utilisateur.getEmail());
-        namedParameters.addValue("telephone", utilisateur.getTelephone());
-        namedParameters.addValue("motDePasse", utilisateur.getMotDePasse());
-        namedParameters.addValue("credit", utilisateur.getCredit());
-        namedParameters.addValue("administrateur", utilisateur.isAdmin());
-        namedParameters.addValue("noAdresse", utilisateur.getAdresse().getId());
-        jdbcTemplate.update(INSERT, namedParameters);
+        try {
+            MapSqlParameterSource namedParameters = new MapSqlParameterSource();
+            namedParameters.addValue("pseudo", utilisateur.getPseudo());
+            namedParameters.addValue("nom", utilisateur.getNom());
+            namedParameters.addValue("prenom", utilisateur.getPrenom());
+            namedParameters.addValue("email", utilisateur.getEmail());
+            namedParameters.addValue("telephone", utilisateur.getTelephone());
+            namedParameters.addValue("motDePasse", utilisateur.getMotDePasse());
+            namedParameters.addValue("credit", utilisateur.getCredit());
+            namedParameters.addValue("administrateur", utilisateur.isAdmin());
+            namedParameters.addValue("noAdresse", utilisateur.getAdresse().getId());
+            jdbcTemplate.update(INSERT, namedParameters);
+        } catch (DataAccessException e) {
+            throw new UtilisateurDAOException(
+                    "Erreur lors de l'enregistrement de l'utilisateur " + utilisateur.getPseudo(), e);
+        }
+    }
+
+    @Override
+    public void update(Utilisateur utilisateur) {
+        try {
+            MapSqlParameterSource namedParameters = new MapSqlParameterSource();
+
+            namedParameters.addValue("pseudo", utilisateur.getPseudo());
+            namedParameters.addValue("nom", utilisateur.getNom());
+            namedParameters.addValue("prenom", utilisateur.getPrenom());
+            namedParameters.addValue("email", utilisateur.getEmail());
+            namedParameters.addValue("telephone", utilisateur.getTelephone());
+            namedParameters.addValue("motDePasse", utilisateur.getMotDePasse());
+            namedParameters.addValue("credit", utilisateur.getCredit());
+            namedParameters.addValue("administrateur", utilisateur.isAdmin());
+            namedParameters.addValue("noAdresse", utilisateur.getAdresse().getId());
+
+            int rowsAffected = jdbcTemplate.update(UPDATE, namedParameters);
+
+            if (rowsAffected == 0) {
+                throw new UtilisateurDAOException(
+                        "Aucun utilisateur trouvé avec le pseudo " + utilisateur.getPseudo());
+            }
+
+        } catch (DataAccessException e) {
+            throw new UtilisateurDAOException(
+                    "Erreur lors de la modification de l'utilisateur " + utilisateur.getPseudo(), e);
+        }
     }
 
     class UtilisateurRowMapper implements RowMapper<Utilisateur> {
@@ -131,6 +204,7 @@ public class UtilisateurDAOImpl implements UtilisateurDAO {
             utilisateur.setPrenom(rs.getString("prenom"));
             utilisateur.setEmail(rs.getString("email"));
             utilisateur.setTelephone(rs.getString("telephone"));
+            utilisateur.setMotDePasse(rs.getString("mot_de_passe"));
             utilisateur.setCredit(rs.getInt("credit"));
             utilisateur.setAdmin(rs.getBoolean("administrateur"));
 

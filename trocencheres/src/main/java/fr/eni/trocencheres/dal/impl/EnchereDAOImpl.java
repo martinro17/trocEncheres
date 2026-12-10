@@ -7,6 +7,7 @@ import java.sql.Timestamp;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -16,6 +17,7 @@ import fr.eni.trocencheres.bo.ArticleAVendre;
 import fr.eni.trocencheres.bo.Enchere;
 import fr.eni.trocencheres.bo.Utilisateur;
 import fr.eni.trocencheres.dal.EnchereDAO;
+import fr.eni.trocencheres.dal.exception.EnchereDAOException;
 
 @Repository
 public class EnchereDAOImpl implements EnchereDAO {
@@ -67,45 +69,71 @@ public class EnchereDAOImpl implements EnchereDAO {
 
     @Override
     public void deleteByArticleAVendreId(long articleAVendreId) {
-        MapSqlParameterSource namedParameters = new MapSqlParameterSource();
-        namedParameters.addValue("noArticle", articleAVendreId);
-        jdbcTemplate.update(DELETE_BY_ARTICLE_ID, namedParameters);
+        try {
+            MapSqlParameterSource namedParameters = new MapSqlParameterSource();
+            namedParameters.addValue("noArticle", articleAVendreId);
+            jdbcTemplate.update(DELETE_BY_ARTICLE_ID, namedParameters);
+        } catch (DataAccessException e) {
+            throw new EnchereDAOException("Erreur lors de la suppression des enchères de l'article " + articleAVendreId,
+                    e);
+        }
     }
 
     @Override
     public void deleteByAquereurPseudo(String pseudo) {
-        MapSqlParameterSource namedParameters = new MapSqlParameterSource();
-        namedParameters.addValue("pseudo", pseudo);
-        jdbcTemplate.update(DELETE_BY_AQUEREUR_PSEUDO, namedParameters);
+        try {
+            MapSqlParameterSource namedParameters = new MapSqlParameterSource();
+            namedParameters.addValue("pseudo", pseudo);
+            jdbcTemplate.update(DELETE_BY_AQUEREUR_PSEUDO, namedParameters);
+        } catch (DataAccessException e) {
+            throw new EnchereDAOException("Erreur lors de la suppression des enchères de l'acquéreur " + pseudo, e);
+        }
     }
 
     @Override
     public List<Enchere> findAll() {
-        return jdbcTemplate.query(FIND_ALL, new EnchereRowMapper());
+        try {
+            return jdbcTemplate.query(FIND_ALL, new EnchereRowMapper());
+        } catch (DataAccessException e) {
+            throw new EnchereDAOException("Erreur lors de la récupération de toutes les enchères", e);
+        }
     }
 
     @Override
     public List<Enchere> findByAcquereurPseudo(String pseudo) {
-        MapSqlParameterSource namedParameters = new MapSqlParameterSource();
-        namedParameters.addValue("pseudo", pseudo);
-        return jdbcTemplate.query(FIND_BY_AQUEREUR_PSEUDO, namedParameters, new EnchereRowMapper());
+        try {
+            MapSqlParameterSource namedParameters = new MapSqlParameterSource();
+            namedParameters.addValue("pseudo", pseudo);
+            return jdbcTemplate.query(FIND_BY_AQUEREUR_PSEUDO, namedParameters, new EnchereRowMapper());
+        } catch (DataAccessException e) {
+            throw new EnchereDAOException("Erreur lors de la récupération des enchères de l'acquéreur " + pseudo, e);
+        }
     }
 
     @Override
     public List<Enchere> findByArticleAVendreId(long articleAVendreId) {
-        MapSqlParameterSource namedParameters = new MapSqlParameterSource();
-        namedParameters.addValue("noArticle", articleAVendreId);
-        return jdbcTemplate.query(FIND_BY_ARTICLE_ID, namedParameters, new EnchereRowMapper());
+        try {
+            MapSqlParameterSource namedParameters = new MapSqlParameterSource();
+            namedParameters.addValue("noArticle", articleAVendreId);
+            return jdbcTemplate.query(FIND_BY_ARTICLE_ID, namedParameters, new EnchereRowMapper());
+        } catch (DataAccessException e) {
+            throw new EnchereDAOException(
+                    "Erreur lors de la récupération des enchères de l'article " + articleAVendreId, e);
+        }
     }
 
     @Override
     public void save(Enchere enchere) {
-        MapSqlParameterSource namedParameters = new MapSqlParameterSource();
-        namedParameters.addValue("pseudo", enchere.getAcquereur().getPseudo());
-        namedParameters.addValue("noArticle", enchere.getArticleAVendre().getId());
-        namedParameters.addValue("montantEnchere", enchere.getMontant());
-        namedParameters.addValue("dateEnchere", enchere.getDate());
-        jdbcTemplate.update(INSERT, namedParameters);
+        try {
+            MapSqlParameterSource namedParameters = new MapSqlParameterSource();
+            namedParameters.addValue("pseudo", enchere.getAcquereur().getPseudo());
+            namedParameters.addValue("noArticle", enchere.getArticleAVendre().getId());
+            namedParameters.addValue("montantEnchere", enchere.getMontant());
+            namedParameters.addValue("dateEnchere", enchere.getDate());
+            jdbcTemplate.update(INSERT, namedParameters);
+        } catch (DataAccessException e) {
+            throw new EnchereDAOException("Erreur lors de l'enregistrement de l'enchère", e);
+        }
     }
 
     class EnchereRowMapper implements RowMapper<Enchere> {

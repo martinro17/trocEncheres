@@ -14,4 +14,6 @@ public interface CategorieDAO {
     List<Categorie> findAll();
 
     void deleteById(long id);
+
+    void update(Categorie categorie);
 }

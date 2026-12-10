@@ -7,11 +7,11 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.transaction.annotation.Transactional;
 
 import fr.eni.trocencheres.bo.Adresse;
 import fr.eni.trocencheres.dal.AdresseDAO;
+import fr.eni.trocencheres.dal.exception.AdresseDAOException;
 
 @SpringBootTest
 @Transactional
@@ -69,6 +69,24 @@ class AdresseDAOImplTest {
         // Act
         adresseDAO.deleteById(adresseId);
         // Assert
-        assertThrows(EmptyResultDataAccessException.class, () -> adresseDAO.findById(adresseId));
+        assertThrows(AdresseDAOException.class, () -> adresseDAO.findById(adresseId));
+    }
+
+    @Test
+    void testUpdate() {
+        // Arrange
+        long adresseId = 1L;
+        Adresse adresse = adresseDAO.findById(adresseId);
+        adresse.setRue("15 rue modifiée");
+        adresse.setCodePostal("75000");
+        adresse.setVille("Paris");
+        // Act
+        adresseDAO.update(adresse);
+        // Assert
+        Adresse result = adresseDAO.findById(adresseId);
+        assertNotNull(result);
+        assertEquals("15 rue modifiée", result.getRue());
+        assertEquals("75000", result.getCodePostal());
+        assertEquals("Paris", result.getVille());
     }
 }
