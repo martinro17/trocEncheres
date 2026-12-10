@@ -3,8 +3,10 @@ package fr.eni.trocencheres.bll;
 
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 
+
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import fr.eni.trocencheres.bo.Utilisateur;
 import fr.eni.trocencheres.dal.AdresseDAO;
@@ -30,6 +32,7 @@ public class UtilisateurService {
     }
 
     //Inscription : contrôles, mot de passe chiffré, 10 points offerts.
+    @Transactional
     public void inscrire(Utilisateur utilisateur) {
         if (utilisateur == null) {
             throw new BusinessException("Les informations de l'utilisateur sont obligatoires.");
@@ -73,7 +76,7 @@ public class UtilisateurService {
     
      //Modification de son profil.
      //Le mot de passe n'est modifié que s'il est renseigné.
-     
+    @Transactional
     public void modifierProfil(String pseudoActuel, Utilisateur donnees) {
         Utilisateur existant = consulterProfil(pseudoActuel);
 
@@ -147,5 +150,8 @@ public class UtilisateurService {
         if (!special) {
             throw new BusinessException("Le mot de passe doit contenir au moins un caractère spécial.");
         }
+    }
+    public Utilisateur findByEmail(String email) {
+        return utilisateurDAO.findByEmail(email);
     }
 }

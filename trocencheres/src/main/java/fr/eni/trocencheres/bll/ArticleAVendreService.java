@@ -1,13 +1,20 @@
 package fr.eni.trocencheres.bll;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.LocalDate;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import fr.eni.trocencheres.bo.ArticleAVendre;
 import fr.eni.trocencheres.bo.Enchere;
@@ -48,7 +55,8 @@ public class ArticleAVendreService {
     //  Mise en vente, modification, annulation
   
 
-    //Mettre un article en vente, au prix de départ. 
+    //Mettre un article en vente, au prix de départ.
+    @Transactional
     public void mettreEnVente(ArticleAVendre article) {
         verifierArticle(article);
 
@@ -57,10 +65,15 @@ public class ArticleAVendreService {
 
         // Sans lieu de retrait précisé, on prend l'adresse du vendeur.
         if (article.getRetrait() == null) {
-            article.setRetrait(existant.getRetrait());
+            throw new BusinessException("L'adresse de retrait est obligatoire.");
         }
-        articleDAO.update(article);
+
+        if (article.getRetrait().getId() == 0) {
+            adresseDAO.save(article.getRetrait());
+        }
+        articleDAO.save(article);
     }
+    
     //Modifier une vente : possible seulement tant que les enchères n'ont pas commencé. 
     public void modifierVente(ArticleAVendre article) {
         ArticleAVendre existant = consulterVente(article.getId());
@@ -264,4 +277,65 @@ public class ArticleAVendreService {
             throw new BusinessException("La date de fin doit être après la date de début.");
         }
     }
+    
+    public void ajouterPhoto(long id, MultipartFile photo)
+
+            throws IOException {
+     
+        if (photo == null || photo.isEmpty()) {
+
+            throw new IllegalArgumentException("Aucune photo sélectionnée");
+
+        }
+     
+        // Validate image type
+
+        String contentType = photo.getContentType();
+     
+        Map<String, String> extensions = Map.of(
+
+                "image/jpeg", ".jpg",
+
+                "image/png", ".png",
+
+                "image/gif", ".gif",
+
+                "image/webp", ".webp"
+
+        );
+     
+        String extension = extensions.get(contentType);
+     
+        if (extension == null) {
+
+            throw new IllegalArgumentException("Format d'image invalide");
+
+        }
+     
+        // Generate unique filename
+
+        String fileName = UUID.randomUUID() + extension;
+     
+        // Create upload directory
+
+        Path directory = Paths.get("uploads")
+
+                .toAbsolutePath()
+
+                .normalize();
+     
+        Files.createDirectories(directory);
+     
+        // Save image
+
+        Path filePath = directory.resolve(fileName);
+     
+        Files.copy(photo.getInputStream(), filePath);
+     
+        // Update photo path in database
+
+        ArticleAVendreDAO.updatePhoto(id, fileName);
+
+    }
+     
 }

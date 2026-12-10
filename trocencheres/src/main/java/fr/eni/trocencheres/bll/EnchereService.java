@@ -4,7 +4,9 @@ import java.time.LocalDate;
 
 import java.time.LocalDateTime;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
@@ -110,4 +112,20 @@ public class EnchereService {
                 .sorted(Comparator.comparingInt(Enchere::getMontant).reversed())
                 .toList();
     }
+    
+  //Les enchérisseurs d'un article : une ligne par personne (sa dernière enchère),
+  //triés du montant le plus haut au plus bas.
+  public List<Enchere> listerEncherisseurs(long articleId) {
+      Map<String, Enchere> derniereParPseudo = new HashMap<>();
+      for (Enchere e : enchereDAO.findByArticleAVendreId(articleId)) {
+          String pseudo = e.getAcquereur().getPseudo();
+          Enchere existante = derniereParPseudo.get(pseudo);
+          if (existante == null || e.getDate().isAfter(existante.getDate())) {
+              derniereParPseudo.put(pseudo, e);
+          }
+      }
+      return derniereParPseudo.values().stream()
+              .sorted(Comparator.comparingInt(Enchere::getMontant).reversed())
+              .toList();
+  }
 }
