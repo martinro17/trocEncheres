@@ -52,9 +52,8 @@ public class CategorieService {
         if (memeLibelle != null && memeLibelle.getId() != categorie.getId()) {
             throw new BusinessException("Cette catégorie existe déjà.");
         }
-        categorieDAO.save(categorie);
+        categorieDAO.update(categorie);
     }
-
     //Une catégorie encore utilisée par des articles ne peut pas être supprimée.
     public void supprimer(long id) {
         consulterCategorie(id);

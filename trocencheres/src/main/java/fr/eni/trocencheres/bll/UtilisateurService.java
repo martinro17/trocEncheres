@@ -7,6 +7,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import fr.eni.trocencheres.bo.Utilisateur;
+import fr.eni.trocencheres.dal.AdresseDAO;
 import fr.eni.trocencheres.dal.UtilisateurDAO;
 
 @Service
@@ -19,11 +20,13 @@ public class UtilisateurService {
     private static final int MOT_DE_PASSE_MAX = 20;
 
     private final UtilisateurDAO utilisateurDAO;
+    private final AdresseDAO adresseDAO;
 
     private final PasswordEncoder passwordEncoder = PasswordEncoderFactories.createDelegatingPasswordEncoder();
 
-    public UtilisateurService(UtilisateurDAO utilisateurDAO) {
+    public UtilisateurService(UtilisateurDAO utilisateurDAO, AdresseDAO adresseDAO) {
         this.utilisateurDAO = utilisateurDAO;
+        this.adresseDAO = adresseDAO;
     }
 
     //Inscription : contrôles, mot de passe chiffré, 10 points offerts.
@@ -48,12 +51,19 @@ public class UtilisateurService {
         utilisateur.setCredit(CREDIT_INITIAL);
         utilisateur.setAdmin(false);
 
+        if (utilisateur.getAdresse() == null) {
+            throw new BusinessException("L'adresse est obligatoire.");
+        }
+        if (utilisateur.getAdresse().getId() == 0) {
+            adresseDAO.save(utilisateur.getAdresse());   // remplit l'id de l'adresse
+        }
+
         utilisateurDAO.save(utilisateur);
     }
 
     //Affichage d'un profil (le sien, ou celui d'un vendeur).
     public Utilisateur consulterProfil(String pseudo) {
-        Utilisateur utilisateur = utilisateurDAO.findByPseudo(pseudo);
+        Utilisateur utilisateur = utilisateurDAO.findById(pseudo);
         if (utilisateur == null) {
             throw new BusinessException("Utilisateur introuvable.");
         }
@@ -67,31 +77,24 @@ public class UtilisateurService {
     public void modifierProfil(String pseudoActuel, Utilisateur donnees) {
         Utilisateur existant = consulterProfil(pseudoActuel);
 
-        verifierRempli(donnees.getPseudo(), "Le pseudo est obligatoire.");
         verifierRempli(donnees.getEmail(), "L'email est obligatoire.");
 
-        if (!donnees.getPseudo().equals(existant.getPseudo())
-                && utilisateurDAO.existsByPseudo(donnees.getPseudo())) {
-            throw new BusinessException("Ce pseudo est déjà utilisé.");
-        }
         if (!donnees.getEmail().equals(existant.getEmail())
                 && utilisateurDAO.existsByEmail(donnees.getEmail())) {
             throw new BusinessException("Cet email est déjà utilisé.");
         }
 
-        if (donnees.getMotDePasse() != null && !donnees.getMotDePasse().isBlank()) {
-            verifierMotDePasse(donnees.getMotDePasse());
-            existant.setMotDePasse(passwordEncoder.encode(donnees.getMotDePasse()));
-        }
-
-        existant.setPseudo(donnees.getPseudo());
         existant.setNom(donnees.getNom());
         existant.setPrenom(donnees.getPrenom());
         existant.setEmail(donnees.getEmail());
         existant.setTelephone(donnees.getTelephone());
         existant.setAdresse(donnees.getAdresse());
+        utilisateurDAO.update(existant);
 
-        utilisateurDAO.save(existant);
+        if (donnees.getMotDePasse() != null && !donnees.getMotDePasse().isBlank()) {
+            verifierMotDePasse(donnees.getMotDePasse());
+            utilisateurDAO.updatePassword(pseudoActuel, passwordEncoder.encode(donnees.getMotDePasse()));
+        }
     }
 
     
@@ -102,8 +105,7 @@ public class UtilisateurService {
             throw new BusinessException("Le nombre de points à créditer doit être positif.");
         }
         Utilisateur utilisateur = consulterProfil(pseudo);
-        utilisateur.setCredit(utilisateur.getCredit() + points);
-        utilisateurDAO.save(utilisateur);
+        utilisateurDAO.updateCredit(pseudo, utilisateur.getCredit() + points);
     }
 
     // Contrôles
