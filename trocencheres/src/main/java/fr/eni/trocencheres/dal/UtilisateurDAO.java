@@ -18,4 +18,6 @@ public interface UtilisateurDAO {
     boolean existsByEmail(String email);
 
     void deleteById(String pseudo);
+
+    void update(Utilisateur utilisateur);
 }

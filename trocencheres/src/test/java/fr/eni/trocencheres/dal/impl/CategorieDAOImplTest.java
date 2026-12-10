@@ -7,11 +7,11 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.transaction.annotation.Transactional;
 
 import fr.eni.trocencheres.bo.Categorie;
 import fr.eni.trocencheres.dal.CategorieDAO;
+import fr.eni.trocencheres.dal.exception.CategorieDAOException;
 
 @SpringBootTest
 @Transactional
@@ -74,6 +74,20 @@ class CategorieDAOImplTest {
         // Act
         categorieDAO.deleteById(categorieId);
         // Assert
-        assertThrows(EmptyResultDataAccessException.class, () -> categorieDAO.findById(categorieId));
+        assertThrows(CategorieDAOException.class, () -> categorieDAO.findById(categorieId));
+    }
+
+    @Test
+    void testUpdate() {
+        // Arrange
+        long categorieId = 1L;
+        Categorie categorie = categorieDAO.findById(categorieId);
+        categorie.setLibelle("Categorie modifiée");
+        // Act
+        categorieDAO.update(categorie);
+        // Assert
+        Categorie result = categorieDAO.findById(categorieId);
+        assertNotNull(result);
+        assertEquals("Categorie modifiée", result.getLibelle());
     }
 }

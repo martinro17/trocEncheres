@@ -40,7 +40,9 @@ public class TrocEncheresSecurityConfig {
                     "/inscription",
                     "/encheres",
                     "/css/**",
-                    "/images/**").permitAll()
+                    "/images/**",
+                    "/js/**",
+                    "/favicon.ico").permitAll()
                     .requestMatchers(HttpMethod.GET,
                             "/vendre",
                             "/profil",
@@ -54,7 +56,7 @@ public class TrocEncheresSecurityConfig {
         // login form to use
         http.formLogin(form -> {
             form.loginPage("/login").permitAll();
-            form.defaultSuccessUrl("/");
+            form.defaultSuccessUrl("/", true);
         });
 
         // Actions on logout and form to use (default)

@@ -16,4 +16,8 @@ public interface ArticleAVendreDAO {
     ArticleAVendre findById(long id);
 
     void deleteById(long id);
+
+    void update(ArticleAVendre articleAVendre);
+
+    void updatePhoto(long id, String photo);
 }

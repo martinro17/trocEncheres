@@ -3,6 +3,7 @@ package fr.eni.trocencheres.dal.impl;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -12,6 +13,7 @@ import org.springframework.stereotype.Repository;
 
 import fr.eni.trocencheres.bo.Categorie;
 import fr.eni.trocencheres.dal.CategorieDAO;
+import fr.eni.trocencheres.dal.exception.CategorieDAOException;
 
 @Repository
 public class CategorieDAOImpl implements CategorieDAO {
@@ -31,47 +33,91 @@ public class CategorieDAOImpl implements CategorieDAO {
     private static final String DELETE_BY_ID = """
             DELETE FROM CATEGORIES WHERE no_categorie = :noCategorie
             """;
+    private static final String UPDATE = """
+            UPDATE CATEGORIES SET libelle = :libelle WHERE no_categorie = :noCategorie
+            """;
 
     @Autowired
     private NamedParameterJdbcTemplate jdbcTemplate;
 
     @Override
     public void deleteById(long id) {
-        MapSqlParameterSource namedParameters = new MapSqlParameterSource();
-        namedParameters.addValue("noCategorie", id);
-        jdbcTemplate.update(DELETE_BY_ID, namedParameters);
+        try {
+            MapSqlParameterSource namedParameters = new MapSqlParameterSource();
+            namedParameters.addValue("noCategorie", id);
+            jdbcTemplate.update(DELETE_BY_ID, namedParameters);
+        } catch (DataAccessException e) {
+            throw new CategorieDAOException("Erreur lors de la suppression de la catégorie " + id, e);
+        }
     }
 
     @Override
     public List<Categorie> findAll() {
-        return jdbcTemplate.query(FIND_ALL, new BeanPropertyRowMapper<>(Categorie.class));
+        try {
+            return jdbcTemplate.query(FIND_ALL, new BeanPropertyRowMapper<>(Categorie.class));
+        } catch (DataAccessException e) {
+            throw new CategorieDAOException("Erreur lors de la récupération des catégories", e);
+        }
     }
 
     @Override
     public Categorie findById(long id) {
-        MapSqlParameterSource namedParameters = new MapSqlParameterSource();
-        namedParameters.addValue("noCategorie", id);
-        return jdbcTemplate.queryForObject(FIND_BY_ID, namedParameters, new BeanPropertyRowMapper<>(Categorie.class));
+        try {
+            MapSqlParameterSource namedParameters = new MapSqlParameterSource();
+            namedParameters.addValue("noCategorie", id);
+            return jdbcTemplate.queryForObject(FIND_BY_ID, namedParameters,
+                    new BeanPropertyRowMapper<>(Categorie.class));
+        } catch (DataAccessException e) {
+            throw new CategorieDAOException("Erreur lors de la récupération de la catégorie " + id, e);
+        }
     }
 
     @Override
     public Categorie findByLibelle(String libelle) {
-        MapSqlParameterSource namedParameters = new MapSqlParameterSource();
-        namedParameters.addValue("libelle", libelle);
-        return jdbcTemplate.queryForObject(FIND_BY_LIBELLE, namedParameters,
-                new BeanPropertyRowMapper<>(Categorie.class));
+        try {
+            MapSqlParameterSource namedParameters = new MapSqlParameterSource();
+            namedParameters.addValue("libelle", libelle);
+            return jdbcTemplate.queryForObject(FIND_BY_LIBELLE, namedParameters,
+                    new BeanPropertyRowMapper<>(Categorie.class));
+        } catch (DataAccessException e) {
+            throw new CategorieDAOException("Erreur lors de la récupération de la catégorie " + libelle, e);
+        }
     }
 
     @Override
     public void save(Categorie categorie) {
-        KeyHolder keyHolder = new GeneratedKeyHolder();
-        MapSqlParameterSource namedParameters = new MapSqlParameterSource();
-        namedParameters.addValue("libelle", categorie.getLibelle());
-        jdbcTemplate.update(INSERT, namedParameters, keyHolder, new String[] { "no_categorie" });
-        if (keyHolder.getKey() != null) {
-            categorie.setId(keyHolder.getKey().longValue());
+        try {
+            KeyHolder keyHolder = new GeneratedKeyHolder();
+            MapSqlParameterSource namedParameters = new MapSqlParameterSource();
+            namedParameters.addValue("libelle", categorie.getLibelle());
+            jdbcTemplate.update(INSERT, namedParameters, keyHolder, new String[] { "no_categorie" });
+            if (keyHolder.getKey() != null) {
+                categorie.setId(keyHolder.getKey().longValue());
+            }
+        } catch (DataAccessException e) {
+            throw new CategorieDAOException("Erreur lors de l'insertion de la catégorie", e);
         }
+    }
 
+    @Override
+    public void update(Categorie categorie) {
+        try {
+            MapSqlParameterSource namedParameters = new MapSqlParameterSource();
+
+            namedParameters.addValue("noCategorie", categorie.getId());
+            namedParameters.addValue("libelle", categorie.getLibelle());
+
+            int rowsAffected = jdbcTemplate.update(UPDATE, namedParameters);
+
+            if (rowsAffected == 0) {
+                throw new CategorieDAOException(
+                        "Aucune catégorie trouvée avec l'identifiant " + categorie.getId());
+            }
+
+        } catch (DataAccessException e) {
+            throw new CategorieDAOException(
+                    "Erreur lors de la modification de la catégorie " + categorie.getId(), e);
+        }
     }
 
 }
