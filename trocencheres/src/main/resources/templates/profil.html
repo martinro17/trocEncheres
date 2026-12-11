@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+	th:replace="~{layout/layout :: layout(
+          titrePage=~{::title},
+          contenuPage=~{::main},
+          ressourcesSupp=~{::#ressources-css},
+          scripts=~{::#scripts}
+      )}">
+
+<head>
+<title>Profil - Troc-Enchères</title>
+
+<th:block id="ressources-css">
+	<!-- CSS spécifique à la page profil -->
+</th:block>
+</head>
+
+<body>
+	<main class="main-content">
+
+		<!-- Titre = pseudo du profil consulté -->
+		<h1 th:text="${utilisateur.pseudo}">pseudo</h1>
+
+		<section>
+			<div>
+				<p>Prénom :</p>
+				<p th:text="${utilisateur.prenom}">Prénom</p>
+			</div>
+
+			<div>
+				<p>Nom :</p>
+				<p th:text="${utilisateur.nom}">Nom</p>
+			</div>
+
+			<div>
+				<p>Email :</p>
+				<p th:text="${utilisateur.email}">email@exemple.fr</p>
+			</div>
+
+			<div>
+				<p>Téléphone :</p>
+				<p th:text="${utilisateur.telephone}">0600000000</p>
+			</div>
+
+			<div>
+				<!-- Son propre profil : bouton Modifier -->
+				<a th:if="${monProfil}" th:href="@{/profil/modifier}"
+					class="btn btn-success">Modifier</a>
+
+				<!-- Profil d'un autre utilisateur : bouton Retour vers l'accueil -->
+				<a th:unless="${monProfil}" th:href="@{/}"
+					class="btn btn-success">Retour</a>
+			</div>
+		</section>
+
+	</main>
+
+	<th:block id="scripts">
+	</th:block>
+</body>
+
+</html>
