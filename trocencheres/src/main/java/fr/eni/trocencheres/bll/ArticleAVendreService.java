@@ -45,11 +45,12 @@ public class ArticleAVendreService {
     private final AdresseDAO adresseDAO;
     
     
-    public ArticleAVendreService(ArticleAVendreDAO articleDAO, EnchereDAO enchereDAO, UtilisateurDAO utilisateurDAO) {
-        this.articleDAO = articleDAO;
-        this.enchereDAO = enchereDAO;
-        this.utilisateurDAO = utilisateurDAO;
-		this.adresseDAO = null;
+    public ArticleAVendreService(ArticleAVendreDAO articleDAO, EnchereDAO enchereDAO,
+            UtilisateurDAO utilisateurDAO, AdresseDAO adresseDAO) {
+    	this.articleDAO = articleDAO;
+    	this.enchereDAO = enchereDAO;
+    	this.utilisateurDAO = utilisateurDAO;
+    	this.adresseDAO = adresseDAO;
     }
 
     //  Mise en vente, modification, annulation
@@ -334,7 +335,7 @@ public class ArticleAVendreService {
      
         // Update photo path in database
 
-        ArticleAVendreDAO.updatePhoto(id, fileName);
+        articleDAO.updatePhoto(id, fileName);
 
     }
      
