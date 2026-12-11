@@ -76,38 +76,54 @@ public class UtilisateurService {
     
  // Modification de son profil.
  // Le mot de passe n'est modifié que s'il est renseigné.
- @Transactional
- public void modifierProfil(Utilisateur utilisateur) {
-     verifierRempli(utilisateur.getNom(), "Le nom est obligatoire.");
-     verifierRempli(utilisateur.getPrenom(), "Le prénom est obligatoire.");
-     verifierRempli(utilisateur.getEmail(), "L'email est obligatoire.");
-     verifierRempli(utilisateur.getTelephone(), "Le téléphone est obligatoire.");
+    @Transactional
 
-     if (utilisateur.getAdresse() == null) {
-         throw new BusinessException("L'adresse est obligatoire.");
-     }
+    public void modifierProfil(String pseudoConnecte, Utilisateur utilisateur) {
+     
+        verifierRempli(utilisateur.getNom(), "Le nom est obligatoire.");
 
-     Utilisateur existant = consulterProfil(utilisateur.getPseudo());
+        verifierRempli(utilisateur.getPrenom(), "Le prénom est obligatoire.");
 
-     if (!utilisateur.getEmail().equals(existant.getEmail())
-             && utilisateurDAO.existsByEmail(utilisateur.getEmail())) {
-         throw new BusinessException("Cet email est déjà utilisé.");
-     }
+        verifierRempli(utilisateur.getEmail(), "L'email est obligatoire.");
 
-     boolean changerMotDePasse = utilisateur.getMotDePasse() != null
-             && !utilisateur.getMotDePasse().isBlank();
-     if (changerMotDePasse) {
-         verifierMotDePasse(utilisateur.getMotDePasse());   // validé avant toute écriture
-     }
+        verifierRempli(utilisateur.getTelephone(), "Le téléphone est obligatoire.");
+     
+        if (utilisateur.getAdresse() == null) {
 
-     utilisateurDAO.update(utilisateur);
+            throw new BusinessException("L'adresse est obligatoire.");
 
-     if (changerMotDePasse) {
-         utilisateurDAO.updatePassword(utilisateur.getPseudo(),
-                 passwordEncoder.encode(utilisateur.getMotDePasse()));
-     }
- }
+        }
+     
+        // On récupère le véritable utilisateur connecté
 
+        Utilisateur existant = consulterProfil(pseudoConnecte);
+     
+        // On vérifie que le nouvel email n'appartient pas à un autre compte
+
+        if (!utilisateur.getEmail().equals(existant.getEmail())
+    && utilisateurDAO.existsByEmail(utilisateur.getEmail())) {
+
+            throw new BusinessException("Cet email est déjà utilisé.");
+
+        }
+     
+        // On conserve l'identité et les informations qui ne sont pas modifiables ici
+
+       
+        utilisateur.setPseudo(existant.getPseudo());
+
+        utilisateur.setMotDePasse(existant.getMotDePasse());
+
+        utilisateur.setCredit(existant.getCredit());
+
+        utilisateur.setAdmin(existant.isAdmin());
+     
+        // Mise à jour des informations personnelles
+
+        utilisateurDAO.update(utilisateur);
+
+    }
+     
     
      //Créditer le compte
      
