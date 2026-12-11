@@ -16,7 +16,7 @@ import fr.eni.trocencheres.bo.Utilisateur;
 @Controller
 public class AccueilController {
 	
-	private final UtilisateurService utilisateurService;
+	private final UtilisateurService utilisateurService; //a supp
 	private final ArticleAVendreService articleAVendreService;
 
 	public AccueilController(UtilisateurService utilisateurService, 
@@ -30,9 +30,9 @@ public class AccueilController {
 	        @RequestParam(name = "nomArticle", required = false) String nomArticle,
 	        @RequestParam(name = "idCategorie", required = false) Long idCategorie,
 	        Model model,
-	        Principal principal) {
+	        Principal principal) { //a supp
 		
-		if (principal != null) {
+		if (principal != null) {//a supprimer tout bloc
 		    Utilisateur utilisateur = utilisateurService.findByEmail(principal.getName());
 
 		    model.addAttribute("pseudo", utilisateur.getPseudo());
