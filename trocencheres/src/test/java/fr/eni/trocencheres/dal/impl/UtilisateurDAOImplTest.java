@@ -121,4 +121,28 @@ class UtilisateurDAOImplTest {
         // Assert
         assertFalse(utilisateurDAO.existsByPseudo("test_delete_user"));
     }
+
+    @Test
+    void testUpdate() {
+        // Arrange
+        String pseudo = "coach_titi";
+        Utilisateur utilisateur = utilisateurDAO.findById(pseudo);
+        utilisateur.setNom("Nom modifié");
+        utilisateur.setPrenom("Prénom modifié");
+        utilisateur.setEmail("nouveau_email@test.com");
+        utilisateur.setTelephone("0612345678");
+        utilisateur.setCredit(200);
+        utilisateur.setAdmin(true);
+        // Act
+        utilisateurDAO.update(utilisateur);
+        // Assert
+        Utilisateur result = utilisateurDAO.findById(pseudo);
+        assertNotNull(result);
+        assertEquals("Nom modifié", result.getNom());
+        assertEquals("Prénom modifié", result.getPrenom());
+        assertEquals("nouveau_email@test.com", result.getEmail());
+        assertEquals("0612345678", result.getTelephone());
+        assertEquals(200, result.getCredit());
+        assertTrue(result.isAdmin());
+    }
 }

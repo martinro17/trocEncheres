@@ -6,6 +6,7 @@ import java.sql.SQLException;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -18,6 +19,7 @@ import fr.eni.trocencheres.bo.ArticleAVendre;
 import fr.eni.trocencheres.bo.Categorie;
 import fr.eni.trocencheres.bo.Utilisateur;
 import fr.eni.trocencheres.dal.ArticleAVendreDAO;
+import fr.eni.trocencheres.dal.exception.ArticleAVendreDAOException;
 
 @Repository
 public class ArticleAVendreDAOImpl implements ArticleAVendreDAO {
@@ -81,66 +83,153 @@ public class ArticleAVendreDAOImpl implements ArticleAVendreDAO {
                 :noAdresseRetrait)
             """;
     private static final String DELETE_BY_ID = "DELETE FROM ARTICLES_A_VENDRE WHERE no_article = :id";
+    private static final String UPDATE = """
+            UPDATE ARTICLES_A_VENDRE
+            SET
+                nom_article = :nomArticle,
+                description = :description,
+                photo = :photo,
+                date_debut_encheres = :dateDebutEncheres,
+                date_fin_encheres = :dateFinEncheres,
+                statut_enchere = :statutEnchere,
+                prix_initial = :prixInitial,
+                prix_vente = :prixVente,
+                id_utilisateur = :idUtilisateur,
+                no_categorie = :noCategorie,
+                no_adresse_retrait = :noAdresseRetrait
+            WHERE no_article = :id
+            """;
+    private static final String UPDATE_PHOTO = "UPDATE ARTICLES_A_VENDRE SET photo = :photo WHERE no_article = :id";
 
     @Autowired
     private NamedParameterJdbcTemplate jdbcTemplate;
 
     @Override
     public void deleteById(long id) {
-        MapSqlParameterSource namedParameters = new MapSqlParameterSource();
-        namedParameters.addValue("id", id);
-        jdbcTemplate.update(DELETE_BY_ID, namedParameters);
+        try {
+            MapSqlParameterSource namedParameters = new MapSqlParameterSource();
+            namedParameters.addValue("id", id);
+            jdbcTemplate.update(DELETE_BY_ID, namedParameters);
+        } catch (DataAccessException e) {
+            throw new ArticleAVendreDAOException("Erreur lors de la suppression de l'article " + id, e);
+        }
     }
 
     @Override
     public List<ArticleAVendre> findAll() {
-        return jdbcTemplate.query(FIND_ALL, new ArticleRowMapper());
+        try {
+            return jdbcTemplate.query(FIND_ALL, new ArticleRowMapper());
+        } catch (DataAccessException e) {
+            throw new ArticleAVendreDAOException("Erreur lors de la récupération des articles", e);
+        }
     }
 
     @Override
     public List<ArticleAVendre> findByCategorieId(long categorieId) {
-        MapSqlParameterSource namedParameters = new MapSqlParameterSource();
-        namedParameters.addValue("categorieId", categorieId);
-        return jdbcTemplate.query(FIND_BY_CATEGORY_ID, namedParameters, new ArticleRowMapper());
+        try {
+            MapSqlParameterSource namedParameters = new MapSqlParameterSource();
+            namedParameters.addValue("categorieId", categorieId);
+            return jdbcTemplate.query(FIND_BY_CATEGORY_ID, namedParameters, new ArticleRowMapper());
+        } catch (DataAccessException e) {
+            throw new ArticleAVendreDAOException(
+                    "Erreur lors de la récupération des articles de la catégorie " + categorieId, e);
+        }
     }
 
     @Override
     public ArticleAVendre findById(long id) {
-        MapSqlParameterSource namedParameters = new MapSqlParameterSource();
-        namedParameters.addValue("id", id);
-        return jdbcTemplate.queryForObject(FIND_BY_ID, namedParameters, new ArticleRowMapper());
+        try {
+            MapSqlParameterSource namedParameters = new MapSqlParameterSource();
+            namedParameters.addValue("id", id);
+            return jdbcTemplate.queryForObject(FIND_BY_ID, namedParameters, new ArticleRowMapper());
+        } catch (DataAccessException e) {
+            throw new ArticleAVendreDAOException("Erreur lors de la récupération de l'article " + id, e);
+        }
     }
 
     @Override
     public List<ArticleAVendre> findByVendeurPseudo(String pseudo) {
-        MapSqlParameterSource namedParameters = new MapSqlParameterSource();
-        namedParameters.addValue("pseudo", pseudo);
-        return jdbcTemplate.query(FIND_BY_VENDEUR_PSEUDO, namedParameters, new ArticleRowMapper());
+        try {
+            MapSqlParameterSource namedParameters = new MapSqlParameterSource();
+            namedParameters.addValue("pseudo", pseudo);
+            return jdbcTemplate.query(FIND_BY_VENDEUR_PSEUDO, namedParameters, new ArticleRowMapper());
+        } catch (DataAccessException e) {
+            throw new ArticleAVendreDAOException("Erreur lors de la récupération des articles du vendeur " + pseudo, e);
+        }
     }
 
     @Override
     public void save(ArticleAVendre articleAVendre) {
-        KeyHolder keyHolder = new GeneratedKeyHolder();
-        MapSqlParameterSource namedParameters = new MapSqlParameterSource();
-        namedParameters.addValue("nomArticle", articleAVendre.getNom());
-        namedParameters.addValue("description", articleAVendre.getDescription());
-        // TODO: handle photos
-        // namedParameters.addValue("photo", articleAVendre.getPhoto());
-        namedParameters.addValue("photo", null);
-        namedParameters.addValue("dateDebutEncheres", articleAVendre.getDateDebutEncheres());
-        namedParameters.addValue("dateFinEncheres", articleAVendre.getDateFinEncheres());
-        namedParameters.addValue("statutEnchere", articleAVendre.getStatut());
-        namedParameters.addValue("prixInitial", articleAVendre.getPrixInitial());
-        // TODO: if prixVente can be null use this an modify BO from int to Integer
-        // Integer prixVente = (Integer) rs.getObject("prix_vente");
-        // articleAVendre.setPrixVente(prixVente);
-        namedParameters.addValue("prixVente", articleAVendre.getPrixVente());
-        namedParameters.addValue("idUtilisateur", articleAVendre.getVendeur().getPseudo());
-        namedParameters.addValue("noCategorie", articleAVendre.getCategorie().getId());
-        namedParameters.addValue("noAdresseRetrait", articleAVendre.getRetrait().getId());
-        jdbcTemplate.update(INSERT, namedParameters, keyHolder, new String[] { "no_article" });
-        if (keyHolder.getKey() != null) {
-            articleAVendre.setId(keyHolder.getKey().longValue());
+        try {
+            KeyHolder keyHolder = new GeneratedKeyHolder();
+            MapSqlParameterSource namedParameters = new MapSqlParameterSource();
+            namedParameters.addValue("nomArticle", articleAVendre.getNom());
+            namedParameters.addValue("description", articleAVendre.getDescription());
+            namedParameters.addValue("photo", null);
+            namedParameters.addValue("dateDebutEncheres", articleAVendre.getDateDebutEncheres());
+            namedParameters.addValue("dateFinEncheres", articleAVendre.getDateFinEncheres());
+            namedParameters.addValue("statutEnchere", articleAVendre.getStatut());
+            namedParameters.addValue("prixInitial", articleAVendre.getPrixInitial());
+            // TODO: if prixVente can be null use this an modify BO from int to Integer
+            // Integer prixVente = (Integer) rs.getObject("prix_vente");
+            // articleAVendre.setPrixVente(prixVente);
+            namedParameters.addValue("prixVente", articleAVendre.getPrixVente());
+            namedParameters.addValue("idUtilisateur", articleAVendre.getVendeur().getPseudo());
+            namedParameters.addValue("noCategorie", articleAVendre.getCategorie().getId());
+            namedParameters.addValue("noAdresseRetrait", articleAVendre.getRetrait().getId());
+            jdbcTemplate.update(INSERT, namedParameters, keyHolder, new String[] { "no_article" });
+            if (keyHolder.getKey() != null) {
+                articleAVendre.setId(keyHolder.getKey().longValue());
+            }
+        } catch (DataAccessException e) {
+            throw new ArticleAVendreDAOException("Erreur lors de l'insertion de l'article", e);
+        }
+    }
+
+    @Override
+    public void update(ArticleAVendre articleAVendre) {
+        try {
+            MapSqlParameterSource namedParameters = new MapSqlParameterSource();
+
+            namedParameters.addValue("id", articleAVendre.getId());
+            namedParameters.addValue("nomArticle", articleAVendre.getNom());
+            namedParameters.addValue("description", articleAVendre.getDescription());
+            namedParameters.addValue("photo", articleAVendre.getPhoto());
+            namedParameters.addValue("dateDebutEncheres", articleAVendre.getDateDebutEncheres());
+            namedParameters.addValue("dateFinEncheres", articleAVendre.getDateFinEncheres());
+            namedParameters.addValue("statutEnchere", articleAVendre.getStatut());
+            namedParameters.addValue("prixInitial", articleAVendre.getPrixInitial());
+            namedParameters.addValue("prixVente", articleAVendre.getPrixVente());
+            namedParameters.addValue("idUtilisateur", articleAVendre.getVendeur().getPseudo());
+            namedParameters.addValue("noCategorie", articleAVendre.getCategorie().getId());
+            namedParameters.addValue("noAdresseRetrait", articleAVendre.getRetrait().getId());
+
+            int rowsAffected = jdbcTemplate.update(UPDATE, namedParameters);
+
+            if (rowsAffected == 0) {
+                throw new ArticleAVendreDAOException(
+                        "Aucun article trouvé avec l'identifiant " + articleAVendre.getId());
+            }
+
+        } catch (DataAccessException e) {
+            throw new ArticleAVendreDAOException(
+                    "Erreur lors de la modification de l'article " + articleAVendre.getId(), e);
+        }
+    }
+
+    @Override
+    public void updatePhoto(long id, String photo) {
+        try {
+            MapSqlParameterSource namedParameters = new MapSqlParameterSource();
+            namedParameters.addValue("id", id);
+            namedParameters.addValue("photo", photo);
+            int rowsAffected = jdbcTemplate.update(UPDATE_PHOTO, namedParameters);
+            if (rowsAffected == 0) {
+                throw new ArticleAVendreDAOException("Aucun article trouvé avec l'identifiant " + id);
+            }
+        } catch (DataAccessException e) {
+            throw new ArticleAVendreDAOException(
+                    "Erreur lors de la modification de la photo de l'article " + id, e);
         }
     }
 
@@ -151,8 +240,7 @@ public class ArticleAVendreDAOImpl implements ArticleAVendreDAO {
             articleAVendre.setId(rs.getLong("no_article"));
             articleAVendre.setNom(rs.getString("nom_article"));
             articleAVendre.setDescription(rs.getString("description"));
-            // TODO: handle photos
-            // articleAVendre.setPhoto(rs.getString("photo"));
+            articleAVendre.setPhoto(rs.getString("photo"));
             Date dateDebut = rs.getDate("date_debut_encheres");
             if (dateDebut != null) {
                 articleAVendre.setDateDebutEncheres(dateDebut.toLocalDate());

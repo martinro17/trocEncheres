@@ -8,7 +8,6 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.transaction.annotation.Transactional;
 
 import fr.eni.trocencheres.bo.Adresse;
@@ -16,6 +15,7 @@ import fr.eni.trocencheres.bo.ArticleAVendre;
 import fr.eni.trocencheres.bo.Categorie;
 import fr.eni.trocencheres.bo.Utilisateur;
 import fr.eni.trocencheres.dal.ArticleAVendreDAO;
+import fr.eni.trocencheres.dal.exception.ArticleAVendreDAOException;
 
 @SpringBootTest
 @Transactional
@@ -107,6 +107,28 @@ class ArticleAVendreDAOImplTest {
         // Act
         articleAVendreDAO.deleteById(articleId);
         // Assert
-        assertThrows(EmptyResultDataAccessException.class, () -> articleAVendreDAO.findById(articleId));
+        assertThrows(ArticleAVendreDAOException.class, () -> articleAVendreDAO.findById(articleId));
+    }
+
+    @Test
+    void testUpdate() {
+        // Arrange
+        long articleId = 1L;
+        ArticleAVendre article = articleAVendreDAO.findById(articleId);
+        article.setNom("Article modifié");
+        article.setDescription("Nouvelle description");
+        article.setDateFinEncheres(LocalDate.now().plusDays(14));
+        article.setPrixInitial(200);
+        article.setPrixVente(250);
+        // Act
+        articleAVendreDAO.update(article);
+        // Assert
+        ArticleAVendre result = articleAVendreDAO.findById(articleId);
+        assertNotNull(result);
+        assertEquals("Article modifié", result.getNom());
+        assertEquals("Nouvelle description", result.getDescription());
+        assertEquals(LocalDate.now().plusDays(14), result.getDateFinEncheres());
+        assertEquals(200, result.getPrixInitial());
+        assertEquals(250, result.getPrixVente());
     }
 }
