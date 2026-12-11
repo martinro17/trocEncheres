@@ -145,4 +145,30 @@ class UtilisateurDAOImplTest {
         assertEquals(200, result.getCredit());
         assertTrue(result.isAdmin());
     }
+
+    @Test
+    void testUpdateCredit() {
+        // Arrange
+        String pseudo = "coach_titi";
+        int nouveauCredit = 500;
+        // Act
+        utilisateurDAO.updateCredit(pseudo, nouveauCredit);
+        // Assert
+        Utilisateur result = utilisateurDAO.findById(pseudo);
+        assertNotNull(result);
+        assertEquals(nouveauCredit, result.getCredit());
+    }
+
+    @Test
+    void testUpdatePassword() {
+        // Arrange
+        String pseudo = "coach_titi";
+        String nouveauMotDePasse = "nouveauPassword123";
+        // Act
+        utilisateurDAO.updatePassword(pseudo, nouveauMotDePasse);
+        // Assert
+        Utilisateur result = utilisateurDAO.findById(pseudo);
+        assertNotNull(result);
+        assertEquals(nouveauMotDePasse, result.getMotDePasse());
+    }
 }

@@ -4,6 +4,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
 
+import org.jspecify.annotations.Nullable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.RowMapper;
@@ -75,6 +76,16 @@ public class UtilisateurDAOImpl implements UtilisateurDAO {
                 credit = :credit,
                 administrateur = :administrateur,
                 no_adresse = :noAdresse
+            WHERE pseudo = :pseudo
+            """;
+    private static final String UPDATE_CREDIT = """
+            UPDATE UTILISATEURS
+            SET credit = :credit
+            WHERE pseudo = :pseudo
+            """;
+    private static final String UPDATE_PASSWORD = """
+            UPDATE UTILISATEURS
+            SET mot_de_passe = :motDePasse
             WHERE pseudo = :pseudo
             """;
 
@@ -192,6 +203,40 @@ public class UtilisateurDAOImpl implements UtilisateurDAO {
         } catch (DataAccessException e) {
             throw new UtilisateurDAOException(
                     "Erreur lors de la modification de l'utilisateur " + utilisateur.getPseudo(), e);
+        }
+    }
+
+    @Override
+    public void updateCredit(String pseudoVendeur, int credit) {
+        try {
+            MapSqlParameterSource namedParameters = new MapSqlParameterSource();
+            namedParameters.addValue("pseudo", pseudoVendeur);
+            namedParameters.addValue("credit", credit);
+            int rowsAffected = jdbcTemplate.update(UPDATE_CREDIT, namedParameters);
+            if (rowsAffected == 0) {
+                throw new UtilisateurDAOException(
+                        "Aucun utilisateur trouvé avec le pseudo " + pseudoVendeur);
+            }
+        } catch (DataAccessException e) {
+            throw new UtilisateurDAOException(
+                    "Erreur lors de la modification du crédit de l'utilisateur " + pseudoVendeur, e);
+        }
+    }
+
+    @Override
+    public void updatePassword(String pseudoActuel, @Nullable String encode) {
+        try {
+            MapSqlParameterSource namedParameters = new MapSqlParameterSource();
+            namedParameters.addValue("pseudo", pseudoActuel);
+            namedParameters.addValue("motDePasse", encode);
+            int rowsAffected = jdbcTemplate.update(UPDATE_PASSWORD, namedParameters);
+            if (rowsAffected == 0) {
+                throw new UtilisateurDAOException(
+                        "Aucun utilisateur trouvé avec le pseudo " + pseudoActuel);
+            }
+        } catch (DataAccessException e) {
+            throw new UtilisateurDAOException(
+                    "Erreur lors de la modification du mot de passe de l'utilisateur " + pseudoActuel, e);
         }
     }
 
