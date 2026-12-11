@@ -4,7 +4,8 @@
 	th:replace="~{layout/layout :: layout(
           titrePage=~{::title},
           contenuPage=~{::main},
-          ressourcesSupp=~{::#ressources-css}
+          ressourcesSupp=~{::#ressources-css},
+          scripts=~{::#scripts}
       )}">
 
 <head>
@@ -38,6 +39,8 @@
 		</section>
 
 	</main>
+	
+	<th:block id="scripts">
+	</th:block>	
 </body>
-
 </html>

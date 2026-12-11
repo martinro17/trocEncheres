@@ -4,14 +4,15 @@
 	th:replace="~{layout/layout :: layout(
           titrePage=~{::title},
           contenuPage=~{::main},
-          ressourcesSupp=~{::#ressources-css}
+          ressourcesSupp=~{::#ressources-css},
+          scripts=~{::#scripts}
       )}">
 
 <head>
 <title>Accueil - Troc-Enchères</title>
 
 <th:block id="ressources-css">
-	<!-- CSS spécifique à l'accueil -->
+	<link rel="stylesheet" th:href="@{/css/accueil.css}">
 </th:block>
 </head>
 
@@ -25,34 +26,60 @@
 
 			<form th:action="@{/}" method="get">
 				<!-- Champ de saisie  -->
-				<input type="text" id="nomArticle" name="nomArticle"
-					placeholder="Le nom de l'article contient" th:value="${nomArticle}">
-
+				<div>
+				    <label for="nomArticle">Article</label>
+				    <input type="text" id="nomArticle" name="nomArticle"
+				           placeholder="Nom de l'article">
+				</div>
+				
+				<div>
 				<!-- Les catégories utilisées seront : Ameublement, Informatique, Sport&Loisirs, Vêtements-->
-				<label for="choixCategorie">Catégories</label> <select
-					id="choixCategorie" name="idCategorie">
-					<option value="">Toutes les catégories</option>
-					<option th:each="categorie : ${categories}"
-						th:value="${categorie.id}" th:text="${categorie.libelle}"
-						th:selected="${categorie.id == idCategorie}"></option>
-
-				</select>
-
+					<label for="choixCategorie">Catégories</label> 
+						<select
+							id="choixCategorie" name="idCategorie">
+							<option value="">Toutes les catégories</option>
+							<option th:each="categorie : ${categories}"
+									th:value="${categorie.id}" th:text="${categorie.libelle}"
+									th:selected="${categorie.id == idCategorie}"></option>
+						</select>
+				</div>
+				
 				<button type="submit">Rechercher</button>
 
 				<!-- Annule les filtres -->
-				<a th:href="@{/}"><button type="reset">Annuler</button></a>
-
+				<a class="btn-reset" th:href="@{/}">Annuler</a>
 			</form>
 
 		</section>
 
 		<!-- Visible uniquement si connecté -->
 		<section sec:authorize="isAuthenticated()">
-			<input type="radio" id="achats" name="typeListe" value="achats">
-			<label for="achats">Achats</label> <input type="radio" id="ventes"
-				name="typeListe" value="ventes"> <label for="ventes">Mes
-				ventes</label>
+		
+			<div>
+				<input type="radio" id="bouton-achats" name="typeListe" value="achats" checked>
+				<label for="bouton-achats">Achats</label>
+				
+				<input type="radio" id="bouton-ventes" name="typeListe" value="ventes">
+				<label for="bouton-ventes">Mes ventes</label>
+			</div>
+			
+			<div>
+			    <select id="filtreAchats">
+				    <option value="ouvertes">Enchères ouvertes</option>
+				    <option value="enCours">Mes enchères en cours</option>
+				    <option value="remportees">Mes ventes remportées</option>
+				</select>
+			</div>
+			
+			    
+			<div>
+				<select id="filtreVentes" disabled>
+				    <option value="enCours">Mes ventes en cours</option>
+				    <option value="nonDebutees">Mes ventes non débutées</option>
+				    <option value="terminees">Mes ventes terminées</option>
+				</select>
+			</div>
+
 		</section>
 
 		<section class="main-cards">
@@ -71,6 +98,10 @@
 
 		</section>
 	</main>
+	
+	<th:block id="scripts">
+		<script th:src="@{/js/filtres.js}"></script>
+	</th:block>
 </body>
 
 </html>

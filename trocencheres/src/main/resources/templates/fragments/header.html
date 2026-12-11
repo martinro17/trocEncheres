@@ -1,44 +1,124 @@
+
 <header class="site-header"
-		xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
-		th:fragment="header">
-		<div>
-			<a class="logo" th:href="@{/}"> 
-				<img th:src="@{/images/logo.png}"
-					 alt="Logo">
-			</a>
-		</div>
+        xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+        th:fragment="header">
 
-		<div>
-			<nav class="nav-links">
-				<!-- Visible par tout le monde -->
-				<a th:href="@{/}">Accueil</a>
+    <!-- Première ligne : logo, navigation et accès au compte -->
+    <div class="header-main">
+        <div class="container">
+            <nav class="navbar navbar-expand-lg">
 
-				<!-- Visible uniquement si connecté -->
-				<div sec:authorize="isAuthenticated()">
-					<a th:href="@{/vendre}">Vendre un article</a>
-					<a th:href="@{/profil}">Mon profil</a>
-				</div>
-					
-				<!-- Visible uniquement pour les administrateurs -->
-				<div sec:authorize="hasRole('ADMIN')">
-					<a th:href="@{/admin}">Administration</a>
-				</div>
+                <!-- Logo  et titre-->               
+				<a class="navbar-brand d-flex align-items-center gap-3"
+				   th:href="@{/}">
+				
+				    <img th:src="@{/images/logo.png}"
+				         alt="Logo Troc-Enchères"
+				         height="65">
+				
+				    <div class="brand-text">
+				        <span class="brand-title">Troc-Enchères</span>
+				        <span class="brand-slogan">Les objets sont nos amis</span>
+				    </div>
+				
+				</a>
 
-				<!-- Visible uniquement si déconnecté -->
-				<div sec:authorize="isAnonymous()">
-					<a th:href="@{/login}">Se connecter</a>
-					<a th:href="@{/inscription}">S'inscrire</a>
-				</div>
-			</nav>
 
-			<div class="encart">
-				<p>Date</p>
-				<div sec:authorize="isAuthenticated()">
-			        <p>Pseudo du participant</p>
-			        <p>Solde de points</p>
-			    </div>
-			</div>
-		</div>
+                <!-- Menu responsive -->
+                <button class="navbar-toggler" type="button"
+                        data-bs-toggle="collapse"
+                        data-bs-target="#navbarTroc"
+                        aria-controls="navbarTroc"
+                        aria-expanded="false"
+                        aria-label="Afficher le menu">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="navbarTroc">
+
+                    <!-- Navigation -->
+                    <ul class="navbar-nav header-navigation">
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/}">Accueil</a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link" th:href="@{/encheres}">
+                                Enchères
+                            </a>
+                        </li>
+
+                        <li class="nav-item"
+                            sec:authorize="isAuthenticated()">
+                            <a class="nav-link" th:href="@{/vendre}">
+                                Vendre
+                            </a>
+                        </li>
+
+                        <li class="nav-item"
+                            sec:authorize="hasRole('ADMIN')">
+                            <a class="nav-link" th:href="@{/admin}">
+                                Administration
+                            </a>
+                        </li>
+                    </ul>
+
+                    <!-- Accès au compte -->
+                    <div class="header-account">
+                        <a class="btn btn-success"
+                           sec:authorize="isAuthenticated()"
+                           th:href="@{/profil}">
+                            Mon compte
+                        </a>
+
+                        <a class="btn btn-success"
+                           sec:authorize="isAnonymous()"
+                           th:href="@{/inscription}">
+                            Nous rejoindre
+                        </a>
+                    </div>
+
+                </div>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Deuxième ligne : informations utilisateur -->
+    <div class="header-userbar">
+        <div class="container">
+
+            <!-- Utilisateur connecté -->
+            <div class="userbar-connected"
+                 sec:authorize="isAuthenticated()">
+
+                <span>
+                    Bonjour,
+                    <strong th:text="${pseudo}"></strong>
+                </span>
+
+                <span class="badge text-bg-success">
+                    <span th:text="${credit}"></span> crédits
+                </span>
+
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit" class="btn-logout">
+                        Déconnexion
+                    </button>
+                </form>
+
+            </div>
+
+            <!-- Visiteur -->
+            <div class="userbar-anonymous"
+                 sec:authorize="isAnonymous()">
+
+                <span>Bienvenue sur Troc-Enchères !</span>
+
+                <a th:href="@{/login}">Déjà inscrit ? Se connecter</a>
+
+            </div>
+
+        </div>
+    </div>
 
 </header>
-

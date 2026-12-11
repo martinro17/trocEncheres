@@ -4,7 +4,8 @@
 	th:replace="~{layout/layout :: layout(
           titrePage=~{::title},
           contenuPage=~{::main},
-          ressourcesSupp=~{::#ressources-css}
+          ressourcesSupp=~{::#ressources-css},
+          scripts=~{::#scripts}
       )}">
 
 <head>
@@ -79,11 +80,13 @@
 				<div>
 				<!-- Consigne : Pour les mdp utiliser JS pour valider pattern et correspondance -->
 					<label for="motDePasse">Mot de passe(*) : </label>
-					<input type="password" th:field="*{motDePasse}" required>
+					<input type="password" th:field="*{motDePasse}" id="motDePasse" required>
 					<p th:if="${#fields.hasErrors('motDePasse')}" th:errors="*{motDePasse}"></p>
 					
 					<label for="confirmation">Confirmation(*) : </label>
 					<input type="password" id="confirmation" name="confirmation" required>
+					
+					<span id="messageConfirmation"></span>
 					
 					<p id="erreurMdp" role="alert"></p>
 				</div>
@@ -99,6 +102,10 @@
 		</section>
 
 	</main>
+	
+	<th:block id="scripts">
+		<script th:src="@{/js/confirmation-mdp.js}"></script>
+	</th:block>	
 </body>
 
 </html>
