@@ -4,7 +4,8 @@
 	th:replace="~{layout/layout :: layout(
           titrePage=~{::title},
           contenuPage=~{::main},
-          ressourcesSupp=~{::#ressources-css}
+          ressourcesSupp=~{::#ressources-css},
+          scripts=~{::#scripts}
       )}">
     <head>
         <meta charset="UTF-8">
@@ -65,15 +66,29 @@
                 <button type="submit" name="action" value="suivant">
                     Suivant
                 </button>
+                <!--
                 <button type="submit" name="action" value="annulerVente"
                         formnovalidate>
                     Annuler la vente
                 </button>
+                -->
+                <!-- TODO: add this to the page showing an article
+                <form th:action="@{/vendre/annuler-vente}" method="post">
+                    <input type="hidden" name="id" th:value="${article.id}">
+
+                    <button type="submit">
+                        Annuler la vente
+                    </button>
+                </form>
+                -->
                 <button type="submit" name="action" value="annuler"
                         formnovalidate>
                     Annuler
                 </button>
             </form>
         </main>
+	<th:block id="scripts">
+		<script th:src="@{/js/filtres.js}"></script>
+	</th:block>
     </body>
 </html>

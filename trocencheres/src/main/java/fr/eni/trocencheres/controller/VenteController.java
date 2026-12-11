@@ -1,6 +1,7 @@
 package fr.eni.trocencheres.controller;
 
 import java.io.IOException;
+import java.security.Principal;
 import java.time.LocalDate;
 
 import org.springframework.stereotype.Controller;
@@ -12,45 +13,54 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 
+import fr.eni.trocencheres.bll.AdresseService;
 import fr.eni.trocencheres.bll.ArticleAVendreService;
+import fr.eni.trocencheres.bll.CategorieService;
+import fr.eni.trocencheres.bll.UtilisateurService;
 import fr.eni.trocencheres.bo.ArticleAVendre;
+import fr.eni.trocencheres.bo.Utilisateur;
 
 @Controller
 public class VenteController {
 
     private final ArticleAVendreService articleAVendreService;
+    private final CategorieService categorieService;
+    private final AdresseService adresseService;
+    private final UtilisateurService utilisateurService;
 
-    public VenteController(ArticleAVendreService articleAVendreService) {
+    public VenteController(ArticleAVendreService articleAVendreService, CategorieService categorieService,
+            AdresseService adresseService, UtilisateurService utilisateurService) {
         this.articleAVendreService = articleAVendreService;
+        this.categorieService = categorieService;
+        this.adresseService = adresseService;
+        this.utilisateurService = utilisateurService;
     }
 
     @GetMapping("/vendre")
     public String afficherNouvelleVente(Model model) {
         model.addAttribute("article", new ArticleAVendre());
-        // TODO: Update with correct method names from service for findAll()
-        // model.addAttribute("categories", categorieService.listerCategorie());
-        // model.addAttribute("adresses", adresseService.listerAdesses());
-        // model.addAttribute("participant", utilisateurService.listerUtilisateur());
+        model.addAttribute("categories", categorieService.listerCategories());
+        model.addAttribute("adresses", adresseService.listerAdresses());
         return "nouvelle-vente";
     }
 
-    @PostMapping("/vendre")
+    @PostMapping(value = "/vendre", params = "action=annuler")
+    public String annuler() {
+        return "redirect:/";
+    }
+
+    @PostMapping(value = "/vendre", params = "action=suivant")
     public String vendre(
             @ModelAttribute("article") ArticleAVendre article,
-            @RequestParam("action") String action) {
-        if ("annuler".equals(action)) {
-            return "redirect:/";
-        }
-        if ("annulerVente".equals(action)) {
-            return "redirect:/";
-        }
-        // articleAVendreService.save(article);
-        return "redirect:/vente/" + article.getId() + "/photo";
+            Principal principal) {
+        Utilisateur vendeur = utilisateurService.findByEmail(principal.getName());
+        article.setVendeur(vendeur);
+        articleAVendreService.mettreEnVente(article);
+        return "redirect:/vendre/" + article.getId() + "/photo";
     }
 
     @GetMapping("/vendre/{id}/photo")
     public String afficherPagePhoto(@PathVariable Long id, Model model) {
-        // TODO: check method name
         ArticleAVendre article = articleAVendreService.consulterVente(id); // findById()
         model.addAttribute("article", article);
         return "ajouter-photo";
@@ -62,12 +72,26 @@ public class VenteController {
             @RequestParam("action") String action,
             @RequestParam(value = "photo", required = false) MultipartFile photo) throws IOException {
         if ("sansPhoto".equals(action)) {
-            return "redirect:/accueil";
+            return "redirect:/";
         }
         if ("enregistrer".equals(action)) {
             articleAVendreService.ajouterPhoto(id, photo);
-            return "redirect:/accueil";
+            return "redirect:/";
         }
-        return "redirect:/accueil";
+        return "redirect:/";
+    }
+
+    @PostMapping("/vendre/annuler-vente")
+    public String annulerVente(
+            @RequestParam("id") Long id,
+            Principal principal) {
+        ArticleAVendre article = articleAVendreService.consulterVente(id);
+        if (article != null && article.getDateDebutEncheres().isAfter(LocalDate.now())) {
+            Utilisateur vendeur = utilisateurService.findByEmail(principal.getName());
+            if (article.getVendeur().getPseudo().equals(vendeur.getPseudo())) {
+                articleAVendreService.annulerVente(id);
+            }
+        }
+        return "redirect:/";
     }
 }
