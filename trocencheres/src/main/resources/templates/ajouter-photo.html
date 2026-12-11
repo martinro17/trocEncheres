@@ -4,7 +4,8 @@
       th:replace="~{layout/layout :: layout(
           titrePage=~{::title},
           contenuPage=~{::main},
-          ressourcesSupp=~{::#ressources-css}
+          ressourcesSupp=~{::#ressources-css},
+          scripts=~{::#scripts}
       )}">
     <head>
         <meta charset="UTF-8">
@@ -65,5 +66,8 @@
                 }
             </script>
         </main>
+	<th:block id="scripts">
+		<script th:src="@{/js/filtres.js}"></script>
+	</th:block>
     </body>
 </html>

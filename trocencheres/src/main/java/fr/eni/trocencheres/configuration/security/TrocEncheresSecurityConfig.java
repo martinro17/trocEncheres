@@ -19,56 +19,72 @@ public class TrocEncheresSecurityConfig {
     UserDetailsManager userDetailsManager(DataSource dataSource) {
         JdbcUserDetailsManager jdbcUserDetailsManager = new JdbcUserDetailsManager(dataSource);
         jdbcUserDetailsManager.setUsersByUsernameQuery("""
-                SELECT email, mot_de_passe, 1 FROM UTILISATEURS
+                SELECT email, mot_de_passe, 1
+                FROM UTILISATEURS
                 WHERE email = ?
                 """);
         jdbcUserDetailsManager.setAuthoritiesByUsernameQuery("""
-                SELECT u.pseudo, r.role
-                     FROM UTILISATEURS u
-                     JOIN ROLES r ON u.administrateur = r.is_admin
-                     WHERE u.email = ?
-                 """);
+                SELECT u.email, r.role
+                FROM UTILISATEURS u
+                JOIN ROLES r ON u.administrateur = r.is_admin
+                WHERE u.email = ?
+                """);
         return jdbcUserDetailsManager;
     }
 
-    // TODO: update paths, form POST only USERS (ADMIN?)
     @Bean
     SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        http.authorizeHttpRequests(auth -> {
-            auth.requestMatchers(HttpMethod.GET,
-                    "/",
-                    "/inscription",
-                    "/encheres",
-                    "/css/**",
-                    "/images/**",
-                    "/js/**",
-                    "/favicon.ico").permitAll()
-                    .requestMatchers(HttpMethod.GET,
-                            "/vendre",
-                            "/profil",
-                            "/profil/modifier")
-                    .hasAnyRole("USER", "ADMIN");
-            // .requestMatchers(HttpMethod.GET, "", "").hasAnyRole("USER", "ADMIN");
-            // .requestMatchers(HttpMethod.POST, "", "").hasAnyRole("USER", "ADMIN");
-            auth.anyRequest().denyAll();
-        });
+        http.authorizeHttpRequests(auth -> auth
+                .requestMatchers(
+                        HttpMethod.GET,
+                        "/",
+                        "/inscription",
+                        "/encheres",
+                        "/css/**",
+                        "/images/**",
+                        "/js/**",
+                        "/favicon.ico",
+                        "/login")
+                .permitAll()
 
-        // login form to use
-        http.formLogin(form -> {
-            form.loginPage("/login").permitAll();
-            form.defaultSuccessUrl("/", true);
-        });
+                .requestMatchers(
+                        HttpMethod.POST,
+                        "/inscription")
+                .permitAll()
 
-        // Actions on logout and form to use (default)
-        http.logout(logout -> {
-            logout.invalidateHttpSession(true)
-                    .clearAuthentication(true)
-                    .deleteCookies("JSESSIONID")
-                    .logoutRequestMatcher(PathPatternRequestMatcher.withDefaults().matcher("/logout"))
-                    .logoutSuccessUrl("/")
-                    .permitAll();
-        });
+                .requestMatchers(
+                        HttpMethod.GET,
+                        "/vendre",
+                        "/vendre/*/photo",
+                        "/profil",
+                        "/profil/modifier")
+                .hasAnyRole("USER", "ADMIN")
 
+                .requestMatchers(
+                        HttpMethod.POST,
+                        "/vendre",
+                        "/vendre/*/photo",
+                        "/profil/modifier")
+                .hasAnyRole("USER", "ADMIN")
+
+                .anyRequest().denyAll());
+
+        // Login configuration
+        http.formLogin(form -> form
+                .loginPage("/login")
+                .permitAll()
+                .defaultSuccessUrl("/", true));
+
+        // Logout configuration
+        http.logout(logout -> logout
+                .invalidateHttpSession(true)
+                .clearAuthentication(true)
+                .deleteCookies("JSESSIONID")
+                .logoutRequestMatcher(
+                        PathPatternRequestMatcher.withDefaults()
+                                .matcher("/logout"))
+                .logoutSuccessUrl("/")
+                .permitAll());
         return http.build();
     }
 }
