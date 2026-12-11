@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <!-- Mise en place du layout -->
 <html xmlns:th="http://www.thymeleaf.org"
-      th:replace="~{layout/layout :: layout(
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+	th:replace="~{layout/layout :: layout(
           titrePage=~{::title},
           contenuPage=~{::main},
-          ressourcesSupp=~{::#ressources-css}
+          ressourcesSupp=~{::#ressources-css},
+          scripts=~{::#scripts}
       )}">
 
 <head>
@@ -43,7 +45,9 @@
 
 				<li>
 
-					<button type="submit" data-th-text="#{login.button}"></button>
+					<button type="submit" name="login" value="true"
+					        data-th-text="#{login.button}">
+					</button>
 
 				</li>
 
@@ -53,5 +57,7 @@
 
 	</main>
 	
+	<th:block id="scripts">
+	</th:block>
 </body>
 </html>

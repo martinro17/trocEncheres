@@ -1,0 +1,186 @@
+
+/* ==============================
+   HEADER
+============================== */
+
+.site-header {
+    width: 100%;
+    background-color: #ffffff;
+}
+
+/* Identité de la marque */
+
+.brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+}
+
+.brand-title {
+    color: #294c35;
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+.brand-slogan {
+    color: #667568;
+    font-size: 0.85rem;
+    margin-top: 4px;
+}
+
+/* Largeur et répartition de la navbar */
+
+.header-main .container {
+    max-width: none;
+    width: 98%;
+    padding-left: 20px;
+    padding-right: 20px;
+}
+
+.header-userbar .container {
+    max-width: none;
+    width: 98%;
+    padding-left: 20px;
+    padding-right: 20px;
+}
+
+.header-main .navbar {
+    width: 100%;
+    justify-content: space-between;
+}
+
+.header-main .navbar-collapse {
+    flex-grow: 1;
+    justify-content: space-between;
+    margin-left: 60px;
+}
+
+.header-navigation {
+    display: flex;
+    gap: 25px;
+}
+
+.header-account {
+    margin-left: 30px;
+}
+
+/* Première ligne */
+
+.header-main {
+    background-color: #ffffff;
+    border-bottom: 1px solid #e8e8e8;
+}
+
+.header-main .navbar {
+    min-height: 90px;
+}
+
+.header-main .navbar-brand img {
+    width: auto;
+    max-width: 180px;
+    object-fit: contain;
+}
+
+.header-main .nav-link {
+    color: #333333;
+    font-weight: 500;
+    padding: 10px 16px;
+    transition: color 0.2s ease;
+}
+
+.header-main .nav-link:hover {
+    color: #198754;
+}
+
+.header-account .btn {
+    padding: 9px 20px;
+    border-radius: 8px;
+    font-weight: 500;
+}
+
+/* Deuxième ligne */
+
+.header-userbar {
+    background-color: #f3f5f1;
+    padding: 12px 0;
+    color: #444444;
+    font-size: 0.95rem;
+}
+
+.userbar-connected,
+.userbar-anonymous {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 20px;
+}
+
+.userbar-connected form {
+    margin: 0;
+}
+
+.btn-logout {
+    border: none;
+    background: none;
+    color: #a33d35;
+    font-weight: 500;
+    padding: 0;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.btn-logout:hover {
+    color: #78251f;
+}
+
+.userbar-anonymous a {
+    color: #198754;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.userbar-anonymous a:hover {
+    text-decoration: underline;
+}
+
+/* ==============================
+   RESPONSIVE
+============================== */
+
+@media (max-width: 991px) {
+
+    .header-main .navbar {
+        padding-top: 12px;
+        padding-bottom: 12px;
+    }
+
+    .header-main .navbar-nav {
+        margin-top: 15px;
+    }
+
+    .header-main .nav-link {
+        padding: 8px 0;
+    }
+
+    .header-account {
+        margin-top: 12px;
+        margin-bottom: 8px;
+    }
+
+    .userbar-connected,
+    .userbar-anonymous {
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+}
+
+@media (max-width: 576px) {
+
+    .userbar-connected,
+    .userbar-anonymous {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+}

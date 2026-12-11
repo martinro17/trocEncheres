@@ -12,6 +12,8 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
+import fr.eni.trocencheres.bll.BusinessException;
+import fr.eni.trocencheres.bll.UtilisateurService;
 import fr.eni.trocencheres.bo.Adresse;
 import fr.eni.trocencheres.bo.Utilisateur;
 import jakarta.validation.Valid;
@@ -19,12 +21,12 @@ import jakarta.validation.Valid;
 @Controller
 public class UtilisateurController {
 
-	/*
-	 * private final UtilisateurService utilisateurService;
-	 * 
-	 * public UtilisateurController(UtilisateurService utilisateurService) {
-	 * this.utilisateurService = utilisateurService; }
-	 */
+	
+	  private final UtilisateurService utilisateurService;
+	  
+	  public UtilisateurController(UtilisateurService utilisateurService) {
+	  this.utilisateurService = utilisateurService; }
+	 
 	 
 	
 	@GetMapping("/inscription")
@@ -39,33 +41,39 @@ public class UtilisateurController {
 	}
 
 	
-	@PostMapping("/inscription") 
+	@PostMapping("/inscription")
 	public String inscrireUtilisateur(
-		@Valid @ModelAttribute("utilisateur") Utilisateur utilisateur, BindingResult
-		bindingResult, @RequestParam("confirmation") String confirmation, Model model) {
-	  
-		if(bindingResult.hasErrors()) { 
-			return "inscription"; 
-		}
-		  
-		if (!Objects.equals(utilisateur.getMotDePasse(), confirmation)) {
-			model.addAttribute("erreur", "Les mots de passe ne correspondent pas");
-		    return "inscription"; 
-		} 
-		
-		try { 
-			utilisateurService.inscrireUtilisateur(utilisateur); 
-			return "redirect:/login"; 
-			} 
+	        @Valid @ModelAttribute("utilisateur") Utilisateur utilisateur,
+	        BindingResult bindingResult,
+	        @RequestParam("confirmation") String confirmation,
+	        Model model) {
+
+	    System.out.println("1 - Arrivée dans le POST inscription");
+
+	    if (bindingResult.hasErrors()) {
+	        System.out.println("2 - Erreurs de validation : " + bindingResult.getAllErrors());
+	        return "inscription";
+	    }
+
+	    if (!Objects.equals(utilisateur.getMotDePasse(), confirmation)) {
+	        System.out.println("3 - Mots de passe différents");
+	        model.addAttribute("erreur", "Les mots de passe ne correspondent pas");
+	        return "inscription";
+	    }
+
+	    try {
+	        System.out.println("4 - Appel du service inscription");
+	        utilisateurService.inscrire(utilisateur);
+	        System.out.println("5 - Inscription terminée");
+	        return "redirect:/login";
+	    }
+	
 		// TODO : Vérifier noms exceptions 
-		catch (PseudoDejaUtiliseException e) { 
-			model.addAttribute("erreurPseudo", "Ce pseudo est déjà utilisé."); 
-			return "inscription"; 
-		}
-		catch (EmailDejaUtiliseException e) {
-			model.addAttribute("erreurEmail", "Cet email est déjà utilisé.");
-			return "inscription"; 
-		}
+	    catch (BusinessException e) {
+	        model.addAttribute("erreur", e.getMessage());
+	        System.out.println("ERREUR INSCRIPTION : " + e.getMessage());
+	        return "inscription";
+	    }
 	}
 	 
 
