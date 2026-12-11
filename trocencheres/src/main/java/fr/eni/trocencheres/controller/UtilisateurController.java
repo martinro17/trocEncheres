@@ -8,7 +8,6 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
-import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
@@ -74,57 +73,69 @@ public class UtilisateurController {
 	        return "inscription";
 	    }
 	}
-	 
 
 	@GetMapping("/login")
 	public String afficherLogin() {
 		return "login";
 	}
-
+	
 	@GetMapping("/profil")
 	public String afficherProfil(Model model, Principal principal) {
 
-	    Utilisateur utilisateur = null;
-
-	    if (principal != null) {
-	        utilisateur = utilisateurService.findByEmail(principal.getName());
-
-	        model.addAttribute("pseudo", utilisateur.getPseudo());
-	        model.addAttribute("credit", utilisateur.getCredit());
-	    }
+	    Utilisateur utilisateur = utilisateurService.findByEmail(principal.getName());
 
 	    model.addAttribute("utilisateur", utilisateur);
+	    model.addAttribute("pseudo", utilisateur.getPseudo());
+	    model.addAttribute("credit", utilisateur.getCredit());
 
 	    return "profil";
+	} 
+
+	@GetMapping("/profil/modifier")
+	public String afficherModifierProfil(Model model, Principal principal) {
+
+	    Utilisateur utilisateur = utilisateurService.findByEmail(principal.getName());
+
+	    model.addAttribute("utilisateur", utilisateur);
+	    model.addAttribute("pseudo", utilisateur.getPseudo());
+	    model.addAttribute("credit", utilisateur.getCredit());
+
+	    return "modifier-profil";
 	}
 
-	@PostMapping("/profil")
+	@PostMapping("/profil/modifier")
 	public String modifierProfil(
-			@Valid @ModelAttribute("utilisateur") Utilisateur utilisateur, 
-			BindingResult bindingResult,
-			Model model) {
-		
-		if (bindingResult.hasErrors()) {
-			return "profil";
-		}
+	        @Valid @ModelAttribute("utilisateur") Utilisateur utilisateur,
+	        BindingResult bindingResult,
+	        Model model,
+	        Principal principal) {
 
-		// TODO : Vérifier nom méthode service
-		try {
-			utilisateurService.modifierProfil(utilisateur);
-			return "redirect:/profil";
+	    Utilisateur utilisateurConnecte =
+	            utilisateurService.findByEmail(principal.getName());
 
-		} catch (BusinessException e) {
+	    model.addAttribute("pseudo", utilisateurConnecte.getPseudo());
+	    model.addAttribute("credit", utilisateurConnecte.getCredit());
+
+	    if (bindingResult.hasErrors()) {
+	        return "modifier-profil";
+	    }
+
+	    try {
+	    	utilisateurService.modifierProfil(utilisateurConnecte.getPseudo(), utilisateur);
+	        return "redirect:/profil";
+
+	    } catch (BusinessException e) {
 	        model.addAttribute("erreur", e.getMessage());
-			return "profil";
-		}
+	        return "modifier-profil";
+	    }
 	}
 	
-	@GetMapping("/profil/modifier")
+	@GetMapping("/profil/modifier-mdp")
 	public String afficherModificationMdp() {
 	    return "modifier-mdp";
 	}
 	
-	@PostMapping("/profil/modifier")
+	@PostMapping("/profil/modifier-mdp")
 	public String modifierMdp(
 			@RequestParam("ancienMotDePasse") String ancienMotDePasse,
 			@RequestParam("nouveauMotDePasse") String nouveauMotDePasse,
@@ -155,12 +166,5 @@ public class UtilisateurController {
 	    // TODO : déconnecter l'utilisateur
 		return "redirect:/";
 	}
-		
-	
-	@GetMapping("/profil/{id:\\d+}")
-	public String afficherProfilUtilisateur(@PathVariable("id") long idUtilisateur, Model model) {
-		model.addAttribute("idUtilisateur", idUtilisateur);
 
-		return "profil";
-	}
 }
