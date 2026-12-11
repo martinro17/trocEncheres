@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+	th:replace="~{layout/layout :: layout(
+          titrePage=~{::title},
+          contenuPage=~{::main},
+          ressourcesSupp=~{::#ressources-css},
+          scripts=~{::#scripts}
+      )}">
+
+<head>
+<title>Détail d'une vente - Troc-Enchères</title>
+
+<th:block id="ressources-css">
+	<!-- CSS spécifique à la page détail -->
+</th:block>
+</head>
+
+<body>
+	<main class="main-content">
+
+		<h1>Détail d'une vente</h1>
+
+		<p th:if="${erreur}" th:text="${erreur}" role="alert"></p>
+
+		<section>
+			<div>
+				<p>Article :</p>
+				<p th:text="${article.nom}">Nom de l'article</p>
+			</div>
+
+			<div>
+				<p>Catégorie :</p>
+				<p th:text="${article.categorie.libelle}">Catégorie</p>
+			</div>
+
+			<div>
+				<p>Description :</p>
+				<p th:text="${article.description}">Description</p>
+			</div>
+
+			<div>
+				<p>Mise à prix :</p>
+				<p><span th:text="${article.prixInitial}">1</span> point(s)</p>
+			</div>
+
+			<div>
+				<p>Meilleure offre :</p>
+				<p th:if="${meilleureOffre != null}">
+					<span th:text="${meilleureOffre.montant}">8</span> point(s) par
+					<a th:href="@{/profil/{pseudo}(pseudo=${meilleureOffre.acquereur.pseudo})}"
+						th:text="${meilleureOffre.acquereur.pseudo}">pseudo</a>
+				</p>
+				<p th:unless="${meilleureOffre != null}">Aucune offre</p>
+			</div>
+
+			<div>
+				<p>Fin de l'enchère :</p>
+				<p th:text="${#temporals.format(article.dateFinEncheres, 'dd/MM/yyyy')}">01/06/2026</p>
+			</div>
+
+			<div>
+				<p>Retrait :</p>
+				<p th:if="${article.retrait != null}"
+					th:text="${article.retrait.rue + ' ' + article.retrait.codePostal + ' ' + article.retrait.ville}">
+					Adresse de retrait</p>
+			</div>
+
+			<div>
+				<p>Vendeur :</p>
+				<a th:href="@{/profil/{pseudo}(pseudo=${article.vendeur.pseudo})}"
+					th:text="${article.vendeur.pseudo}">pseudo</a>
+			</div>
+
+			<!-- Image de l'article (nom de fichier enregistré par ajouterPhoto) -->
+			<div th:if="${article.photo != null}">
+				<img th:src="@{/uploads/{f}(f=${article.photo})}"
+					alt="Photo de l'article" class="img-fluid" style="max-width: 250px;">
+			</div>
+		</section>
+
+		<!-- Variante : le participant peut enchérir (vente d'un autre, en cours) -->
+		<section th:if="${!maVente and article.statut == 1}">
+			<form th:action="@{/encheres/{id}(id=${article.id})}" method="post">
+				<label for="montant">Mon enchère :</label>
+				<input type="number" id="montant" name="montant" required
+					th:min="${article.prixVente + 1}"
+					th:max="${monCredit}">
+				<button type="submit" class="btn btn-success">Enchérir</button>
+			</form>
+		</section>
+
+		<div>
+			<a th:href="@{/}" class="btn btn-success">Retour</a>
+		</div>
+
+	</main>
+
+	<th:block id="scripts">
+	</th:block>
+</body>
+
+</html>
