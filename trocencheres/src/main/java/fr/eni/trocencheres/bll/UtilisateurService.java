@@ -74,31 +74,39 @@ public class UtilisateurService {
     }
 
     
-     //Modification de son profil.
-     //Le mot de passe n'est modifié que s'il est renseigné.
-    @Transactional
-    public void modifierProfil(String pseudoActuel, Utilisateur donnees) {
-        Utilisateur existant = consulterProfil(pseudoActuel);
+ // Modification de son profil.
+ // Le mot de passe n'est modifié que s'il est renseigné.
+ @Transactional
+ public void modifierProfil(Utilisateur utilisateur) {
+     verifierRempli(utilisateur.getNom(), "Le nom est obligatoire.");
+     verifierRempli(utilisateur.getPrenom(), "Le prénom est obligatoire.");
+     verifierRempli(utilisateur.getEmail(), "L'email est obligatoire.");
+     verifierRempli(utilisateur.getTelephone(), "Le téléphone est obligatoire.");
 
-        verifierRempli(donnees.getEmail(), "L'email est obligatoire.");
+     if (utilisateur.getAdresse() == null) {
+         throw new BusinessException("L'adresse est obligatoire.");
+     }
 
-        if (!donnees.getEmail().equals(existant.getEmail())
-                && utilisateurDAO.existsByEmail(donnees.getEmail())) {
-            throw new BusinessException("Cet email est déjà utilisé.");
-        }
+     Utilisateur existant = consulterProfil(utilisateur.getPseudo());
 
-        existant.setNom(donnees.getNom());
-        existant.setPrenom(donnees.getPrenom());
-        existant.setEmail(donnees.getEmail());
-        existant.setTelephone(donnees.getTelephone());
-        existant.setAdresse(donnees.getAdresse());
-        utilisateurDAO.update(existant);
+     if (!utilisateur.getEmail().equals(existant.getEmail())
+             && utilisateurDAO.existsByEmail(utilisateur.getEmail())) {
+         throw new BusinessException("Cet email est déjà utilisé.");
+     }
 
-        if (donnees.getMotDePasse() != null && !donnees.getMotDePasse().isBlank()) {
-            verifierMotDePasse(donnees.getMotDePasse());
-            utilisateurDAO.updatePassword(pseudoActuel, passwordEncoder.encode(donnees.getMotDePasse()));
-        }
-    }
+     boolean changerMotDePasse = utilisateur.getMotDePasse() != null
+             && !utilisateur.getMotDePasse().isBlank();
+     if (changerMotDePasse) {
+         verifierMotDePasse(utilisateur.getMotDePasse());   // validé avant toute écriture
+     }
+
+     utilisateurDAO.update(utilisateur);
+
+     if (changerMotDePasse) {
+         utilisateurDAO.updatePassword(utilisateur.getPseudo(),
+                 passwordEncoder.encode(utilisateur.getMotDePasse()));
+     }
+ }
 
     
      //Créditer le compte
