@@ -16,12 +16,10 @@ import fr.eni.trocencheres.bo.Utilisateur;
 @Controller
 public class AccueilController {
 	
-	private final UtilisateurService utilisateurService;
+
 	private final ArticleAVendreService articleAVendreService;
 
-	public AccueilController(UtilisateurService utilisateurService, 
-			ArticleAVendreService articleAVendreService) {
-	    this.utilisateurService = utilisateurService;
+	public AccueilController(ArticleAVendreService articleAVendreService) {
 	    this.articleAVendreService = articleAVendreService;
 	}
 
@@ -29,15 +27,8 @@ public class AccueilController {
 	public String afficherAccueil(
 	        @RequestParam(name = "nomArticle", required = false) String nomArticle,
 	        @RequestParam(name = "idCategorie", required = false) Long idCategorie,
-	        Model model,
-	        Principal principal) {
-		
-		if (principal != null) {
-		    Utilisateur utilisateur = utilisateurService.findByEmail(principal.getName());
+	        Model model) {
 
-		    model.addAttribute("pseudo", utilisateur.getPseudo());
-		    model.addAttribute("credit", utilisateur.getCredit());
-		}
 		
 		List<ArticleAVendre> articles;
 		long categorie = idCategorie == null ? 0L : idCategorie;

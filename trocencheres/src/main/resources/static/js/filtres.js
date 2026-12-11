@@ -4,11 +4,15 @@ const filtresAchats = document.getElementById('filtre-achats')
 const filtresVentes = document.getElementById('filtre-ventes')
 
 btnAchats.addEventListener('change', () => {
-	filtresAchats.disabled = false;
-	filtresVentes.disabled = true;
-})
+    filtresAchats.disabled = false;
+    filtresAchats.hidden = false;
+    filtresVentes.disabled = true;
+    filtresVentes.hidden = true;
+});
 
 btnVentes.addEventListener('change', () => {
-	filtresVentes.disabled = false;
-	filtresAchats.disabled = true;
-})
+    filtresVentes.disabled = false;
+    filtresVentes.hidden = false;
+    filtresAchats.disabled = true;
+    filtresAchats.hidden = true;
+});
