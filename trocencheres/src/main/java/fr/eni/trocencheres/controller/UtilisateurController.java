@@ -71,7 +71,6 @@ public class UtilisateurController {
 		// TODO : Vérifier noms exceptions 
 	    catch (BusinessException e) {
 	        model.addAttribute("erreur", e.getMessage());
-	        System.out.println("ERREUR INSCRIPTION : " + e.getMessage());
 	        return "inscription";
 	    }
 	}
@@ -83,13 +82,20 @@ public class UtilisateurController {
 	}
 
 	@GetMapping("/profil")
-	public String afficherProfil(Model model) {
+	public String afficherProfil(Model model, Principal principal) {
 
-		// TODO : Vérifier nom méthode service
-		Utilisateur utilisateur = utilisateurService.recupererProfilConnecte();
-		model.addAttribute("utilisateur", utilisateur);
+	    Utilisateur utilisateur = null;
 
-		return "profil";
+	    if (principal != null) {
+	        utilisateur = utilisateurService.findByEmail(principal.getName());
+
+	        model.addAttribute("pseudo", utilisateur.getPseudo());
+	        model.addAttribute("credit", utilisateur.getCredit());
+	    }
+
+	    model.addAttribute("utilisateur", utilisateur);
+
+	    return "profil";
 	}
 
 	@PostMapping("/profil")
@@ -107,8 +113,8 @@ public class UtilisateurController {
 			utilisateurService.modifierProfil(utilisateur);
 			return "redirect:/profil";
 
-		} catch (EmailDejaUtiliseException e) {
-			model.addAttribute("erreur", "Cette adresse mail est déjà utilisée.");
+		} catch (BusinessException e) {
+	        model.addAttribute("erreur", e.getMessage());
 			return "profil";
 		}
 	}
