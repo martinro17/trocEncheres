@@ -2,6 +2,8 @@ package fr.eni.trocencheres.dal;
 
 import java.util.List;
 
+import org.jspecify.annotations.Nullable;
+
 import fr.eni.trocencheres.bo.Utilisateur;
 
 public interface UtilisateurDAO {
@@ -20,4 +22,8 @@ public interface UtilisateurDAO {
     void deleteById(String pseudo);
 
     void update(Utilisateur utilisateur);
+
+    void updateCredit(String pseudoVendeur, int i);
+
+    void updatePassword(String pseudoActuel, @Nullable String encode);
 }

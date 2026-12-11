@@ -12,14 +12,15 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 
+import fr.eni.trocencheres.bll.ArticleAVendreService;
 import fr.eni.trocencheres.bo.ArticleAVendre;
 
 @Controller
 public class VenteController {
 
-    private final articleAVendreService articleAVendreService;
+    private final ArticleAVendreService articleAVendreService;
 
-    public VenteController(articleAVendreService articleAVendreService) {
+    public VenteController(ArticleAVendreService articleAVendreService) {
         this.articleAVendreService = articleAVendreService;
     }
 
@@ -27,9 +28,9 @@ public class VenteController {
     public String afficherNouvelleVente(Model model) {
         model.addAttribute("article", new ArticleAVendre());
         // TODO: Update with correct method names from service for findAll()
-        model.addAttribute("categories", categorieService.listerCategorie());
-        model.addAttribute("adresses", adresseService.listerAdesses());
-        model.addAttribute("participant", utilisateurService.listerUtilisateur());
+        // model.addAttribute("categories", categorieService.listerCategorie());
+        // model.addAttribute("adresses", adresseService.listerAdesses());
+        // model.addAttribute("participant", utilisateurService.listerUtilisateur());
         return "nouvelle-vente";
     }
 
@@ -43,7 +44,7 @@ public class VenteController {
         if ("annulerVente".equals(action)) {
             return "redirect:/";
         }
-        articleAVendreService.save(article);
+        // articleAVendreService.save(article);
         return "redirect:/vente/" + article.getId() + "/photo";
     }
 
