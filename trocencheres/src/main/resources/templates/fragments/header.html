@@ -16,10 +16,10 @@
 				         alt="Logo Troc-Enchères"
 				         height="65">
 				
-				    <div class="brand-text">
+				    <span class="brand-text">
 				        <span class="brand-title">Troc-Enchères</span>
 				        <span class="brand-slogan">Les objets sont nos amis</span>
-				    </div>
+				    </span>
 				
 				</a>
 
@@ -39,45 +39,83 @@
                     <!-- Navigation -->
                     <ul class="navbar-nav header-navigation">
                         <li class="nav-item">
-                            <a class="nav-link" th:href="@{/}">Accueil</a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a class="nav-link" th:href="@{/encheres}">
-                                Enchères
+                            <a class="nav-link" th:href="@{/}" th:text="#{header.home}">
+                            	Accueil
                             </a>
                         </li>
 
                         <li class="nav-item"
                             sec:authorize="isAuthenticated()">
-                            <a class="nav-link" th:href="@{/vendre}">
+                            <a class="nav-link" th:href="@{/vendre}" th:text="#{header.sell}">
                                 Vendre
                             </a>
                         </li>
 
                         <li class="nav-item"
                             sec:authorize="hasRole('ADMIN')">
-                            <a class="nav-link" th:href="@{/admin}">
+                            <a class="nav-link" th:href="@{/admin}" th:text="#{header.admin}">
                                 Administration
                             </a>
                         </li>
                     </ul>
-
+                    
                     <!-- Accès au compte -->
                     <div class="header-account">
                         <a class="btn btn-success"
                            sec:authorize="isAuthenticated()"
-                           th:href="@{/profil}">
+                           th:href="@{/profil}" th:text="#{header.account}">
                             Mon compte
                         </a>
 
                         <a class="btn btn-success"
                            sec:authorize="isAnonymous()"
-                           th:href="@{/inscription}">
+                           th:href="@{/inscription}"  th:text="#{header.join}">
                             Nous rejoindre
                         </a>
-                    </div>
+						
+						<!-- Sélecteur de langue -->
+						<div class="dropdown language-selector">
+						
+						    <!-- Bouton affichant la langue courante -->
+						    <button class="btn dropdown-toggle language-dropdown"
+						            type="button"
+						            data-bs-toggle="dropdown"
+						            aria-expanded="false"
+						            aria-label="Choisir la langue">
+						
+						        <img th:if="${#locale.language == 'fr'}"
+						             th:src="@{/images/logo-fr.png}"
+						             alt="Français">
+						
+						        <img th:if="${#locale.language == 'en'}"
+						             th:src="@{/images/logo-en.png}"
+						             alt="English">
+						
+						    </button>
+						
+						    <!-- Liste des langues disponibles -->
+						    <ul class="dropdown-menu dropdown-menu-end">
+						
+						        <li>
+						            <a class="dropdown-item"
+						               th:href="@{/(lang='fr')}">
+						                <img th:src="@{/images/logo-fr.png}"
+						                     alt="Français">
+						            </a>
+						        </li>
+						
+						        <li>
+						            <a class="dropdown-item"
+						               th:href="@{/(lang='en')}">
+						                <img th:src="@{/images/logo-en.png}"
+						                     alt="English">
+						            </a>
+						        </li>
+						
+						    </ul>
+						</div>
 
+                    </div>
                 </div>
             </nav>
         </div>
@@ -92,16 +130,17 @@
                  sec:authorize="isAuthenticated()">
 
                 <span>
-                    Bonjour,
-                    <strong th:text="${pseudo}"></strong>
-                </span>
+				    <span th:text="#{header.hello}">Bonjour</span>
+				    <strong th:text="${pseudo}"></strong>
+				</span>
 
                 <span class="badge text-bg-success">
-                    <span th:text="${credit}"></span> crédits
-                </span>
+				    <span th:text="${credit}"></span>
+				    <span th:text="#{header.credits}">crédits</span>
+				</span>
 
                 <form th:action="@{/logout}" method="post">
-                    <button type="submit" class="btn-logout">
+                    <button type="submit" class="btn-logout" th:text="#{header.logout}">
                         Déconnexion
                     </button>
                 </form>
@@ -112,9 +151,9 @@
             <div class="userbar-anonymous"
                  sec:authorize="isAnonymous()">
 
-                <span>Bienvenue sur Troc-Enchères !</span>
+                <span th:text="#{header.welcome}">Bienvenue sur Troc-Enchères !</span>
 
-                <a th:href="@{/login}">Déjà inscrit ? Se connecter</a>
+                <a th:href="@{/login}" th:text="#{header.login}">Déjà inscrit ? Se connecter</a>
 
             </div>
 

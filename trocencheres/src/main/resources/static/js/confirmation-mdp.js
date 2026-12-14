@@ -1,4 +1,5 @@
 console.log("Le script inscription.js est chargé !");
+
 const motDePasse = document.getElementById('motDePasse');
 const confirmation = document.getElementById('confirmation');
 const messageConfirmation = document.getElementById('messageConfirmation');
@@ -18,11 +19,13 @@ function verifierMotDePasse() {
 
     if (!remplis) {
         messageConfirmation.textContent = '';
+
     } else if (!identiques) {
-        messageConfirmation.textContent = '❌ Les mots de passe ne sont pas identiques.';
+        messageConfirmation.textContent = '❌ ' + messageMdpDifferent;
         messageConfirmation.style.color = 'red';
+
     } else {
-        messageConfirmation.textContent = '✅ Les mots de passe sont identiques.';
+        messageConfirmation.textContent = '✅ ' + messageMdpIdentique;
         messageConfirmation.style.color = 'green';
     }
 }

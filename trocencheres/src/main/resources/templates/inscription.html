@@ -9,7 +9,7 @@
       )}">
 
 <head>
-<title>Créer nouveau profil</title>
+<title th:text="#{register.title}">Créer un nouveau profil</title>
 
 <th:block id="ressources-css">
 	<!-- CSS spécifique à l'accueil -->
@@ -19,7 +19,7 @@
 <body>
 	<main class="main-content">
 		<!-- Contenu actuel -->
-		<h1>Nouveau profil</h1>
+		<h1 th:text="#{register.heading}">Nouveau profil</h1>
 
 		<section>
 			
@@ -27,50 +27,59 @@
 				method="post" class="modifier-profil-form">
 
 				<div>
-					<label for="pseudo">Pseudo(*) :</label>
+					<label for="pseudo" th:text="#{register.pseudo}">Pseudo (*) :</label>
 					<input type="text" th:field="*{pseudo}" required>
 					<p th:if="${#fields.hasErrors('pseudo')}" th:errors="*{pseudo}"></p>
 					<p th:if="${erreurPseudo}" th:text="${erreurPseudo}" role="alert"></p>
 				</div>
 
 				<div>
-					<label for="nom">Nom(*) :</label>
+					<label for="nom" th:text="#{register.name}">Nom (*) :</label>
 					<input type="text" th:field="*{nom}" required>
 					<p th:if="${#fields.hasErrors('nom')}" th:errors="*{nom}"></p>
 				</div>
 				
 				<div>
-					<label for="prenom">Prénom(*) :</label> <input type="text" th:field="*{prenom}" required>
+					<label for="prenom" th:text="#{register.firstName}">Prénom (*) :</label>
+					<input type="text" th:field="*{prenom}" required>
 					<p th:if="${#fields.hasErrors('prenom')}" th:errors="*{prenom}"></p>
 				</div>
 				
 				<div>
-					<label for="email">Email(*) :</label> <input type="email" th:field="*{email}" required>
+					<label for="email" th:text="#{register.email}">Email (*) :</label>
+					<input type="email" th:field="*{email}" required>
 					<p th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
 				</div>
 				
 				<div>
-					<label for="telephone">Téléphone :</label> <input type="tel" th:field="*{telephone}">
-				<p th:if="${#fields.hasErrors('telephone')}" th:errors="*{telephone}"></p>
+					<label for="telephone" th:text="#{register.phone}">Téléphone :</label>
+					<input type="tel" th:field="*{telephone}">
+					<p th:if="${#fields.hasErrors('telephone')}" th:errors="*{telephone}"></p>
 				</div>
 
 				<div class="form-group">
-					<p>Adresse (*) :</p>
+					<p th:text="#{register.address}">Adresse (*) :</p>
 
 					<div class="adresse-fields">
 
 						<div>
-							<input type="text" th:field="*{adresse.rue}" placeholder="Rue" aria-label="Rue">
+							<input type="text" th:field="*{adresse.rue}"
+										       th:placeholder="#{register.street}"
+										       th:attr="aria-label=#{register.street}">
 							<p th:if="${#fields.hasErrors('adresse.rue')}" 	th:errors="*{adresse.rue}"></p>
 						</div>
 
 						<div>
-							<input type="text" th:field="*{adresse.codePostal}" placeholder="Code postal" aria-label="Code postal">
+							<input type="text" th:field="*{adresse.codePostal}"
+										       th:placeholder="#{register.postalCode}"
+										       th:attr="aria-label=#{register.postalCode}">
 							<p th:if="${#fields.hasErrors('adresse.codePostal')}" th:errors="*{adresse.codePostal}"></p>
 						</div>
 
 						<div>
-							<input type="text" th:field="*{adresse.ville}" placeholder="Ville" aria-label="Ville">
+							<input type="text" th:field="*{adresse.ville}"
+										       th:placeholder="#{register.city}"
+										       th:attr="aria-label=#{register.city}">
 							<p th:if="${#fields.hasErrors('adresse.ville')}" th:errors="*{adresse.ville}"></p>
 						</div>
 
@@ -79,11 +88,11 @@
 
 				<div>
 				<!-- Consigne : Pour les mdp utiliser JS pour valider pattern et correspondance -->
-					<label for="motDePasse">Mot de passe(*) : </label>
+					<label for="motDePasse" th:text="#{register.password}">Mot de passe (*) :</label>
 					<input type="password" th:field="*{motDePasse}" id="motDePasse" required>
 					<p th:if="${#fields.hasErrors('motDePasse')}" th:errors="*{motDePasse}"></p>
 					
-					<label for="confirmation">Confirmation(*) : </label>
+					<label for="confirmation" th:text="#{register.confirmPassword}">Confirmation (*) :</label>
 					<input type="password" id="confirmation" name="confirmation" required>
 					
 					<span id="messageConfirmation"></span>
@@ -93,9 +102,9 @@
 
 				<div>
 					<!-- Créer = enregistrer nouvel utilisateur et revient sur page login -->
-					<button type="submit">Créer</button>
+					<button type="submit" th:text="#{register.create}">Créer</button>
 					<!-- Annuler revient accueil et n'enregistre rien -->
-					<a th:href="@{/}">Annuler</a> 
+					<a th:href="@{/}" th:text="#{register.cancel}">Annuler</a>
 				</div>
 
 			</form>
@@ -104,8 +113,18 @@
 	</main>
 	
 	<th:block id="scripts">
-		<script th:src="@{/js/confirmation-mdp.js}"></script>
-	</th:block>	
+	
+	    <script th:inline="javascript">
+	        const messageMdpDifferent = /*[[#{register.passwordMismatch}]]*/ 
+	            'Les mots de passe ne sont pas identiques.';
+	
+	        const messageMdpIdentique = /*[[#{register.passwordMatch}]]*/
+	            'Les mots de passe sont identiques.';
+	    </script>
+	
+	    <script th:src="@{/js/confirmation-mdp.js}"></script>
+	
+	</th:block>
 </body>
 
 </html>
