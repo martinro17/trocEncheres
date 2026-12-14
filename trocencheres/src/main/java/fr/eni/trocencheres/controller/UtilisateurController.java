@@ -1,8 +1,12 @@
 package fr.eni.trocencheres.controller;
 
 import java.security.Principal;
+import java.util.Locale;
 import java.util.Objects;
 
+import org.springframework.context.MessageSource;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -15,6 +19,8 @@ import fr.eni.trocencheres.bll.BusinessException;
 import fr.eni.trocencheres.bll.UtilisateurService;
 import fr.eni.trocencheres.bo.Adresse;
 import fr.eni.trocencheres.bo.Utilisateur;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 
 @Controller
@@ -22,11 +28,12 @@ public class UtilisateurController {
 
 	
 	  private final UtilisateurService utilisateurService;
+	  private final MessageSource messageSource;
 	  
-	  public UtilisateurController(UtilisateurService utilisateurService) {
-	  this.utilisateurService = utilisateurService; }
-	 
-	 
+	  public UtilisateurController(UtilisateurService utilisateurService, MessageSource messageSource) {
+	  this.utilisateurService = utilisateurService;
+	  this.messageSource = messageSource;
+	  }	 
 	
 	@GetMapping("/inscription")
 	public String afficherInscription(Model model) {
@@ -38,32 +45,27 @@ public class UtilisateurController {
 
 		return "inscription";
 	}
-
 	
 	@PostMapping("/inscription")
 	public String inscrireUtilisateur(
 	        @Valid @ModelAttribute("utilisateur") Utilisateur utilisateur,
 	        BindingResult bindingResult,
 	        @RequestParam("confirmation") String confirmation,
-	        Model model) {
-
-	    System.out.println("1 - Arrivée dans le POST inscription");
+	        Model model,
+	        Locale locale) {
 
 	    if (bindingResult.hasErrors()) {
-	        System.out.println("2 - Erreurs de validation : " + bindingResult.getAllErrors());
 	        return "inscription";
 	    }
 
 	    if (!Objects.equals(utilisateur.getMotDePasse(), confirmation)) {
-	        System.out.println("3 - Mots de passe différents");
-	        model.addAttribute("erreur", "Les mots de passe ne correspondent pas");
+	    	model.addAttribute("erreur",
+	    	        messageSource.getMessage("register.passwordMismatch", null, locale));
 	        return "inscription";
 	    }
 
 	    try {
-	        System.out.println("4 - Appel du service inscription");
 	        utilisateurService.inscrire(utilisateur);
-	        System.out.println("5 - Inscription terminée");
 	        return "redirect:/login";
 	    }
 	
@@ -137,18 +139,34 @@ public class UtilisateurController {
 	
 	@PostMapping("/profil/modifier-mdp")
 	public String modifierMdp(
-			@RequestParam("ancienMotDePasse") String ancienMotDePasse,
-			@RequestParam("nouveauMotDePasse") String nouveauMotDePasse,
-			@RequestParam("confirmation") String confirmation,
-			Model model) {
-		
-	    // TODO : vérifier que l'ancien mot de passe est correct
-	    // TODO : vérifier que le nouveau mot de passe et sa confirmation correspondent
-	    // TODO : vérifier le format du nouveau mot de passe
-	    // TODO : appeler la méthode du service d'Hélène pour modifier le mot de passe
-	    // TODO : gérer les éventuelles exceptions
-		
-		return "redirect:/profil";
+	        @RequestParam("ancienMotDePasse") String ancienMotDePasse,
+	        @RequestParam("nouveauMotDePasse") String nouveauMotDePasse,
+	        @RequestParam("confirmation") String confirmation,
+	        Model model,
+	        Principal principal) {
+
+	    // Récupérer l'utilisateur connecté
+	    Utilisateur utilisateur = utilisateurService.findByEmail(principal.getName());
+
+	    try {
+	        // Vérifier que le nouveau mot de passe et sa confirmation correspondent
+	        if (!nouveauMotDePasse.equals(confirmation)) {
+	            throw new BusinessException("Les mots de passe ne sont pas identiques.");
+	        }
+
+	        // Modifier le mot de passe via le service
+	        utilisateurService.modifierMotDePasse(
+	                utilisateur.getPseudo(),
+	                ancienMotDePasse,
+	                nouveauMotDePasse
+	        );
+
+	        return "redirect:/profil";
+
+	    } catch (BusinessException e) {
+	        model.addAttribute("erreur", e.getMessage());
+	        return "modifier-mot-de-passe";
+	    }
 	}
 	
 	@GetMapping("/profil/supprimer")
@@ -158,13 +176,31 @@ public class UtilisateurController {
 	
 	@PostMapping("/profil/supprimer")
 	public String supprimerProfil(
-			@RequestParam("motDePasse") String motDePasse,
-			Model model) {
-		
-	    // TODO : vérifier le mot de passe actuel
-	    // TODO : supprimer le compte connecté
-	    // TODO : déconnecter l'utilisateur
-		return "redirect:/";
+	        @RequestParam("motDePasse") String motDePasse,
+	        Model model,
+	        Principal principal,
+	        Authentication authentication,
+	        HttpServletRequest request,
+	        HttpServletResponse response) {
+
+	    // Récupérer l'utilisateur connecté grâce à son email
+	    Utilisateur utilisateur = utilisateurService.findByEmail(principal.getName());
+
+	    try {
+	        // Vérifier le mot de passe et supprimer le compte
+	        utilisateurService.supprimerCompte(utilisateur.getPseudo(), motDePasse);
+
+	        // Déconnecter l'utilisateur
+	        new SecurityContextLogoutHandler().logout(request, response, authentication);
+
+	        return "redirect:/";
+
+	    } catch (BusinessException e) {
+	        model.addAttribute("erreur", e.getMessage());
+	        return "supprimer";
+	    }
 	}
+	
+	
 
 }

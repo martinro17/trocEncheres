@@ -1,7 +1,8 @@
+```html
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-	xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
-	th:replace="~{layout/layout :: layout(
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/layout :: layout(
           titrePage=~{::title},
           contenuPage=~{::main},
           ressourcesSupp=~{::#ressources-css},
@@ -9,38 +10,60 @@
       )}">
 
 <head>
-<title>Supprimer mon profil</title>
+    <title th:text="#{deleteProfile.title}">Supprimer mon profil</title>
 
-<th:block id="ressources-css">
-	<!-- CSS spécifique à l'accueil -->
-</th:block>
+    <th:block id="ressources-css">
+        <!-- CSS spécifique à la page -->
+    </th:block>
 </head>
 
 <body>
-	<main class="main-content">
-		<!-- Contenu actuel -->
-		<h1>Supprimer mon profil</h1>
+    <main class="main-content">
 
-		<section>
-			<p>Vous êtes sur le point de supprimer votre profil. Attention, ce choix est irréversible.</p>
-			<form th:action="@{/profil/supprimer}" method="post" class="supprimer-profil-form">
-				<div>					
-					<label for="motDePasse">Mot de passe(*) : </label>
-					<input type="password" name="motDePasse" id="motDePasse" required>
-					<p th:if="${erreur}" th:text="${erreur}" role="alert"></p>		
-				</div>
-				
-				<div>					
-					<button type="submit">Valider la suppression du profil</button>
-					<a th:href="@{/profil}">Annuler</a>
-				</div>
-			</form>
-		
-		</section>
+        <h1 th:text="#{deleteProfile.heading}">Supprimer mon profil</h1>
 
-	</main>
-	
-	<th:block id="scripts">
-	</th:block>	
+        <section>
+            <p th:text="#{deleteProfile.warning}">
+                Vous êtes sur le point de supprimer votre profil.
+                Attention, ce choix est irréversible.
+            </p>
+
+            <form th:action="@{/profil/supprimer}"
+                  method="post"
+                  class="supprimer-profil-form">
+
+                <div>
+                    <label for="motDePasse" th:text="#{deleteProfile.password}">
+                        Mot de passe (*) :
+                    </label>
+
+                    <input type="password"
+                           name="motDePasse"
+                           id="motDePasse"
+                           required>
+
+                    <p th:if="${erreur}"
+                       th:text="${erreur}"
+                       role="alert"></p>
+                </div>
+
+                <div>
+                    <button type="submit" th:text="#{deleteProfile.confirm}">
+                        Valider la suppression du profil
+                    </button>
+
+                    <a th:href="@{/profil}" th:text="#{deleteProfile.cancel}">
+                        Annuler
+                    </a>
+                </div>
+
+            </form>
+        </section>
+
+    </main>
+
+    <th:block id="scripts">
+    </th:block>
 </body>
 </html>
+```
