@@ -1,7 +1,8 @@
+
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-	xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
-	th:replace="~{layout/layout :: layout(
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/layout :: layout(
           titrePage=~{::title},
           contenuPage=~{::main},
           ressourcesSupp=~{::#ressources-css},
@@ -9,93 +10,134 @@
       )}">
 
 <head>
-<title>Modifier profil</title>
+    <title th:text="#{editProfile.title}">Modifier profil</title>
 
-<th:block id="ressources-css">
-	<!-- CSS spécifique à l'accueil -->
-</th:block>
+    <th:block id="ressources-css">
+        <!-- CSS spécifique à la page modifier-profil -->
+    </th:block>
 </head>
 
 <body>
-	<main class="main-content">
-		<!-- Contenu actuel -->
-		<h1>Mon Profil</h1>
+    <main class="main-content">
 
-		<section>
-		
-			<p th:if="${erreur}" th:text="${erreur}" role="alert"></p>
-			
-			<form th:action="@{/profil/modifier}" th:object="${utilisateur}"
-				method="post" class="modifier-profil-form">
+        <h1 th:text="#{editProfile.heading}">Mon Profil</h1>
 
-				<div>
-					<p>Pseudo :</p>
-					<p th:text="*{pseudo}"></p>
-				</div>
+        <section>
+            <p th:if="${erreur}"
+               th:text="${erreur}"
+               role="alert"></p>
 
-				<div>
-					<label for="nom">Nom(*) :</label>
-					<input type="text" th:field="*{nom}" required>
-					<p th:if="${#fields.hasErrors('nom')}" th:errors="*{nom}"></p>
-				</div>
-				
-				<div>
-					<label for="prenom">Prénom(*) :</label> <input type="text" th:field="*{prenom}" required>
-					<p th:if="${#fields.hasErrors('prenom')}" th:errors="*{prenom}"></p>
-				</div>
-				
-				<div>
-					<label for="email">Email(*) :</label> <input type="email" th:field="*{email}" required>
-					<p th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
-				</div>
-				
-				<div>
-					<label for="telephone">Telephone :</label> <input type="tel" th:field="*{telephone}">
-				<p th:if="${#fields.hasErrors('telephone')}" th:errors="*{telephone}"></p>
-				</div>
+            <form th:action="@{/profil/modifier}"
+                  th:object="${utilisateur}"
+                  method="post"
+                  class="modifier-profil-form">
 
-				<div class="form-group">
-					<p>Adresse (*) :</p>
+                <div>
+                    <p th:text="#{editProfile.pseudo}">Pseudo :</p>
+                    <p th:text="*{pseudo}"></p>
+                </div>
 
-					<div class="adresse-fields">
+                <div>
+                    <label for="nom" th:text="#{editProfile.lastName}">
+                        Nom (*) :
+                    </label>
+                    <input type="text" th:field="*{nom}" required>
+                    <p th:if="${#fields.hasErrors('nom')}"
+                       th:errors="*{nom}"></p>
+                </div>
 
-						<div>
-							<input type="text" th:field="*{adresse.rue}" placeholder="Rue" aria-label="Rue">
-							<p th:if="${#fields.hasErrors('adresse.rue')}" 	th:errors="*{adresse.rue}"></p>
-						</div>
+                <div>
+                    <label for="prenom" th:text="#{editProfile.firstName}">
+                        Prénom (*) :
+                    </label>
+                    <input type="text" th:field="*{prenom}" required>
+                    <p th:if="${#fields.hasErrors('prenom')}"
+                       th:errors="*{prenom}"></p>
+                </div>
 
-						<div>
-							<input type="text" th:field="*{adresse.codePostal}" placeholder="Code postal" aria-label="Code postal">
-							<p th:if="${#fields.hasErrors('adresse.codePostal')}" th:errors="*{adresse.codePostal}"></p>
-						</div>
+                <div>
+                    <label for="email" th:text="#{editProfile.email}">
+                        Email (*) :
+                    </label>
+                    <input type="email" th:field="*{email}" required>
+                    <p th:if="${#fields.hasErrors('email')}"
+                       th:errors="*{email}"></p>
+                </div>
 
-						<div>
-							<input type="text" th:field="*{adresse.ville}" placeholder="Ville" aria-label="Ville">
-							<p th:if="${#fields.hasErrors('adresse.ville')}" th:errors="*{adresse.ville}"></p>
-						</div>
+                <div>
+                    <label for="telephone" th:text="#{editProfile.phone}">
+                        Téléphone :
+                    </label>
+                    <input type="tel" th:field="*{telephone}">
+                    <p th:if="${#fields.hasErrors('telephone')}"
+                       th:errors="*{telephone}"></p>
+                </div>
 
-					</div>
-				</div>
+                <div class="form-group">
+                    <p th:text="#{editProfile.address}">Adresse (*) :</p>
 
-				<div>
-					<p>Mon crédit :</p>
-					<p th:text="*{credit}"></p>
-				</div>
+                    <div class="adresse-fields">
+                        <div>
+                            <input type="text"
+                                   th:field="*{adresse.rue}"
+                                   th:placeholder="#{editProfile.street}"
+                                   th:attr="aria-label=#{editProfile.street}">
+                            <p th:if="${#fields.hasErrors('adresse.rue')}"
+                               th:errors="*{adresse.rue}"></p>
+                        </div>
 
-				<div>
-					<button type="submit">Modifier</button>
-					<a th:href="@{/profil/modifier-mdp}">Modifier mot de passe</a>
-					<a th:href="@{/profil/supprimer}">Supprimer mon compte</a>
-					<a th:href="@{/}">Annuler</a>
-				</div>
+                        <div>
+                            <input type="text"
+                                   th:field="*{adresse.codePostal}"
+                                   th:placeholder="#{editProfile.postalCode}"
+                                   th:attr="aria-label=#{editProfile.postalCode}">
+                            <p th:if="${#fields.hasErrors('adresse.codePostal')}"
+                               th:errors="*{adresse.codePostal}"></p>
+                        </div>
 
-			</form>
-		</section>
+                        <div>
+                            <input type="text"
+                                   th:field="*{adresse.ville}"
+                                   th:placeholder="#{editProfile.city}"
+                                   th:attr="aria-label=#{editProfile.city}">
+                            <p th:if="${#fields.hasErrors('adresse.ville')}"
+                               th:errors="*{adresse.ville}"></p>
+                        </div>
+                    </div>
+                </div>
 
-	</main>
-	
-	<th:block id="scripts">
-	</th:block>
+                <div>
+                    <p th:text="#{editProfile.credit}">Mon crédit :</p>
+                    <p th:text="*{credit}"></p>
+                </div>
+
+                <div>
+                    <button type="submit"
+                            th:text="#{editProfile.submit}">
+                        Modifier
+                    </button>
+
+                    <a th:href="@{/profil/modifier-mdp}"
+                       th:text="#{editProfile.changePassword}">
+                        Modifier mot de passe
+                    </a>
+
+                    <a th:href="@{/profil/supprimer}"
+                       th:text="#{editProfile.deleteAccount}">
+                        Supprimer mon compte
+                    </a>
+
+                    <a th:href="@{/}"
+                       th:text="#{editProfile.cancel}">
+                        Annuler
+                    </a>
+                </div>
+
+            </form>
+        </section>
+    </main>
+
+    <th:block id="scripts">
+    </th:block>
 </body>
-
 </html>

@@ -1,6 +1,5 @@
 package fr.eni.trocencheres.controller;
 
-import java.security.Principal;
 import java.util.List;
 
 import org.springframework.stereotype.Controller;
@@ -9,9 +8,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
 import fr.eni.trocencheres.bll.ArticleAVendreService;
-import fr.eni.trocencheres.bll.UtilisateurService;
 import fr.eni.trocencheres.bo.ArticleAVendre;
-import fr.eni.trocencheres.bo.Utilisateur;
 
 @Controller
 public class AccueilController {
