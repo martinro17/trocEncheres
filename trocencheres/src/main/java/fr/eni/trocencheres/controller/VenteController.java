@@ -60,7 +60,7 @@ public class VenteController {
     }
 
     @GetMapping("/vendre/{id}/photo")
-    public String afficherPagePhoto(@PathVariable Long id, Model model) {
+    public String afficherPagePhoto(@PathVariable("id") Long id, Model model) {
         ArticleAVendre article = articleAVendreService.consulterVente(id); // findById()
         model.addAttribute("article", article);
         return "ajouter-photo";
@@ -68,7 +68,7 @@ public class VenteController {
 
     @PostMapping("/vendre/{id}/photo")
     public String enregistrerPhoto(
-            @PathVariable long id,
+            @PathVariable("id") long id,
             @RequestParam("action") String action,
             @RequestParam(value = "photo", required = false) MultipartFile photo) throws IOException {
         if ("sansPhoto".equals(action)) {

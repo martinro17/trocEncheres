@@ -130,21 +130,16 @@
 
 		<div>
 		    <article th:each="article : ${articles}">
-		
-		        <h3 th:text="${article.nom}">Nom article</h3>
-		
+                <h3><a th:href="@{/encheres/{id}(id=${article.id})}" th:text="${article.nom}">Nom article</a></h3>
 		        <p th:text="|#{home.results.price} ${article.prixVente} #{home.results.credits}|">
 		            Prix : X crédits
 		        </p>
-		
 		        <p th:text="|#{home.results.endDate} : ${article.dateFinEncheres}|">
 		            Fin de l'enchère
 		        </p>
-		
 		        <p th:text="|#{home.results.seller} : ${article.vendeur.pseudo}|">
 		            Vendeur
 		        </p>
-		
 		    </article>
 		</div>
 
@@ -152,7 +147,6 @@
 
 </main>
 
-	
 	<th:block id="scripts">
 		<script th:src="@{/js/filtres.js}"></script>
 	</th:block>
