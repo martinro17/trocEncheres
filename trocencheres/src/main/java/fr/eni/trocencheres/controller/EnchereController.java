@@ -53,8 +53,12 @@ public class EnchereController {
         } else {
             model.addAttribute("monCredit", 0);
         }
-        boolean maVente = authentication != null && authentication.isAuthenticated()
-                && article.getVendeur().getPseudo().equals(authentication.getName());
+        boolean maVente = false;
+        if (authentication != null && authentication.isAuthenticated()) {
+            Utilisateur utilisateur = utilisateurService.findByEmail(authentication.getName());
+            maVente = utilisateur != null
+                    && article.getVendeur().getPseudo().equals(utilisateur.getPseudo());
+        }
         model.addAttribute("maVente", maVente);
         return "detail-enchere";
     }

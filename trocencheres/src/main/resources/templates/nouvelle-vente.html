@@ -20,7 +20,7 @@
 
             <h1 th:text="#{sell.heading}">Nouvelle vente</h1>
 
-            <form th:action="@{/vendre}" th:object="${article}" method="post">
+            <from class="nouvelle-vente-form" th:action="@{/vendre}" th:object="${article}" method="post">
 
                 <div>
                     <label for="nomArticle" th:text="#{sell.article}">Article (*) :</label>

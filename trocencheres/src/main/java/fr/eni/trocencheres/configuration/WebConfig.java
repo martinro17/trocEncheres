@@ -24,7 +24,7 @@ public class WebConfig implements WebMvcConfigurer {
                 .normalize();
 
         registry.addResourceHandler("/uploads/**")
-                .addResourceLocations(uploadPath.toUri().toString());
+                .addResourceLocations(uploadPath.toUri().toString() + "/");
     }
 
     @Bean
