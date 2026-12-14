@@ -13,17 +13,10 @@ if (formFiltres && btnAchats && btnVentes && filtresAchats && filtresVentes) {
     function actualiserAffichage() {
 
         if (btnAchats.checked) {
-            filtresAchats.disabled = false;
             filtresAchats.hidden = false;
-
-            filtresVentes.disabled = true;
             filtresVentes.hidden = true;
-
         } else {
-            filtresVentes.disabled = false;
             filtresVentes.hidden = false;
-
-            filtresAchats.disabled = true;
             filtresAchats.hidden = true;
         }
     }
@@ -41,7 +34,7 @@ if (formFiltres && btnAchats && btnVentes && filtresAchats && filtresVentes) {
         formFiltres.submit();
     });
 
-    // Changement de catégorie
+    // Changement de filtre
     filtresAchats.addEventListener('change', () => {
         formFiltres.submit();
     });

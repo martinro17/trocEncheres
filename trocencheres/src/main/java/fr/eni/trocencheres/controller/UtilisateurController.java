@@ -12,6 +12,7 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
@@ -89,9 +90,24 @@ public class UtilisateurController {
 	    model.addAttribute("utilisateur", utilisateur);
 	    model.addAttribute("pseudo", utilisateur.getPseudo());
 	    model.addAttribute("credit", utilisateur.getCredit());
-
+	    model.addAttribute("monProfil", true);
 	    return "profil";
 	} 
+	
+	@GetMapping("/profil/{pseudo}")
+	public String afficherProfilUtilisateur(
+	        @PathVariable("pseudo") String pseudo,
+	        Model model) {
+
+	    Utilisateur utilisateur = utilisateurService.consulterProfil(pseudo);
+
+	    model.addAttribute("utilisateur", utilisateur);
+	    model.addAttribute("pseudo", utilisateur.getPseudo());
+	    model.addAttribute("credit", utilisateur.getCredit());
+	    model.addAttribute("monProfil", false);
+
+	    return "profil";
+	}
 
 	@GetMapping("/profil/modifier")
 	public String afficherModifierProfil(Model model, Principal principal) {
@@ -165,7 +181,7 @@ public class UtilisateurController {
 
 	    } catch (BusinessException e) {
 	        model.addAttribute("erreur", e.getMessage());
-	        return "modifier-mot-de-passe";
+	        return "modifier-mdp";
 	    }
 	}
 	
