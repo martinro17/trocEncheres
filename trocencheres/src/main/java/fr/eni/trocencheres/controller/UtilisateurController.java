@@ -167,7 +167,7 @@ public class UtilisateurController {
 	        model.addAttribute("erreur", e.getMessage());
 	        return "modifier-mot-de-passe";
 	    }
-	}}
+	}
 	
 	@GetMapping("/profil/supprimer")
 	public String afficherSupprimerProfil() {
