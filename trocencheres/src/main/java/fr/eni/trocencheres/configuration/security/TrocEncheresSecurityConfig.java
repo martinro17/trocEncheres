@@ -40,6 +40,7 @@ public class TrocEncheresSecurityConfig {
                         "/",
                         "/inscription",
                         "/encheres",
+                        "/encheres/*",
                         "/css/**",
                         "/images/**",
                         "/js/**",
@@ -64,7 +65,8 @@ public class TrocEncheresSecurityConfig {
                         HttpMethod.POST,
                         "/vendre",
                         "/vendre/*/photo",
-                        "/profil/modifier")
+                        "/profil/modifier",
+                        "/encheres/*")
                 .hasAnyRole("USER", "ADMIN")
 
                 .anyRequest().denyAll());

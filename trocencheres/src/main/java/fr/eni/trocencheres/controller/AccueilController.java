@@ -12,34 +12,32 @@ import fr.eni.trocencheres.bo.ArticleAVendre;
 
 @Controller
 public class AccueilController {
-	
 
-	private final ArticleAVendreService articleAVendreService;
+    private final ArticleAVendreService articleAVendreService;
 
-	public AccueilController(ArticleAVendreService articleAVendreService) {
-	    this.articleAVendreService = articleAVendreService;
-	}
+    public AccueilController(ArticleAVendreService articleAVendreService) {
+        this.articleAVendreService = articleAVendreService;
+    }
 
-	@GetMapping("/")
-	public String afficherAccueil(
-	        @RequestParam(name = "nomArticle", required = false) String nomArticle,
-	        @RequestParam(name = "idCategorie", required = false) Long idCategorie,
-	        Model model) {
+    @GetMapping("/")
+    public String afficherAccueil(
+            @RequestParam(name = "nomArticle", required = false) String nomArticle,
+            @RequestParam(name = "idCategorie", required = false) Long idCategorie,
+            Model model) {
 
-		
-		List<ArticleAVendre> articles;
-		long categorie = idCategorie == null ? 0L : idCategorie;
-		if((nomArticle == null || nomArticle.isBlank()) && categorie == 0) {
-			 articles = articleAVendreService.listerEncheresActives();
-		} else {
-			articles = articleAVendreService.filtrer(nomArticle, categorie);
-		}
-		
-		model.addAttribute("articles", articles);
-	    model.addAttribute("nomArticle", nomArticle);
-	    model.addAttribute("categorie", idCategorie);
+        List<ArticleAVendre> articles;
+        long categorie = idCategorie == null ? 0L : idCategorie;
+        if ((nomArticle == null || nomArticle.isBlank()) && categorie == 0) {
+            articles = articleAVendreService.listerEncheresActives();
+        } else {
+            articles = articleAVendreService.filtrer(nomArticle, categorie);
+        }
 
-	    return "accueil";
-	}
-	
+        model.addAttribute("articles", articles);
+        model.addAttribute("nomArticle", nomArticle);
+        model.addAttribute("categorie", idCategorie);
+
+        return "accueil";
+    }
+
 }
