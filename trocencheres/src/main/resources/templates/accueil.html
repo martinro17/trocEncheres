@@ -85,43 +85,70 @@
 	</section>
 
    	<!-- Filtres personnels : utilisateurs connectés -->
-	<section class="section-filtres-personnels"
-	         sec:authorize="isAuthenticated()">
 	
+	
+	<section class="section-filtres-personnels"
+		         sec:authorize="isAuthenticated()">
+
 	    <h2 th:text="#{home.personal.title}">Mes enchères</h2>
 	
-	    <div class="choix-type-encheres">
-	        <input type="radio" id="bouton-achats"
-	               name="typeListe" value="achats" checked>
-	        <label for="bouton-achats"
-	               th:text="#{home.personal.purchases}">Achats</label>
+	    <form th:action="@{/}" method="get" id="form-filtres-personnels">
 	
-	        <input type="radio" id="bouton-ventes"
-	               name="typeListe" value="ventes">
-	        <label for="bouton-ventes"
-	               th:text="#{home.personal.sales}">Mes ventes</label>
-	    </div>
+	        <div class="choix-type-encheres">
 	
-	    <div class="choix-filtre">
-	        <select id="filtre-achats">
-	            <option value="ouvertes"
-	                    th:text="#{home.personal.open}">Enchères ouvertes</option>
-	            <option value="enCours"
-	                    th:text="#{home.personal.currentPurchases}">Mes enchères en cours</option>
-	            <option value="remportees"
-	                    th:text="#{home.personal.won}">Mes enchères remportées</option>
-	        </select>
+	            <input type="radio" id="bouton-achats"
+	                   name="typeListe" value="achats"
+	                   th:checked="${typeListe == null or typeListe == 'achats'}">
 	
-	        <select id="filtre-ventes" disabled hidden>
-	            <option value="enCours"
-	                    th:text="#{home.personal.currentSales}">Mes ventes en cours</option>
-	            <option value="nonDebutees"
-	                    th:text="#{home.personal.upcomingSales}">Mes ventes non débutées</option>
-	            <option value="terminees"
-	                    th:text="#{home.personal.finishedSales}">Mes ventes terminées</option>
-	        </select>
-	    </div>
+	            <label for="bouton-achats"
+	                   th:text="#{home.personal.purchases}">Achats</label>
+	
+	            <input type="radio" id="bouton-ventes"
+	                   name="typeListe" value="ventes"
+	                   th:checked="${typeListe == 'ventes'}">
+	
+	            <label for="bouton-ventes"
+	                   th:text="#{home.personal.sales}">Mes ventes</label>
+	
+	        </div>
+	
+	        <div class="choix-filtre">
+	
+	            <select id="filtre-achats" name="filtreAchats">
+	                <option value="ouvertes"
+	                        th:selected="${filtreAchats == 'ouvertes'}"
+	                        th:text="#{home.personal.open}">Enchères ouvertes</option>
+	
+	                <option value="enCours"
+	                        th:selected="${filtreAchats == 'enCours'}"
+	                        th:text="#{home.personal.currentPurchases}">Mes enchères en cours</option>
+	
+	                <option value="remportees"
+	                        th:selected="${filtreAchats == 'remportees'}"
+	                        th:text="#{home.personal.won}">Mes enchères remportées</option>
+	            </select>
+	
+	            <select id="filtre-ventes" name="filtreVentes">
+	                <option value="enCours"
+	                        th:selected="${filtreVentes == 'enCours'}"
+	                        th:text="#{home.personal.currentSales}">Mes ventes en cours</option>
+	
+	                <option value="nonDebutees"
+	                        th:selected="${filtreVentes == 'nonDebutees'}"
+	                        th:text="#{home.personal.upcomingSales}">Mes ventes non débutées</option>
+	
+	                <option value="terminees"
+	                        th:selected="${filtreVentes == 'terminees'}"
+	                        th:text="#{home.personal.finishedSales}">Mes ventes terminées</option>
+	            </select>
+	
+	        </div>
+	
+	    </form>
+	
 	</section>
+
+
 
     <!-- Résultats -->
     <section class="main-cards">
