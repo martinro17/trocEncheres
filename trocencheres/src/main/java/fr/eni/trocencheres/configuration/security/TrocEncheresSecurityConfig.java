@@ -44,6 +44,7 @@ public class TrocEncheresSecurityConfig {
                         "/css/**",
                         "/images/**",
                         "/js/**",
+                        "/uploads/**",
                         "/favicon.ico",
                         "/login")
                 .permitAll()
@@ -58,6 +59,7 @@ public class TrocEncheresSecurityConfig {
                         "/vendre",
                         "/vendre/*/photo",
                         "/profil",
+                        "/profil/*",
                         "/profil/modifier")
                 .hasAnyRole("USER", "ADMIN")
 

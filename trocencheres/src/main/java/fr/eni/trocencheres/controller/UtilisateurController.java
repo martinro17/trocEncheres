@@ -5,6 +5,7 @@ import java.util.Locale;
 import java.util.Objects;
 
 import org.springframework.context.MessageSource;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler;
 import org.springframework.stereotype.Controller;
@@ -12,8 +13,10 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.server.ResponseStatusException;
 
 import fr.eni.trocencheres.bll.BusinessException;
 import fr.eni.trocencheres.bll.UtilisateurService;
@@ -26,181 +29,189 @@ import jakarta.validation.Valid;
 @Controller
 public class UtilisateurController {
 
-	
-	  private final UtilisateurService utilisateurService;
-	  private final MessageSource messageSource;
-	  
-	  public UtilisateurController(UtilisateurService utilisateurService, MessageSource messageSource) {
-	  this.utilisateurService = utilisateurService;
-	  this.messageSource = messageSource;
-	  }	 
-	
-	@GetMapping("/inscription")
-	public String afficherInscription(Model model) {
+    private final UtilisateurService utilisateurService;
+    private final MessageSource messageSource;
 
-		Utilisateur utilisateur = new Utilisateur();
-		utilisateur.setAdresse(new Adresse());
+    public UtilisateurController(UtilisateurService utilisateurService, MessageSource messageSource) {
+        this.utilisateurService = utilisateurService;
+        this.messageSource = messageSource;
+    }
 
-		model.addAttribute("utilisateur", utilisateur);
+    @GetMapping("/inscription")
+    public String afficherInscription(Model model) {
 
-		return "inscription";
-	}
-	
-	@PostMapping("/inscription")
-	public String inscrireUtilisateur(
-	        @Valid @ModelAttribute("utilisateur") Utilisateur utilisateur,
-	        BindingResult bindingResult,
-	        @RequestParam("confirmation") String confirmation,
-	        Model model,
-	        Locale locale) {
+        Utilisateur utilisateur = new Utilisateur();
+        utilisateur.setAdresse(new Adresse());
 
-	    if (bindingResult.hasErrors()) {
-	        return "inscription";
-	    }
+        model.addAttribute("utilisateur", utilisateur);
 
-	    if (!Objects.equals(utilisateur.getMotDePasse(), confirmation)) {
-	    	model.addAttribute("erreur",
-	    	        messageSource.getMessage("register.passwordMismatch", null, locale));
-	        return "inscription";
-	    }
+        return "inscription";
+    }
 
-	    try {
-	        utilisateurService.inscrire(utilisateur);
-	        return "redirect:/login";
-	    }
-	
-		// TODO : Vérifier noms exceptions 
-	    catch (BusinessException e) {
-	        model.addAttribute("erreur", e.getMessage());
-	        return "inscription";
-	    }
-	}
+    @PostMapping("/inscription")
+    public String inscrireUtilisateur(
+            @Valid @ModelAttribute("utilisateur") Utilisateur utilisateur,
+            BindingResult bindingResult,
+            @RequestParam("confirmation") String confirmation,
+            Model model,
+            Locale locale) {
 
-	@GetMapping("/login")
-	public String afficherLogin() {
-		return "login";
-	}
-	
-	@GetMapping("/profil")
-	public String afficherProfil(Model model, Principal principal) {
+        if (bindingResult.hasErrors()) {
+            return "inscription";
+        }
 
-	    Utilisateur utilisateur = utilisateurService.findByEmail(principal.getName());
+        if (!Objects.equals(utilisateur.getMotDePasse(), confirmation)) {
+            model.addAttribute("erreur",
+                    messageSource.getMessage("register.passwordMismatch", null, locale));
+            return "inscription";
+        }
 
-	    model.addAttribute("utilisateur", utilisateur);
-	    model.addAttribute("pseudo", utilisateur.getPseudo());
-	    model.addAttribute("credit", utilisateur.getCredit());
+        try {
+            utilisateurService.inscrire(utilisateur);
+            return "redirect:/login";
+        }
 
-	    return "profil";
-	} 
+        // TODO : Vérifier noms exceptions
+        catch (BusinessException e) {
+            model.addAttribute("erreur", e.getMessage());
+            return "inscription";
+        }
+    }
 
-	@GetMapping("/profil/modifier")
-	public String afficherModifierProfil(Model model, Principal principal) {
+    @GetMapping("/login")
+    public String afficherLogin() {
+        return "login";
+    }
 
-	    Utilisateur utilisateur = utilisateurService.findByEmail(principal.getName());
+    @GetMapping("/profil")
+    public String afficherProfil(Model model, Principal principal) {
 
-	    model.addAttribute("utilisateur", utilisateur);
-	    model.addAttribute("pseudo", utilisateur.getPseudo());
-	    model.addAttribute("credit", utilisateur.getCredit());
+        Utilisateur utilisateur = utilisateurService.findByEmail(principal.getName());
 
-	    return "modifier-profil";
-	}
+        model.addAttribute("utilisateur", utilisateur);
+        model.addAttribute("pseudo", utilisateur.getPseudo());
+        model.addAttribute("credit", utilisateur.getCredit());
 
-	@PostMapping("/profil/modifier")
-	public String modifierProfil(
-	        @Valid @ModelAttribute("utilisateur") Utilisateur utilisateur,
-	        BindingResult bindingResult,
-	        Model model,
-	        Principal principal) {
+        return "profil";
+    }
 
-	    Utilisateur utilisateurConnecte =
-	            utilisateurService.findByEmail(principal.getName());
+    @GetMapping("/profil/{pseudo}")
+    public String afficherProfilUtilisateur(
+            @PathVariable String pseudo,
+            Model model) {
+        Utilisateur utilisateur = utilisateurService.consulterProfil(pseudo);
+        if (utilisateur == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+        model.addAttribute("utilisateur", utilisateur);
+        model.addAttribute("pseudo", utilisateur.getPseudo());
+        return "profil";
+    }
 
-	    model.addAttribute("pseudo", utilisateurConnecte.getPseudo());
-	    model.addAttribute("credit", utilisateurConnecte.getCredit());
+    @GetMapping("/profil/modifier")
+    public String afficherModifierProfil(Model model, Principal principal) {
 
-	    if (bindingResult.hasErrors()) {
-	        return "modifier-profil";
-	    }
+        Utilisateur utilisateur = utilisateurService.findByEmail(principal.getName());
 
-	    try {
-	    	utilisateurService.modifierProfil(utilisateurConnecte.getPseudo(), utilisateur);
-	        return "redirect:/profil";
+        model.addAttribute("utilisateur", utilisateur);
+        model.addAttribute("pseudo", utilisateur.getPseudo());
+        model.addAttribute("credit", utilisateur.getCredit());
 
-	    } catch (BusinessException e) {
-	        model.addAttribute("erreur", e.getMessage());
-	        return "modifier-profil";
-	    }
-	}
-	
-	@GetMapping("/profil/modifier-mdp")
-	public String afficherModificationMdp() {
-	    return "modifier-mdp";
-	}
-	
-	@PostMapping("/profil/modifier-mdp")
-	public String modifierMdp(
-	        @RequestParam("ancienMotDePasse") String ancienMotDePasse,
-	        @RequestParam("nouveauMotDePasse") String nouveauMotDePasse,
-	        @RequestParam("confirmation") String confirmation,
-	        Model model,
-	        Principal principal) {
+        return "modifier-profil";
+    }
 
-	    // Récupérer l'utilisateur connecté
-	    Utilisateur utilisateur = utilisateurService.findByEmail(principal.getName());
+    @PostMapping("/profil/modifier")
+    public String modifierProfil(
+            @Valid @ModelAttribute("utilisateur") Utilisateur utilisateur,
+            BindingResult bindingResult,
+            Model model,
+            Principal principal) {
 
-	    try {
-	        // Vérifier que le nouveau mot de passe et sa confirmation correspondent
-	        if (!nouveauMotDePasse.equals(confirmation)) {
-	            throw new BusinessException("Les mots de passe ne sont pas identiques.");
-	        }
+        Utilisateur utilisateurConnecte = utilisateurService.findByEmail(principal.getName());
 
-	        // Modifier le mot de passe via le service
-	        utilisateurService.modifierMotDePasse(
-	                utilisateur.getPseudo(),
-	                ancienMotDePasse,
-	                nouveauMotDePasse
-	        );
+        model.addAttribute("pseudo", utilisateurConnecte.getPseudo());
+        model.addAttribute("credit", utilisateurConnecte.getCredit());
 
-	        return "redirect:/profil";
+        if (bindingResult.hasErrors()) {
+            return "modifier-profil";
+        }
 
-	    } catch (BusinessException e) {
-	        model.addAttribute("erreur", e.getMessage());
-	        return "modifier-mot-de-passe";
-	    }
-	}
-	
-	@GetMapping("/profil/supprimer")
-	public String afficherSupprimerProfil() {
-		return "supprimer";
-	}
-	
-	@PostMapping("/profil/supprimer")
-	public String supprimerProfil(
-	        @RequestParam("motDePasse") String motDePasse,
-	        Model model,
-	        Principal principal,
-	        Authentication authentication,
-	        HttpServletRequest request,
-	        HttpServletResponse response) {
+        try {
+            utilisateurService.modifierProfil(utilisateurConnecte.getPseudo(), utilisateur);
+            return "redirect:/profil";
 
-	    // Récupérer l'utilisateur connecté grâce à son email
-	    Utilisateur utilisateur = utilisateurService.findByEmail(principal.getName());
+        } catch (BusinessException e) {
+            model.addAttribute("erreur", e.getMessage());
+            return "modifier-profil";
+        }
+    }
 
-	    try {
-	        // Vérifier le mot de passe et supprimer le compte
-	        utilisateurService.supprimerCompte(utilisateur.getPseudo(), motDePasse);
+    @GetMapping("/profil/modifier-mdp")
+    public String afficherModificationMdp() {
+        return "modifier-mdp";
+    }
 
-	        // Déconnecter l'utilisateur
-	        new SecurityContextLogoutHandler().logout(request, response, authentication);
+    @PostMapping("/profil/modifier-mdp")
+    public String modifierMdp(
+            @RequestParam("ancienMotDePasse") String ancienMotDePasse,
+            @RequestParam("nouveauMotDePasse") String nouveauMotDePasse,
+            @RequestParam("confirmation") String confirmation,
+            Model model,
+            Principal principal) {
 
-	        return "redirect:/";
+        // Récupérer l'utilisateur connecté
+        Utilisateur utilisateur = utilisateurService.findByEmail(principal.getName());
 
-	    } catch (BusinessException e) {
-	        model.addAttribute("erreur", e.getMessage());
-	        return "supprimer";
-	    }
-	}
-	
-	
+        try {
+            // Vérifier que le nouveau mot de passe et sa confirmation correspondent
+            if (!nouveauMotDePasse.equals(confirmation)) {
+                throw new BusinessException("Les mots de passe ne sont pas identiques.");
+            }
+
+            // Modifier le mot de passe via le service
+            utilisateurService.modifierMotDePasse(
+                    utilisateur.getPseudo(),
+                    ancienMotDePasse,
+                    nouveauMotDePasse);
+
+            return "redirect:/profil";
+
+        } catch (BusinessException e) {
+            model.addAttribute("erreur", e.getMessage());
+            return "modifier-mot-de-passe";
+        }
+    }
+
+    @GetMapping("/profil/supprimer")
+    public String afficherSupprimerProfil() {
+        return "supprimer";
+    }
+
+    @PostMapping("/profil/supprimer")
+    public String supprimerProfil(
+            @RequestParam("motDePasse") String motDePasse,
+            Model model,
+            Principal principal,
+            Authentication authentication,
+            HttpServletRequest request,
+            HttpServletResponse response) {
+
+        // Récupérer l'utilisateur connecté grâce à son email
+        Utilisateur utilisateur = utilisateurService.findByEmail(principal.getName());
+
+        try {
+            // Vérifier le mot de passe et supprimer le compte
+            utilisateurService.supprimerCompte(utilisateur.getPseudo(), motDePasse);
+
+            // Déconnecter l'utilisateur
+            new SecurityContextLogoutHandler().logout(request, response, authentication);
+
+            return "redirect:/";
+
+        } catch (BusinessException e) {
+            model.addAttribute("erreur", e.getMessage());
+            return "supprimer";
+        }
+    }
 
 }

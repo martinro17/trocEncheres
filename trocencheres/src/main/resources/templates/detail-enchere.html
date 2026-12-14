@@ -85,16 +85,30 @@
                     th:text="${article.vendeur.pseudo}">pseudo</a>
                 </div>
 
-                <!-- Image de l'article -->
                 <div th:if="${article.photo != null}">
                     <img th:src="@{/uploads/{f}(f=${article.photo})}"
                         th:alt="#{saleDetail.photo}"
                         class="img-fluid"
                         style="max-width: 250px;">
                 </div>
+
+                <section th:if="${maVente}">
+                    <h2>Ajouter ou modifier la photo</h2>
+                    <form th:action="@{/vendre/{id}/photo(id=${article.id})}"
+                        method="post"
+                        enctype="multipart/form-data">
+                        <input type="hidden" name="action" value="enregistrer">
+                        <label for="photo">Choisir une photo :</label>
+                        <input type="file"
+                            id="photo"
+                            name="photo"
+                            accept="image/*"
+                            required>
+                        <button type="submit">Enregistrer la photo</button>
+                    </form>
+                </section>
             </section>
 
-            <!-- Le participant peut enchérir sur une vente en cours -->
             <section th:if="${!maVente and article.statut == 1}">
                 <form th:action="@{/encheres/{id}(id=${article.id})}" method="post">
 

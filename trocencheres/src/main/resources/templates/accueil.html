@@ -8,148 +8,139 @@
           scripts=~{::#scripts}
       )}">
 
-<head>
-<title th:text="#{home.title}">Accueil - Troc-Enchères</title>
+    <head>
+    <title th:text="#{home.title}">Accueil - Troc-Enchères</title>
+    <th:block id="ressources-css">
+        <link rel="stylesheet" th:href="@{/css/accueil.css}">
+    </th:block>
+    </head>
 
-<th:block id="ressources-css">
-	<link rel="stylesheet" th:href="@{/css/accueil.css}">
-</th:block>
-</head>
+    <body>
+    <main class="main-content">
+        <h1 th:text="#{home.heading}">Liste des enchères</h1>
+        <!-- Recherche générale -->
+        <section class="section-recherche">
+            <h2 th:text="#{home.search.title}">Rechercher un article</h2>
+            <form th:action="@{/}" method="get">
+                <div>
+                    <label for="nomArticle"
+                        th:text="#{home.search.article}">Article</label>
+                    <input type="text"
+                        id="nomArticle"
+                        name="nomArticle"
+                        th:placeholder="#{home.search.placeholder}"
+                        th:value="${nomArticle}">
+                </div>
+        
+                <div>
+                    <label for="choixCategorie"
+                        th:text="#{home.search.category}">Catégorie</label>
+                    <select id="choixCategorie" name="idCategorie">
+                        <option value=""
+                                th:text="#{home.search.allCategories}">
+                            Toutes les catégories
+                        </option>
+                        <option th:each="categorie : ${categories}"
+                                th:value="${categorie.id}"
+                                th:text="${categorie.libelle}"
+                                th:selected="${categorie.id == idCategorie}">
+                        </option>
+                    </select>
+                </div>
+        
+                <div class="actions-recherche">
+                    <button type="submit"
+                            th:text="#{home.search.submit}">Rechercher</button>
+                    <a class="btn-reset"
+                    th:href="@{/}"
+                    th:text="#{home.search.cancel}">Annuler</a>
+                </div>
+            </form>
+        
+            <!-- Récapitulatif des filtres -->
+            <p class="recap-filtres">
+                <span th:text="#{home.search.filters}">Filtres appliqués :</span>
+        
+                <span th:if="${nomArticle != null and !nomArticle.isBlank()}"
+                    th:text="${nomArticle}"></span>
+        
+                <span th:if="${idCategorie != null}"
+                    th:text="#{home.search.selectedCategory}">
+                    Catégorie sélectionnée
+                </span>
+            </p>
+        
+        </section>
 
-<body>
-	
-<main class="main-content">
+        <!-- Filtres personnels : utilisateurs connectés -->
+        <section class="section-filtres-personnels"
+                sec:authorize="isAuthenticated()">
+            <h2 th:text="#{home.personal.title}">Mes enchères</h2>
+            <div class="choix-type-encheres">
+                <input type="radio" id="bouton-achats"
+                    name="typeListe" value="achats" checked>
+                <label for="bouton-achats"
+                    th:text="#{home.personal.purchases}">Achats</label>
+        
+                <input type="radio" id="bouton-ventes"
+                    name="typeListe" value="ventes">
+                <label for="bouton-ventes"
+                    th:text="#{home.personal.sales}">Mes ventes</label>
+            </div>
+        
+            <div class="choix-filtre">
+                <select id="filtre-achats">
+                    <option value="ouvertes"
+                            th:text="#{home.personal.open}">Enchères ouvertes</option>
+                    <option value="enCours"
+                            th:text="#{home.personal.currentPurchases}">Mes enchères en cours</option>
+                    <option value="remportees"
+                            th:text="#{home.personal.won}">Mes enchères remportées</option>
+                </select>
+        
+                <select id="filtre-ventes" disabled hidden>
+                    <option value="enCours"
+                            th:text="#{home.personal.currentSales}">Mes ventes en cours</option>
+                    <option value="nonDebutees"
+                            th:text="#{home.personal.upcomingSales}">Mes ventes non débutées</option>
+                    <option value="terminees"
+                            th:text="#{home.personal.finishedSales}">Mes ventes terminées</option>
+                </select>
+            </div>
+        </section>
 
-	<h1 th:text="#{home.heading}">Liste des enchères</h1>
-	
-	<!-- Recherche générale -->
-	<section class="section-recherche">
-	
-	    <h2 th:text="#{home.search.title}">Rechercher un article</h2>
-	
-	    <form th:action="@{/}" method="get">
-	
-	        <div>
-	            <label for="nomArticle"
-	                   th:text="#{home.search.article}">Article</label>
-	
-	            <input type="text"
-	                   id="nomArticle"
-	                   name="nomArticle"
-	                   th:placeholder="#{home.search.placeholder}"
-	                   th:value="${nomArticle}">
-	        </div>
-	
-	        <div>
-	            <label for="choixCategorie"
-	                   th:text="#{home.search.category}">Catégorie</label>
-	
-	            <select id="choixCategorie" name="idCategorie">
-	                <option value=""
-	                        th:text="#{home.search.allCategories}">
-	                    Toutes les catégories
-	                </option>
-	
-	                <option th:each="categorie : ${categories}"
-	                        th:value="${categorie.id}"
-	                        th:text="${categorie.libelle}"
-	                        th:selected="${categorie.id == idCategorie}">
-	                </option>
-	            </select>
-	        </div>
-	
-	        <div class="actions-recherche">
-	            <button type="submit"
-	                    th:text="#{home.search.submit}">Rechercher</button>
-	
-	            <a class="btn-reset"
-	               th:href="@{/}"
-	               th:text="#{home.search.cancel}">Annuler</a>
-	        </div>
-	
-	    </form>
-	
-	    <!-- Récapitulatif des filtres -->
-	    <p class="recap-filtres">
-	        <span th:text="#{home.search.filters}">Filtres appliqués :</span>
-	
-	        <span th:if="${nomArticle != null and !nomArticle.isBlank()}"
-	              th:text="${nomArticle}"></span>
-	
-	        <span th:if="${idCategorie != null}"
-	              th:text="#{home.search.selectedCategory}">
-	            Catégorie sélectionnée
-	        </span>
-	    </p>
-	
-	</section>
-
-   	<!-- Filtres personnels : utilisateurs connectés -->
-	<section class="section-filtres-personnels"
-	         sec:authorize="isAuthenticated()">
-	
-	    <h2 th:text="#{home.personal.title}">Mes enchères</h2>
-	
-	    <div class="choix-type-encheres">
-	        <input type="radio" id="bouton-achats"
-	               name="typeListe" value="achats" checked>
-	        <label for="bouton-achats"
-	               th:text="#{home.personal.purchases}">Achats</label>
-	
-	        <input type="radio" id="bouton-ventes"
-	               name="typeListe" value="ventes">
-	        <label for="bouton-ventes"
-	               th:text="#{home.personal.sales}">Mes ventes</label>
-	    </div>
-	
-	    <div class="choix-filtre">
-	        <select id="filtre-achats">
-	            <option value="ouvertes"
-	                    th:text="#{home.personal.open}">Enchères ouvertes</option>
-	            <option value="enCours"
-	                    th:text="#{home.personal.currentPurchases}">Mes enchères en cours</option>
-	            <option value="remportees"
-	                    th:text="#{home.personal.won}">Mes enchères remportées</option>
-	        </select>
-	
-	        <select id="filtre-ventes" disabled hidden>
-	            <option value="enCours"
-	                    th:text="#{home.personal.currentSales}">Mes ventes en cours</option>
-	            <option value="nonDebutees"
-	                    th:text="#{home.personal.upcomingSales}">Mes ventes non débutées</option>
-	            <option value="terminees"
-	                    th:text="#{home.personal.finishedSales}">Mes ventes terminées</option>
-	        </select>
-	    </div>
-	</section>
-
-    <!-- Résultats -->
-    <section class="main-cards">
-
-        <h2 th:text="#{home.results.title}">Résultats des enchères</h2>
-
-		<div>
-		    <article th:each="article : ${articles}">
-                <h3><a th:href="@{/encheres/{id}(id=${article.id})}" th:text="${article.nom}">Nom article</a></h3>
-		        <p th:text="|#{home.results.price} ${article.prixVente} #{home.results.credits}|">
-		            Prix : X crédits
-		        </p>
-		        <p th:text="|#{home.results.endDate} : ${article.dateFinEncheres}|">
-		            Fin de l'enchère
-		        </p>
-		        <p th:text="|#{home.results.seller} : ${article.vendeur.pseudo}|">
-		            Vendeur
-		        </p>
-		    </article>
-		</div>
-
-    </section>
-
-</main>
-
-	<th:block id="scripts">
-		<script th:src="@{/js/filtres.js}"></script>
-	</th:block>
-</body>
-
+        <!-- Résultats -->
+        <section class="main-cards">
+            <h2 th:text="#{home.results.title}">Résultats des enchères</h2>
+            <div>
+                <article th:each="article : ${articles}">
+                    <div th:if="${article.photo != null}">
+                        <a th:href="@{/encheres/{id}(id=${article.id})}">
+                            <img th:src="@{/uploads/{f}(f=${article.photo})}"
+                                th:alt="${article.nom}"
+                                style="max-width: 200px; max-height: 200px; object-fit: cover;">
+                        </a>
+                    </div>
+                    <h3><a th:href="@{/encheres/{id}(id=${article.id})}" th:text="${article.nom}">Nom article</a></h3>
+                    <p th:text="|#{home.results.price} ${article.prixVente} #{home.results.credits}|">
+                        Prix : X crédits
+                    </p>
+                    <p th:text="|#{home.results.endDate} : ${article.dateFinEncheres}|">
+                        Fin de l'enchère
+                    </p>
+                    <p>
+                        <span th:text="#{home.results.seller} + ' : '">Vendeur :</span>
+                        <a th:href="@{/profil/{pseudo}(pseudo=${article.vendeur.pseudo})}"
+                        th:text="${article.vendeur.pseudo}">
+                            Pseudo
+                        </a>
+                    </p>
+                </article>
+            </div>
+        </section>
+    </main>
+        <th:block id="scripts">
+            <script th:src="@{/js/filtres.js}"></script>
+        </th:block>
+    </body>
 </html>
