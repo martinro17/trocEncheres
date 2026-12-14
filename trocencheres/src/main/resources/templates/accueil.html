@@ -104,6 +104,7 @@
 
         <div>
             <article th:each="article : ${articles}">
+                <a th:href="@{/encheres/{id}(id=${article.id})}">
                 <h3 th:text="${article.nom}">Nom article</h3>
                 <p th:text="${article.prixVente + ' crédit(s)'}">
                     Prix : X points
