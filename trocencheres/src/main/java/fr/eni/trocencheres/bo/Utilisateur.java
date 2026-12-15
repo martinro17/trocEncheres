@@ -1,5 +1,6 @@
 package fr.eni.trocencheres.bo;
 
+import fr.eni.trocencheres.validation.ValidationGroups;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Max;
@@ -10,7 +11,10 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public class Utilisateur {
-	@NotBlank(message = "{validation.pseudo.required}")
+	@NotBlank(
+		    message = "{validation.pseudo.required}",
+		    groups = ValidationGroups.Inscription.class
+		)
 	@Size(min = 2, max = 50, message = "Le pseudo doit contenir entre 2 et 50 caractères.")
 	private String pseudo;
 
@@ -30,7 +34,10 @@ public class Utilisateur {
 	@Pattern(regexp = "^$|^[+0-9][0-9\\s().-]{5,19}$", message = "Le numéro de téléphone est invalide.")
 	private String telephone;
 
-	@NotBlank(message = "{validation.motDePasse.required}")
+	@NotBlank(
+		    message = "{validation.motDePasse.required}",
+		    groups = ValidationGroups.Inscription.class
+		)
 	private String motDePasse;
 
 	@Min(value = 0, message = "Le crédit ne peut pas être négatif.")
