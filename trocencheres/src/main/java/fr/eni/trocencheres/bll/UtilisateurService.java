@@ -95,6 +95,8 @@ public class UtilisateurService {
 		// On récupère le véritable utilisateur connecté
 
 		Utilisateur existant = consulterProfil(pseudoConnecte);
+		
+		utilisateur.getAdresse().setId(existant.getAdresse().getId());
 
 		// On vérifie que le nouvel email n'appartient pas à un autre compte
 
