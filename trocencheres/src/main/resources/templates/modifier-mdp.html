@@ -52,6 +52,14 @@
                            name="nouveauMotDePasse"
                            id="nouveauMotDePasse"
                            required>
+                           
+					<ul class="password-criteria">
+					    <li id="longueur">❌ Entre 8 et 20 caractères</li>
+					    <li id="majuscule">❌ Contient une majuscule</li>
+					    <li id="minuscule">❌ Contient une minuscule</li>
+					    <li id="chiffre">❌ Contient un chiffre</li>
+					    <li id="special">❌ Contient un caractère spécial</li>
+					</ul>
 
                     <p th:if="${erreurNouveauMdp}"
                        th:text="${erreurNouveauMdp}"></p>
@@ -65,6 +73,8 @@
                            id="confirmation"
                            name="confirmation"
                            required>
+                           
+                    <p id="messageConfirmation"></p>
 
                     <p th:if="${erreurConfirmation}"
                        th:text="${erreurConfirmation}"></p>
@@ -87,6 +97,7 @@
     </main>
 
     <th:block id="scripts">
-    </th:block>
+	    <script th:src="@{/js/validation-mdp.js}"></script>
+	</th:block>
 </body>
 </html>
