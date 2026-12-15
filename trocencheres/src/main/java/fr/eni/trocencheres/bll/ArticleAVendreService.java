@@ -5,6 +5,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -142,7 +143,7 @@ public class ArticleAVendreService {
 
     @Transactional
     public int activerVentes() {
-        LocalDate aujourdhui = LocalDate.now();
+        LocalDate aujourdhui = LocalDate.now(ZoneId.of("Europe/Paris"));
         int nombre = 0;
         for (ArticleAVendre article : articleDAO.findAll()) {
             LocalDate debut = article.getDateDebutEncheres();
@@ -163,11 +164,11 @@ public class ArticleAVendreService {
 
     @Transactional
     public int cloturerVentes() {
-        LocalDate aujourdhui = LocalDate.now();
+        LocalDate aujourdhui = LocalDate.now(ZoneId.of("Europe/Paris"));
         int nombre = 0;
         for (ArticleAVendre article : articleDAO.findAll()) {
             LocalDate fin = article.getDateFinEncheres();
-            if (article.getStatut() == STATUT_EN_COURS && fin != null && fin.isBefore(aujourdhui)) {
+            if (article.getStatut() == STATUT_EN_COURS && fin != null && !fin.isAfter(aujourdhui)) {
                 article.setStatut(STATUT_CLOTUREE);
                 articleDAO.update(article);
                 nombre++;
