@@ -7,54 +7,53 @@
           scripts=~{::#scripts}
       )}">
 
-<head>
-<title th:text="#{profile.title}">Profil - Troc-Enchères</title>
+    <head>
+        <title th:text="#{profile.title}">Profil - Troc-Enchères</title>
+        <th:block id="ressources-css">
+            <link rel="stylesheet" data-th-href="@{/css/profil.css}" />
+        </th:block>
+    </head>
 
-<th:block id="ressources-css">
-	<!-- CSS spécifique à la page profil -->
-</th:block>
-</head>
+    <body>
+        <main class="main-content">
 
-<body>
-	<main class="main-content">
+            <!-- Titre = pseudo du profil consulté -->
+            <h1 th:text="${utilisateur.pseudo}">pseudo</h1>
 
-		<!-- Titre = pseudo du profil consulté -->
-		<h1 th:text="${utilisateur.pseudo}">pseudo</h1>
+            <section>
+                <div>
+                    <p th:text="#{profile.firstName}">Prénom :</p>
+                    <p th:text="${utilisateur.prenom}">Prénom</p>
+                </div>
 
-		<section>
-			<div>
-				<p th:text="#{profile.firstName}">Prénom :</p>
-				<p th:text="${utilisateur.prenom}">Prénom</p>
-			</div>
+                <div>
+                    <p th:text="#{profile.lastName}">Nom :</p>
+                    <p th:text="${utilisateur.nom}">Nom</p>
+                </div>
 
-			<div>
-				<p th:text="#{profile.lastName}">Nom :</p>
-				<p th:text="${utilisateur.nom}">Nom</p>
-			</div>
+                <div>
+                    <p th:text="#{profile.email}">Email :</p>
+                    <p th:text="${utilisateur.email}">email@exemple.fr</p>
+                </div>
 
-			<div>
-				<p th:text="#{profile.email}">Email :</p>
-				<p th:text="${utilisateur.email}">email@exemple.fr</p>
-			</div>
+                <div>
+                    <p th:text="#{profile.phone}">Téléphone :</p>
+                    <p th:text="${utilisateur.telephone}">0600000000</p>
+                </div>
 
-			<div>
-				<p th:text="#{profile.phone}">Téléphone :</p>
-				<p th:text="${utilisateur.telephone}">0600000000</p>
-			</div>
+                <div>
+                    <!-- Son propre profil -->
+                    <a th:if="${monProfil}" th:href="@{/profil/modifier}" class="btn btn-success" th:text="#{profile.edit}">
+                        Modifier </a>
 
-			<div>
-				<!-- Son propre profil -->
-				<a th:if="${monProfil}" th:href="@{/profil/modifier}" class="btn btn-success" th:text="#{profile.edit}">
-					Modifier </a>
+                    <!-- Profil d'un autre utilisateur -->
+                    <a th:unless="${monProfil}" th:href="@{/}" class="btn btn-success" th:text="#{profile.back}"> Retour </a>
+                </div>
 
-				<!-- Profil d'un autre utilisateur -->
-				<a th:unless="${monProfil}" th:href="@{/}" class="btn btn-success" th:text="#{profile.back}"> Retour </a>
-			</div>
+            </section>
+        </main>
 
-		</section>
-	</main>
-
-	<th:block id="scripts">
-	</th:block>
-</body>
+        <th:block id="scripts">
+        </th:block>
+    </body>
 </html>

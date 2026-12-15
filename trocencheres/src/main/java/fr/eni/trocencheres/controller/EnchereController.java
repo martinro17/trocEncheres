@@ -1,5 +1,7 @@
 package fr.eni.trocencheres.controller;
 
+import java.time.LocalDate;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -48,6 +50,7 @@ public class EnchereController {
         model.addAttribute("article", article);
         model.addAttribute("meilleureOffre", enchereService.meilleureOffre(idArticle).orElse(null));
         model.addAttribute("encherisseurs", enchereService.listerEncherisseurs(idArticle));
+        model.addAttribute("now", LocalDate.now());
         if (authentication != null && authentication.isAuthenticated()) {
             model.addAttribute("monCredit", utilisateurService.findByEmail(authentication.getName()).getCredit());
         } else {
