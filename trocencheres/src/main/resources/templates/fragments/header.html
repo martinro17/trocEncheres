@@ -97,20 +97,17 @@
 						    <ul class="dropdown-menu dropdown-menu-end">
 						
 						        <li>
-						            <a class="dropdown-item"
-						               th:href="@{/(lang='fr')}">
-						                <img th:src="@{/images/logo-fr.png}"
-						                     alt="Français">
-						            </a>
-						        </li>
-						
-						        <li>
-						            <a class="dropdown-item"
-						               th:href="@{/(lang='en')}">
-						                <img th:src="@{/images/logo-en.png}"
-						                     alt="English">
-						            </a>
-						        </li>
+								    <a class="dropdown-item"
+								       th:href="@{${urlCourante}(lang='fr')}">
+								        <img th:src="@{/images/logo-fr.png}" alt="Français">
+								    </a>
+								</li>
+								<li>
+								    <a class="dropdown-item"
+								       th:href="@{${urlCourante}(lang='en')}">
+								        <img th:src="@{/images/logo-en.png}" alt="English">
+								    </a>
+								</li>
 						
 						    </ul>
 						</div>
@@ -133,10 +130,21 @@
 				    <span th:text="#{header.hello}">Bonjour</span>
 				    <strong th:text="${pseudo}"></strong>
 				</span>
+				
+				<span sec:authorize="hasRole('ADMIN')" class="user-role">
+				    ADMIN
+				</span>
 
                 <span class="badge text-bg-success">
 				    <span th:text="${credit}"></span>
 				    <span th:text="#{header.credits}">crédits</span>
+				</span>
+				
+				<span class="userbar-date">
+				    <i class="bi bi-calendar3"></i>
+				    <span th:text="${#temporals.format(#temporals.createToday(), 'dd/MM/yyyy')}">
+				        15/12/2026
+				    </span>
 				</span>
 
                 <form th:action="@{/logout}" method="post">

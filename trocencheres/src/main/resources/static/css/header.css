@@ -1,0 +1,292 @@
+
+/* =========================================
+   HEADER - TROC-ENCHÈRES
+   ========================================= */
+
+.site-header {
+    width: 100%;
+    background-color: var(--blanc);
+}
+
+/* =========================================
+   STRUCTURE ET NAVIGATION
+   ========================================= */
+
+.header-main {
+    background-color: var(--blanc);
+    border-bottom: 1px solid var(--bordure);
+}
+
+.header-main .container,
+.header-userbar .container {
+    max-width: none;
+    width: 98%;
+    padding-left: 20px;
+    padding-right: 20px;
+}
+
+.header-main .navbar {
+    width: 100%;
+    min-height: 90px;
+    justify-content: space-between;
+}
+
+.header-main .navbar-collapse {
+    flex-grow: 1;
+    justify-content: space-between;
+    margin-left: 60px;
+}
+
+.header-navigation {
+    display: flex;
+    gap: 25px;
+}
+
+.header-main .nav-link {
+    color: var(--texte-principal);
+    font-weight: 500;
+    padding: 10px 16px;
+    transition: color 0.2s ease;
+}
+
+.header-main .nav-link:hover {
+    color: var(--vert-principal);
+}
+
+/* =========================================
+   IDENTITÉ DE LA MARQUE
+   ========================================= */
+
+.brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+}
+
+.brand-title {
+    color: var(--vert-fonce);
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+.brand-slogan {
+    color: var(--texte-secondaire);
+    font-size: 0.85rem;
+    margin-top: 4px;
+}
+
+.header-main .navbar-brand img {
+    width: auto;
+    max-width: 180px;
+    object-fit: contain;
+}
+
+/* =========================================
+   COMPTE ET BOUTONS
+   ========================================= */
+
+.header-account {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-left: 20px;
+    flex-shrink: 0;
+}
+
+.header-account .btn {
+    padding: 9px 20px;
+    border-radius: 8px;
+    font-weight: 500;
+}
+
+/* =========================================
+   SÉLECTEUR DE LANGUE
+   ========================================= */
+
+.language-selector {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.language-selector a {
+    font-size: 1.5rem;
+    text-decoration: none;
+    transition: transform 0.2s ease;
+}
+
+.language-selector a:hover {
+    transform: scale(1.15);
+}
+
+.language-dropdown {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 10px;
+    border: 1px solid var(--bordure);
+    border-radius: 8px;
+    background-color: var(--blanc);
+}
+
+.language-dropdown:hover,
+.language-selector .dropdown-item:hover {
+    background-color: var(--vert-clair);
+}
+
+.language-dropdown img {
+    width: 30px;
+    height: 22px;
+    object-fit: cover;
+    border-radius: 3px;
+}
+
+.language-dropdown::after {
+    margin-left: 5px;
+}
+
+.language-selector .dropdown-menu {
+    min-width: 145px;
+    padding: 6px;
+    border: 1px solid var(--bordure);
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.10);
+}
+
+.language-selector .dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    border-radius: 5px;
+    color: var(--texte-principal);
+}
+
+.language-selector .dropdown-item img {
+    width: 28px;
+    height: 20px;
+    object-fit: cover;
+    border-radius: 3px;
+}
+
+/* =========================================
+   BARRE UTILISATEUR
+   ========================================= */
+
+.header-userbar {
+    background-color: var(--vert-tres-clair);
+    padding: 12px 0;
+    color: var(--texte-principal);
+    font-size: 0.95rem;
+}
+
+.userbar-connected,
+.userbar-anonymous {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 20px;
+}
+
+.userbar-connected form {
+    margin: 0;
+}
+
+/* Mention administrateur */
+
+.user-role {
+    display: inline-block;
+    margin-left: 6px;
+    color: var(--vert-principal);
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    vertical-align: middle;
+}
+
+/* Date du jour */
+
+.userbar-date {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--texte-secondaire);
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
+
+/* Déconnexion */
+
+.btn-logout {
+    border: none;
+    background: none;
+    color: var(--rouge-action);
+    font-weight: 500;
+    padding: 0;
+    cursor: pointer;
+    transition: color 0.2s ease;
+}
+
+.btn-logout:hover {
+    color: #78251f;
+}
+
+/* Utilisateur non connecté */
+
+.userbar-anonymous a {
+    color: var(--vert-principal);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.userbar-anonymous a:hover {
+    color: var(--vert-fonce);
+    text-decoration: underline;
+}
+
+/* =========================================
+   RESPONSIVE HEADER
+   ========================================= */
+
+@media (max-width: 991px) {
+
+    .header-main .navbar {
+        padding-top: 12px;
+        padding-bottom: 12px;
+    }
+
+    .header-main .navbar-nav {
+        margin-top: 15px;
+    }
+
+    .header-main .navbar-collapse {
+        margin-left: 0;
+    }
+
+    .header-main .nav-link {
+        padding: 8px 0;
+    }
+
+    .header-account {
+        margin: 12px 0 8px;
+        margin-left: 0;
+    }
+
+    .userbar-connected,
+    .userbar-anonymous {
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+}
+
+@media (max-width: 576px) {
+
+    .userbar-connected,
+    .userbar-anonymous {
+        flex-direction: column;
+        gap: 10px;
+    }
+}

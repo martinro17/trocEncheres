@@ -1,5 +1,7 @@
 package fr.eni.trocencheres.bll;
 
+import java.util.List;
+
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -200,5 +202,10 @@ public class UtilisateurService {
 
 	public Utilisateur findByEmail(String email) {
 		return utilisateurDAO.findByEmail(email);
+	}
+	
+	// Liste de tous les utilisateurs pour l'administration.
+	public List<Utilisateur> listerUtilisateurs() {
+	    return utilisateurDAO.findAll();
 	}
 }
