@@ -1,0 +1,84 @@
+/* ===== Formulaire de modification du mot de passe ===== */
+
+/* La carte blanche qui contient le formulaire */
+.modifier-mdp-form {
+  background: #fff;
+  margin: 16px;
+  padding: 20px;
+  border-radius: 12px;
+}
+
+/* Chaque bloc : le contenu l'un sous l'autre */
+.modifier-mdp-form > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+/* Les labels en gras */
+.modifier-mdp-form label {
+  font-weight: 600;
+  margin-top: 10px;
+}
+
+/* Le premier label n'a pas besoin d'espace au-dessus */
+.modifier-mdp-form label:first-child {
+  margin-top: 0;
+}
+
+/* Les champs de saisie */
+.modifier-mdp-form input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+
+/* Champ invalide : contour rouge */
+.modifier-profil-form input:user-invalid {
+	border: 2px solid red;
+}
+
+/* Champ valide : contour vert */
+.modifier-profil-form input:user-valid {
+	border: 2px solid green;
+}
+
+
+/* Messages d'erreur : le paragraphe qui suit un champ, en rouge */
+.modifier-mdp-form p {
+  margin: 0;
+  color: #a33d35;
+  font-size: 0.9rem;
+}
+
+/* Dernier bloc : bouton et lien côte à côte */
+.modifier-mdp-form > div:last-child {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.modifier-mdp-form button {
+  padding: 12px 24px;
+  color: #fff;
+  background: #198754;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.modifier-mdp-form a {
+  color: #667568;
+}
+
+/* ===== Grand écran (à partir de 768 px) ===== */
+@media (min-width: 768px) {
+  .modifier-mdp-form {
+    max-width: 600px;
+    margin: 40px auto;
+  }
+}

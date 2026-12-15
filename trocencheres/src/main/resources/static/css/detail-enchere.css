@@ -1,0 +1,109 @@
+/* ===== Page détail d'une vente ===== */
+
+/* La carte blanche qui contient la page */
+.main-content {
+  background: #fff;
+  margin: 16px;
+  padding: 20px;
+  border-radius: 12px;
+}
+
+.main-content h1 {
+  color: #294c35;
+  text-align: center;
+}
+
+/* Blocs d'information : le contenu l'un sous l'autre */
+.main-content section > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.main-content p {
+  margin: 0;
+}
+
+/* Titres et labels en gras */
+.main-content section > div p:first-child,
+.main-content > div > p:first-child,
+.main-content label {
+  font-weight: 600;
+}
+
+/* Photo de l'article */
+.main-content img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+
+/* Formulaire "Mon enchère" */
+.main-content form {
+  margin-bottom: 16px;
+}
+
+/* Champ de saisie (Mon enchère) */
+.main-content input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  box-sizing: border-box;
+  margin: 6px 0 12px 0;
+}
+
+/* Champ invalide : contour rouge */
+.main-content input:user-invalid {
+  border: 2px solid red;
+}
+
+/* Champ valide : contour vert */
+.main-content input:user-valid {
+  border: 2px solid green;
+}
+
+/* Boutons verts */
+.main-content .btn-success {
+  padding: 12px 24px;
+  color: #fff;
+  background: #198754;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  margin-top: 10px;
+}
+
+/* Survol des boutons verts */
+.main-content .btn-success:hover {
+  background: #146c43;
+}
+
+/* Liens (sauf les boutons verts) */
+.main-content a:not(.btn-success) {
+  color: #667568;
+}
+
+/* Messages d'erreur */
+.main-content [role="alert"] {
+  color: #a33d35;
+  font-size: 0.9rem;
+  margin-bottom: 16px;
+}
+
+/* Liste des enchérisseurs : un peu d'espace entre chaque ligne */
+.main-content > div > div {
+  margin-top: 6px;
+}
+
+/* ===== Grand écran (à partir de 768 px) ===== */
+@media (min-width: 768px) {
+  .main-content {
+    max-width: 600px;
+    margin: 40px auto;
+  }
+}
