@@ -206,6 +206,11 @@
     color: var(--texte-principal);
 }
 
+#form-filtres-personnels{
+	display: flex;
+	
+}
+
 /* =========================================
    RÉSULTATS DES ENCHÈRES
    ========================================= */
