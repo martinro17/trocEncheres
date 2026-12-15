@@ -206,9 +206,36 @@
     color: var(--texte-principal);
 }
 
-#form-filtres-personnels{
-	display: flex;
-	
+#form-filtres-personnels {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    margin: 0;
+}
+
+/* Espacement entre les boutons radio */
+#form-filtres-personnels .choix-type-encheres {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+/* Alignement de la liste déroulante */
+#form-filtres-personnels .choix-filtre {
+    display: flex;
+    align-items: center;
+    margin-left: 5px;
+}
+
+/* Apparence de la liste */
+#form-filtres-personnels select {
+    min-width: 190px;
+    padding: 8px 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    background-color: white;
+    font-size: 0.95rem;
+    cursor: pointer;
 }
 
 /* =========================================

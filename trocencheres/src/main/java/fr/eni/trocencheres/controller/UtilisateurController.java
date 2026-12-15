@@ -91,13 +91,13 @@ public class UtilisateurController {
         model.addAttribute("utilisateur", utilisateur);
         model.addAttribute("pseudo", utilisateur.getPseudo());
         model.addAttribute("credit", utilisateur.getCredit());
-
+        model.addAttribute("monProfil", true);
         return "profil";
     }
 
     @GetMapping("/profil/{pseudo}")
     public String afficherProfilUtilisateur(
-            @PathVariable String pseudo,
+            @PathVariable("pseudo") String pseudo,
             Model model) {
         Utilisateur utilisateur = utilisateurService.consulterProfil(pseudo);
         if (utilisateur == null) {
