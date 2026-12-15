@@ -10,9 +10,8 @@
 
     <head>
         <title th:text="#{saleDetail.title}">Détail d'une vente - Troc-Enchères</title>
-
         <th:block id="ressources-css">
-            <!-- CSS spécifique à la page détail -->
+            <link rel="stylesheet" data-th-href="@{/css/detail-enchere.css}" />
         </th:block>
     </head>
 
@@ -107,6 +106,15 @@
                         <button type="submit">Enregistrer la photo</button>
                     </form>
                 </section>
+
+            <section th:if="${maVente and article.getDateDebutEncheres().isAfter(now)}">
+                <form th:action="@{/vendre/{id}/annuler-vente(id=${article.id})}"
+                    method="post">
+                    <button type="submit" th:text="#{saleDetail.delete}">
+                        Annuler la vente
+                    </button>
+                </form>
+            </section>
             </section>
 
             <section th:if="${!maVente and article.statut == 1}">

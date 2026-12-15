@@ -94,17 +94,22 @@ public class VenteController {
         return "redirect:/";
     }
 
-    @PostMapping("/vendre/annuler-vente")
+    @PostMapping("/vendre/{id}/annuler-vente")
     public String annulerVente(
-            @RequestParam("id") Long id,
+            @PathVariable("id") Long id,
             Principal principal) {
         ArticleAVendre article = articleAVendreService.consulterVente(id);
-        if (article != null && article.getDateDebutEncheres().isAfter(LocalDate.now())) {
-            Utilisateur vendeur = utilisateurService.findByEmail(principal.getName());
-            if (article.getVendeur().getPseudo().equals(vendeur.getPseudo())) {
-                articleAVendreService.annulerVente(id);
-            }
+        if (article == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
+        if (article.getDateDebutEncheres() == null || !article.getDateDebutEncheres().isAfter(LocalDate.now())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        }
+        Utilisateur vendeur = utilisateurService.findByEmail(principal.getName());
+        if (vendeur == null || !article.getVendeur().getPseudo().equals(vendeur.getPseudo())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
+        articleAVendreService.annulerVente(id);
         return "redirect:/";
     }
 }
