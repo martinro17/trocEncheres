@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+<html th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org"
 	xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
 	th:fragment="layout(titrePage, contenuPage, ressourcesSupp, scripts)">
 
@@ -19,6 +19,7 @@
 	
 	<!-- CSS personnalisé -->
 	<link rel="stylesheet" th:href="@{/css/style.css}">
+	<link rel="stylesheet" th:href="@{/css/header.css}">
 	
 	<!--  Ressources supplémentaires -->
 	<th:block th:replace="${ressourcesSupp}"></th:block>

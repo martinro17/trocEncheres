@@ -1,0 +1,104 @@
+/* ===== Formulaire de modification du profil ===== */
+
+/* La carte blanche qui contient le formulaire */
+.modifier-profil-form {
+  background: #fff;
+  margin: 16px;
+  padding: 20px;
+  border-radius: 12px;
+}
+
+/* Chaque bloc : le contenu l'un sous l'autre */
+.modifier-profil-form > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+/* Tous les paragraphes sans marge */
+.modifier-profil-form p {
+  margin: 0;
+}
+
+/* Titres : "Pseudo :", "Mon crédit :", "Adresse (*) :" */
+.modifier-profil-form > div > p:first-child,
+.modifier-profil-form .form-group > p {
+  font-weight: 600;
+}
+
+.modifier-profil-form label {
+  font-weight: 600;
+}
+
+/* Les champs de saisie */
+.modifier-profil-form input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+
+/* Champ invalide : contour rouge */
+.modifier-profil-form input:user-invalid {
+	border: 2px solid red;
+}
+
+/* Champ valide : contour vert */
+.modifier-profil-form input:user-valid {
+	border: 2px solid green;
+}
+
+
+/* Messages d'erreur : le paragraphe qui suit un champ, en rouge */
+.modifier-profil-form input + p {
+  color: #a33d35;
+  font-size: 0.9rem;
+}
+
+/* Adresse : champs l'un sous l'autre sur smartphone */
+.modifier-profil-form .adresse-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Dernier bloc : bouton et liens, à la ligne si besoin */
+.modifier-profil-form > div:last-child {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.modifier-profil-form button {
+  padding: 12px 24px;
+  color: #fff;
+  background: #198754;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.modifier-profil-form a {
+  color: #667568;
+}
+
+/* Lien "Supprimer mon compte" en rouge */
+.modifier-profil-form a[href$="/supprimer"] {
+  color: #a33d35;
+}
+
+/* ===== Grand écran (à partir de 768 px) ===== */
+@media (min-width: 768px) {
+  .modifier-profil-form {
+    max-width: 600px;
+    margin: 40px auto;
+  }
+
+  /* Rue, code postal et ville sur une seule ligne */
+  .modifier-profil-form .adresse-fields {
+    flex-direction: row;
+  }
+}

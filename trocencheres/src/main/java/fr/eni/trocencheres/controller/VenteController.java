@@ -4,6 +4,8 @@ import java.io.IOException;
 import java.security.Principal;
 import java.time.LocalDate;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -12,6 +14,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
 import fr.eni.trocencheres.bll.AdresseService;
 import fr.eni.trocencheres.bll.ArticleAVendreService;
@@ -60,7 +63,7 @@ public class VenteController {
     }
 
     @GetMapping("/vendre/{id}/photo")
-    public String afficherPagePhoto(@PathVariable Long id, Model model) {
+    public String afficherPagePhoto(@PathVariable("id") Long id, Model model) {
         ArticleAVendre article = articleAVendreService.consulterVente(id); // findById()
         model.addAttribute("article", article);
         return "ajouter-photo";
@@ -68,9 +71,19 @@ public class VenteController {
 
     @PostMapping("/vendre/{id}/photo")
     public String enregistrerPhoto(
-            @PathVariable long id,
+            @PathVariable("id") long id,
             @RequestParam("action") String action,
-            @RequestParam(value = "photo", required = false) MultipartFile photo) throws IOException {
+            @RequestParam(value = "photo", required = false) MultipartFile photo,
+            Authentication authentication) throws IOException {
+        ArticleAVendre article = articleAVendreService.consulterVente(id);
+        if (article == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+        Utilisateur utilisateur = utilisateurService.findByEmail(authentication.getName());
+        if (utilisateur == null ||
+                !article.getVendeur().getPseudo().equals(utilisateur.getPseudo())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
         if ("sansPhoto".equals(action)) {
             return "redirect:/";
         }
@@ -81,17 +94,22 @@ public class VenteController {
         return "redirect:/";
     }
 
-    @PostMapping("/vendre/annuler-vente")
+    @PostMapping("/vendre/{id}/annuler-vente")
     public String annulerVente(
-            @RequestParam("id") Long id,
+            @PathVariable("id") Long id,
             Principal principal) {
         ArticleAVendre article = articleAVendreService.consulterVente(id);
-        if (article != null && article.getDateDebutEncheres().isAfter(LocalDate.now())) {
-            Utilisateur vendeur = utilisateurService.findByEmail(principal.getName());
-            if (article.getVendeur().getPseudo().equals(vendeur.getPseudo())) {
-                articleAVendreService.annulerVente(id);
-            }
+        if (article == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         }
+        if (article.getDateDebutEncheres() == null || !article.getDateDebutEncheres().isAfter(LocalDate.now())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        }
+        Utilisateur vendeur = utilisateurService.findByEmail(principal.getName());
+        if (vendeur == null || !article.getVendeur().getPseudo().equals(vendeur.getPseudo())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
+        articleAVendreService.annulerVente(id);
         return "redirect:/";
     }
 }

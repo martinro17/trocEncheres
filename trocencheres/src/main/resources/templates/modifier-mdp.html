@@ -1,7 +1,8 @@
+
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-	xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
-	th:replace="~{layout/layout :: layout(
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/layout :: layout(
           titrePage=~{::title},
           contenuPage=~{::main},
           ressourcesSupp=~{::#ressources-css},
@@ -9,47 +10,83 @@
       )}">
 
 <head>
-<title>Modifier mon mot de passe</title>
+    <title th:text="#{editPassword.title}">Modifier mon mot de passe</title>
 
-<th:block id="ressources-css">
-	<!-- CSS spécifique à l'accueil -->
-</th:block>
+    <th:block id="ressources-css">
+        <link rel="stylesheet" th:href="@{/css/modifier-mdp.css}" />
+    </th:block>
 </head>
 
 <body>
-	<main class="main-content">
-		<!-- Contenu actuel -->
-		<h1>Modifier mon mot de passe</h1>
+    <main class="main-content">
 
-		<section>
-			
-			<form th:action="@{/profil/modifier-mdp}" method="post" class="modifier-mdp-form">
-				<div>					
-					<label for="ancienMotDePasse">Ancien mot de passe(*) : </label>
-					<input type="password" name="ancienMotDePasse" id="ancienMotDePasse" required>
-					<p th:if="${erreurAncienMdp}" th:text="${erreurAncienMdp}"></p>
-					
-					<label for="nouveauMotDePasse">Nouveau mot de passe(*) : </label>
-					<input type="password" name="nouveauMotDePasse" id="nouveauMotDePasse" required>
-					<p th:if="${erreurNouveauMdp}" th:text="${erreurNouveauMdp}"></p>
-					
-					<label for="confirmation">Confirmation du nouveau mot de passe(*) : </label>
-					<input type="password" id="confirmation" name="confirmation" required>
-					<p th:if="${erreurConfirmation}" th:text="${erreurConfirmation}"></p>				
-				</div>
-				
-				<div>					
-					<button type="submit">Modifier</button>
-					<a th:href="@{/profil}">Annuler</a>
-				</div>
-			</form>
-		
-		</section>
+        <h1 th:text="#{editPassword.heading}">
+            Modifier mon mot de passe
+        </h1>
 
-	</main>
-	
-	<th:block id="scripts">
-	</th:block>	
+        <section>
+            <form th:action="@{/profil/modifier-mdp}"
+                  method="post"
+                  class="modifier-mdp-form">
+
+                <div>
+                    <label for="ancienMotDePasse"
+                           th:text="#{editPassword.oldPassword}">
+                        Ancien mot de passe (*) :
+                    </label>
+
+                    <input type="password"
+                           name="ancienMotDePasse"
+                           id="ancienMotDePasse"
+                           required>
+
+                    <p th:if="${erreurAncienMdp}"
+                       th:text="${erreurAncienMdp}"></p>
+
+                    <label for="nouveauMotDePasse"
+                           th:text="#{editPassword.newPassword}">
+                        Nouveau mot de passe (*) :
+                    </label>
+
+                    <input type="password"
+                           name="nouveauMotDePasse"
+                           id="nouveauMotDePasse"
+                           required>
+
+                    <p th:if="${erreurNouveauMdp}"
+                       th:text="${erreurNouveauMdp}"></p>
+
+                    <label for="confirmation"
+                           th:text="#{editPassword.confirmation}">
+                        Confirmation du nouveau mot de passe (*) :
+                    </label>
+
+                    <input type="password"
+                           id="confirmation"
+                           name="confirmation"
+                           required>
+
+                    <p th:if="${erreurConfirmation}"
+                       th:text="${erreurConfirmation}"></p>
+                </div>
+
+                <div>
+                    <button type="submit"
+                            th:text="#{editPassword.submit}">
+                        Modifier
+                    </button>
+
+                    <a th:href="@{/profil}"
+                       th:text="#{editPassword.cancel}">
+                        Annuler
+                    </a>
+                </div>
+
+            </form>
+        </section>
+    </main>
+
+    <th:block id="scripts">
+    </th:block>
 </body>
-
 </html>

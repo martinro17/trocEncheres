@@ -1,0 +1,62 @@
+.form-login {
+  background: #fff;
+  margin: 16px;
+  padding: 20px;
+  border-radius: 12px;
+}
+
+.form-login h1 {
+  color: #294c35;
+  text-align: center;
+}
+
+.form-login .flex-outer {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-login input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+
+/* Champ invalide : contour rouge */
+.form-login input:user-invalid {
+	border: 2px solid red;
+}
+
+/* Champ valide : contour vert */
+.form-login input:user-valid {
+	border: 2px solid green;
+}
+
+.form-login button {
+  width: 100%;
+  padding: 12px;
+  color: #fff;
+  background: #198754;
+  border: 0;
+  border-radius: 8px;
+}
+
+.form-login .cards {
+  color: #a33d35;
+  background: #fbeceb;
+  padding: 10px;
+  border-radius: 8px;
+  text-align: center;
+}
+
+/* Sur grand écran : formulaire centré et moins large */
+@media (min-width: 768px) {
+  .form-login {
+    max-width: 420px;
+    margin: 40px auto;
+  }
+}
