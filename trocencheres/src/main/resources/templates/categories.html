@@ -1,0 +1,96 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/layout :: layout(
+          titrePage=~{::title},
+          contenuPage=~{::main},
+          ressourcesSupp=~{::#ressources-css},
+          scripts=~{::#scripts}
+      )}">
+
+<head>
+    <title th:text="#{admin.categories}">Gestion des catégories</title>
+    <th:block id="ressources-css">
+        <link rel="stylesheet" th:href="@{/css/admin.css}">
+    </th:block>
+</head>
+
+<body>
+<main class="main-content admin-page">
+
+    <div class="admin-page-header">
+        <div>
+            <h1 th:text="#{admin.categories}">Gestion des catégories</h1>
+            <p>Consultez et gérez les catégories d'articles.</p>
+        </div>
+
+			<a th:href="@{/admin/categories/ajouter}"
+			   class="btn btn-success">
+			    <i class="bi bi-plus-circle"></i>
+			    <span th:text="#{categories.add}">Ajouter une catégorie</span>
+			</a>
+    </div>
+
+    <div th:if="${success}" class="alert alert-success"
+         th:text="${success}"></div>
+
+    <div th:if="${erreur}" class="alert alert-danger"
+         th:text="${erreur}"></div>
+
+    <div class="admin-card">
+        <div class="table-responsive">
+            <table class="table admin-table">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Libellé</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr th:each="categorie : ${categories}">
+                    <td th:text="${categorie.id}"></td>
+                    <td th:text="${categorie.libelle}"></td>
+                    <td class="text-end">
+                        <a th:href="@{/admin/categories/modifier/{id}(id=${categorie.id})}"
+                           class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-pencil"></i>
+                            Modifier
+                        </a>
+
+                        <form th:action="@{/admin/categories/supprimer/{id}(id=${categorie.id})}"
+                              method="post"
+                              class="d-inline"
+                              onsubmit="return confirm('Supprimer cette catégorie ?');">
+
+                            <button type="submit"
+                                    class="btn btn-sm btn-outline-danger">
+                                <i class="bi bi-trash"></i>
+                                Supprimer
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(categories)}">
+                    <td colspan="3" class="text-center text-muted py-4">
+                        Aucune catégorie enregistrée.
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="mt-3">
+        <a th:href="@{/admin}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i>
+            Retour à l'administration
+        </a>
+    </div>
+
+</main>
+<th:block id="scripts"></th:block>
+</body>
+</html>

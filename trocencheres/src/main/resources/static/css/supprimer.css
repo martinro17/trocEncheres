@@ -1,0 +1,94 @@
+/* ===== Formulaire de suppression du compte ===== */
+ 
+/* La carte blanche qui contient le formulaire */
+.supprimer-profil-form {
+  background: #fff;
+  margin: 16px;
+  padding: 20px;
+  border-radius: 12px;
+}
+ 
+/* Chaque bloc : le contenu l'un sous l'autre */
+.supprimer-profil-form > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+ 
+/* Tous les paragraphes sans marge */
+.supprimer-profil-form p {
+  margin: 0;
+}
+ 
+/* Les labels en gras */
+.supprimer-profil-form label {
+  font-weight: 600;
+}
+ 
+/* Les champs de saisie */
+.supprimer-profil-form input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+
+/* Champ invalide : contour rouge */
+.supprimer-profil-form input:user-invalid {
+  border: 2px solid red;
+}
+
+/* Champ valide : contour vert */
+.supprimer-profil-form input:user-valid {
+  border: 2px solid green;
+}
+ 
+/* Champ mal rempli : contour rouge (seulement après une action) */
+.supprimer-profil-form input:user-invalid {
+  border-color: #a33d35;
+}
+ 
+/* Message d'erreur : le paragraphe qui suit le champ, en rouge */
+.supprimer-profil-form input + p {
+  color: #a33d35;
+  font-size: 0.9rem;
+}
+ 
+/* Dernier bloc : bouton et lien côte à côte */
+.supprimer-profil-form > div:last-child {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+ 
+/* Bouton de suppression : rouge */
+.supprimer-profil-form button {
+  padding: 12px 24px;
+  color: #fff;
+  background: #bb2d3b;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+ 
+/* Survol du bouton : rouge plus foncé */
+.supprimer-profil-form button:hover {
+  background: #8f1f2b;
+}
+ 
+/* Lien Annuler */
+.supprimer-profil-form a {
+  color: #667568;
+  text-decoration: none;
+}
+ 
+/* ===== Grand écran (à partir de 768 px) ===== */
+@media (min-width: 768px) {
+  .supprimer-profil-form {
+    max-width: 600px;
+    margin: 40px auto;
+  }
+}

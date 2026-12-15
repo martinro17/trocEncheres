@@ -1,0 +1,79 @@
+/* ===== Formulaire de nouvelle vente ===== */
+ 
+/* La carte blanche qui contient le formulaire */
+.main-content form {
+  background: #fff;
+  margin: 16px;
+  padding: 20px;
+  border-radius: 12px;
+}
+ 
+/* Chaque bloc : le contenu l'un sous l'autre */
+.main-content form > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+ 
+/* Les labels en gras */
+.main-content form label {
+  font-weight: 600;
+}
+ 
+/* Les champs de saisie */
+.main-content form input,
+.main-content form select,
+.main-content form textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+ 
+/* Zone de description */
+.main-content form textarea {
+  min-height: 100px;
+}
+ 
+/* Champ invalide : contour rouge */
+.main-content form input:user-invalid,
+.main-content form select:user-invalid,
+.main-content form textarea:user-invalid {
+  border: 2px solid red;
+}
+ 
+/* Champ valide : contour vert */
+.main-content form input:user-valid,
+.main-content form select:user-valid,
+.main-content form textarea:user-valid {
+  border: 2px solid green;
+}
+ 
+/* Les boutons (directement dans le form, côte à côte) */
+.main-content form button {
+  padding: 12px 24px;
+  margin-right: 12px;
+  color: #fff;
+  background: #198754;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+ 
+/* Bouton "Annuler" : blanc pour le distinguer */
+.main-content form button[value="annuler"] {
+  color: #333;
+  background: #fff;
+  border: 1px solid #ccc;
+}
+ 
+/* ===== Grand écran (à partir de 768 px) ===== */
+@media (min-width: 768px) {
+  .main-content form {
+    max-width: 600px;
+    margin: 40px auto;
+  }
+}
+  

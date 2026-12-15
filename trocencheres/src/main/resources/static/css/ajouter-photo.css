@@ -1,0 +1,92 @@
+/* ===== Formulaire d'ajout de photo ===== */
+
+/* La carte blanche qui contient le formulaire */
+main form {
+  background: #fff;
+  margin: 16px;
+  padding: 20px;
+  border-radius: 12px;
+}
+
+/* Chaque bloc : le contenu l'un sous l'autre */
+main form > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+/* Les labels en gras */
+main form label {
+  font-weight: 600;
+}
+
+/* Le titre "Photo actuelle :" en gras */
+main form p {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* Les champs de saisie */
+main form input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+
+/* Champ invalide : contour rouge */
+main form input:user-invalid {
+  border: 2px solid red;
+}
+
+/* Champ valide : contour vert */
+main form input:user-valid {
+  border: 2px solid green;
+}
+
+/* Aperçu de la photo et photo actuelle */
+main form img {
+  max-width: 150px;
+  max-height: 150px;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-top: 10px;
+}
+
+/* Les boutons (directement dans le form, côte à côte) */
+main form button {
+  padding: 12px 24px;
+  margin-right: 12px;
+  color: #fff;
+  background: #198754;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+/* Survol du bouton */
+main form button:hover {
+  background: #146c43;
+}
+
+/* Bouton "Continuer sans photo" : blanc pour le distinguer */
+main form button[value="sansPhoto"] {
+  color: #333;
+  background: #fff;
+  border: 1px solid #ccc;
+}
+
+/* Survol du bouton "Continuer sans photo" */
+main form button[value="sansPhoto"]:hover {
+  background: #f2f2f2;
+}
+
+/* ===== Grand écran (à partir de 768 px) ===== */
+@media (min-width: 768px) {
+  main form {
+    max-width: 600px;
+    margin: 40px auto;
+  }
+}
