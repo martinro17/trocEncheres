@@ -1,0 +1,222 @@
+
+/* =========================================
+   ADMINISTRATION - TROC-ENCHÈRES
+   ========================================= */
+
+/* STRUCTURE GÉNÉRALE */
+
+.admin-page {
+    width: min(1200px, 94%);
+    margin: 40px auto;
+}
+
+.admin-page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.admin-page-header h1 {
+    color: var(--vert-fonce);
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.admin-page-header p {
+    color: var(--texte-secondaire);
+    margin: 8px 0 0;
+}
+
+/* =========================================
+   CARTES DU TABLEAU DE BORD
+   ========================================= */
+
+.admin-page .card {
+    height: 100%;
+    background-color: var(--blanc);
+    border: 1px solid var(--bordure);
+    border-radius: var(--rayon);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.admin-page .card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 16px rgba(41, 76, 53, 0.10) !important;
+}
+
+.admin-page .card-title {
+    color: var(--vert-fonce);
+    font-weight: 700;
+}
+
+.admin-page .card-text {
+    color: var(--texte-secondaire);
+}
+
+/* Liens du tableau de bord */
+
+.admin-page .card a.btn-primary {
+    display: inline-block;
+    background-color: var(--vert-principal);
+    border: 1px solid var(--vert-principal);
+    color: var(--blanc);
+    border-radius: 8px;
+    padding: 9px 20px;
+    font-weight: 500;
+    text-decoration: none;
+    transition: background-color 0.2s ease,
+                border-color 0.2s ease,
+                transform 0.2s ease;
+}
+
+.admin-page .card a.btn-primary:hover {
+    background-color: var(--vert-survol);
+    border-color: var(--vert-survol);
+    color: var(--blanc);
+}
+
+.admin-page .card a.btn-primary:focus-visible {
+    outline: 3px solid rgba(71, 118, 91, 0.3);
+    outline-offset: 3px;
+}
+
+/* =========================================
+   CARTES ET FORMULAIRES ADMIN
+   ========================================= */
+
+.admin-card {
+    background-color: var(--blanc);
+    border: 1px solid var(--bordure);
+    border-radius: var(--rayon);
+    padding: 25px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+}
+
+.admin-form-card {
+    max-width: 650px;
+}
+
+/* Bouton principal */
+
+.admin-page .btn-success {
+    background-color: var(--vert-principal);
+    border-color: var(--vert-principal);
+    color: var(--blanc);
+}
+
+.admin-page .btn-success:hover {
+    background-color: var(--vert-survol);
+    border-color: var(--vert-survol);
+}
+
+/* Bouton secondaire */
+
+.admin-page .btn-outline-secondary {
+    color: var(--texte-secondaire);
+    border-color: var(--bordure);
+}
+
+.admin-page .btn-outline-secondary:hover {
+    color: var(--vert-fonce);
+    background-color: var(--vert-clair);
+    border-color: var(--vert-principal);
+}
+
+/* =========================================
+   TABLEAU DES CATÉGORIES
+   ========================================= */
+
+.admin-table {
+    margin-bottom: 0;
+    vertical-align: middle;
+}
+
+.admin-table thead th {
+    background-color: var(--vert-tres-clair);
+    color: var(--vert-fonce);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.admin-table td,
+.admin-table th {
+    padding: 14px 16px;
+}
+
+.admin-table tbody tr:hover {
+    background-color: var(--fond-page);
+}
+
+/* Bouton modifier */
+
+.admin-table .btn-outline-primary {
+    color: var(--vert-principal);
+    border-color: var(--vert-principal);
+}
+
+.admin-table .btn-outline-primary:hover {
+    color: var(--blanc);
+    background-color: var(--vert-principal);
+    border-color: var(--vert-principal);
+}
+
+/* Bouton supprimer */
+
+.admin-table .btn-outline-danger {
+    color: #a33d35;
+    border-color: #a33d35;
+}
+
+.admin-table .btn-outline-danger:hover {
+    color: var(--blanc);
+    background-color: #a33d35;
+    border-color: #a33d35;
+}
+
+/* =========================================
+   FORMULAIRES
+   ========================================= */
+
+.admin-form-card .form-label {
+    color: var(--texte-principal);
+    font-weight: 600;
+}
+
+.admin-form-card .form-control {
+    border-color: var(--bordure);
+    border-radius: 7px;
+    padding: 10px 12px;
+}
+
+.admin-form-card .form-control:focus {
+    border-color: var(--vert-principal);
+    box-shadow: 0 0 0 0.2rem rgba(71, 118, 91, 0.15);
+}
+
+/* =========================================
+   RESPONSIVE
+   ========================================= */
+
+@media (max-width: 600px) {
+
+    .admin-page {
+        margin: 25px auto;
+    }
+
+    .admin-page-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .admin-card {
+        padding: 15px;
+    }
+
+    .admin-table td,
+    .admin-table th {
+        padding: 10px;
+    }
+}

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+	xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+	th:replace="~{layout/layout :: layout(
+          titrePage=~{::title},
+          contenuPage=~{::main},
+          ressourcesSupp=~{::#ressources-css},
+          scripts=~{::#scripts}
+      )}">
+
+<head>
+<title th:text="#{admin.title}">Page d'administration</title>-
+<th:block id="ressources-css">
+	<link rel="stylesheet" th:href="@{/css/admin.css}" />
+</th:block>
+</head>
+
+<body>
+	<main class="main-content admin-page">
+		<!-- Contenu actuel -->
+		<div class="container py-4">
+
+		    <h1 class="text-center mb-4"
+		        th:text="#{admin.heading}">
+		        Administration du site
+		    </h1>
+		
+		    <p class="text-center mb-5"
+		       th:text="#{admin.description}">
+		        Gérez les catégories et les comptes utilisateurs.
+		    </p>
+		
+		    <div class="row justify-content-center g-4">
+		
+		        <!-- Gestion des catégories -->
+		        <div class="col-md-5">
+		            <div class="card h-100 shadow-sm">
+		                <div class="card-body text-center p-4">
+		
+		                    <h2 class="card-title h4 mb-3"
+		                        th:text="#{admin.categories}">
+		                        Gestion des catégories
+		                    </h2>
+		
+		                    <p class="card-text mb-4"
+		                       th:text="#{admin.categories.description}">
+		                        Ajouter, modifier ou supprimer des catégories.
+		                    </p>
+		
+		                    <a th:href="@{/admin/categories}"
+		                       class="btn btn-primary"
+		                       th:text="#{admin.categories.button}">
+		                        Gérer les catégories
+		                    </a>
+		
+		                </div>
+		            </div>
+		        </div>
+		
+		        <!-- Gestion des utilisateurs -->
+		        <div class="col-md-5">
+		            <div class="card h-100 shadow-sm">
+		                <div class="card-body text-center p-4">
+		
+		                    <h2 class="card-title h4 mb-3"
+		                        th:text="#{admin.users}">
+		                        Gestion des utilisateurs
+		                    </h2>
+		
+		                    <p class="card-text mb-4"
+		                       th:text="#{admin.users.description}">
+		                        Consulter, désactiver ou supprimer des comptes.
+		                    </p>
+		
+		                    <a th:href="@{/admin/utilisateurs}"
+		                       class="btn btn-primary"
+		                       th:text="#{admin.users.button}">
+		                        Gérer les utilisateurs
+		                    </a>
+		
+		                </div>
+		            </div>
+		        </div>
+		
+		    </div>
+		</div>
+
+	</main>
+	
+	<th:block id="scripts">
+	</th:block>
+</body>
+
+</html>
