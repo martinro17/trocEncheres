@@ -40,9 +40,11 @@ public class TrocEncheresSecurityConfig {
                         "/",
                         "/inscription",
                         "/encheres",
+                        "/encheres/*",
                         "/css/**",
                         "/images/**",
                         "/js/**",
+                        "/uploads/**",
                         "/favicon.ico",
                         "/login")
                 .permitAll()
@@ -56,7 +58,9 @@ public class TrocEncheresSecurityConfig {
                         HttpMethod.GET,
                         "/vendre",
                         "/vendre/*/photo",
+                        "/vendre/*/annuler-vente",
                         "/profil",
+                        "/profil/*",
                         "/profil/modifier")
                 .hasAnyRole("USER", "ADMIN")
 
@@ -64,8 +68,15 @@ public class TrocEncheresSecurityConfig {
                         HttpMethod.POST,
                         "/vendre",
                         "/vendre/*/photo",
-                        "/profil/modifier")
+                        "/vendre/*/annuler-vente",
+                        "/profil/modifier",
+                        "/encheres/*")
                 .hasAnyRole("USER", "ADMIN")
+
+                .requestMatchers(
+                        "/admin",
+                        "/admin/**")
+                .hasRole("ADMIN")
 
                 .anyRequest().denyAll());
 

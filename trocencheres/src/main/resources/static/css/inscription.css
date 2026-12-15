@@ -1,0 +1,94 @@
+/* ===== Formulaire d'inscription ===== */
+
+/* La carte blanche qui contient le formulaire */
+.modifier-profil-form {
+  background: #fff;
+  margin: 16px;
+  padding: 20px;
+  border-radius: 12px;
+}
+
+/* Chaque bloc : le label au-dessus du champ */
+.modifier-profil-form > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.modifier-profil-form label {
+  font-weight: 600;
+}
+
+/* Les champs de saisie */
+.modifier-profil-form input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+
+/* Champ invalide : contour rouge */
+.modifier-profil-form input:user-invalid {
+	border: 2px solid red;
+}
+
+/* Champ valide : contour vert */
+.modifier-profil-form input:user-valid {
+	border: 2px solid green;
+}
+
+/* Adresse : champs l'un sous l'autre sur smartphone */
+.modifier-profil-form .adresse-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* Les <p> (messages d'erreur) en rouge et plus petits */
+.modifier-profil-form p {
+  margin: 0;
+  color: #a33d35;
+  font-size: 0.9rem;
+}
+
+/* Sauf le titre "Adresse (*) :" qui reste normal */
+.modifier-profil-form .form-group > p {
+  color: #000;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* Dernier bloc : bouton Créer et lien Annuler côte à côte */
+.modifier-profil-form > div:last-child {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+
+.modifier-profil-form button {
+  padding: 12px 24px;
+  color: #fff;
+  background: #198754;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.modifier-profil-form a {
+  color: #667568;
+}
+
+/* ===== Grand écran (à partir de 768 px) ===== */
+@media (min-width: 768px) {
+  .modifier-profil-form {
+    max-width: 600px;
+    margin: 40px auto;
+  }
+
+  /* Rue, code postal et ville sur une seule ligne */
+  .modifier-profil-form .adresse-fields {
+    flex-direction: row;
+  }
+}

@@ -15,49 +15,65 @@
 <title data-th-text="#{login.title}"></title>
 <!-- Ajout de CSS demo-form.css -->
 <th:block id="ressources-css">
-	<link rel="stylesheet" data-th-href="@{/css/demo-form.css}" />
-	<link rel="stylesheet" data-th-href="@{/css/demo-error.css}" />
+	<link rel="stylesheet" data-th-href="@{/css/login.css}" />
 </th:block>
 </head>
 
 <body>
 
 	<main class="main-content">
-
-		<form th:action="@{/login}" method="post">
-
+	
+		<form class="form-login" th:action="@{/login}" method="post">
+		
 			<h1 data-th-text="#{login.h1}"></h1>
-
-			<div class="cards" th:if="${param.error}"
-				data-th-text="#{login.error}"></div>
-
-			<div th:if="${param.logout}" data-th-text="#{login.logout}"></div>
+			
+			<div class="cards" 
+				th:if="${param.error}"
+				data-th-text="#{login.error}">
+			</div>
+			
+			<div th:if="${param.logout}" 
+				data-th-text="#{login.logout}">
+			</div>
 
 			<ul class="flex-outer">
 
-				<li><label for="inputUsername" data-th-text="#{login.username}"></label>
-
-					<input id="inputUsername" type="email" name="username" required /></li>
-
-				<li><label for="inputPwd" data-th-text="#{login.pwd}"></label>
-
-					<input id="inputPwd" type="password" name="password" required/></li>
-
 				<li>
+					<label for="inputUsername" data-th-text="#{login.username}"></label>
 
-					<button type="submit" name="login" value="true"
-					        data-th-text="#{login.button}">
-					</button>
-
+					<input id="inputUsername" type="email" name="username"
+					th:placeholder="#{login.email.placeholder}" required />
 				</li>
 
+				<li>
+					<label for="inputPwd" data-th-text="#{login.pwd}"></label>
+
+					<input id="inputPwd" type="password" name="password"
+					th:placeholder="#{login.pwd.placeholder}" required />
+				</li>
+
+				<li>
+					<button type="submit" 
+							name="login" 
+							value="true"
+							data-th-text="#{login.button}">
+					</button>
+					
+					<p>
+					    <span th:text="#{login.noAccount}">Pas encore inscrit ?</span>
+					    <a th:href="@{/inscription}"
+					       th:text="#{login.register}">Créer un compte</a>
+					</p>
+				</li>
+				
 			</ul>
-
+			
 		</form>
-
+		
 	</main>
 	
 	<th:block id="scripts">
 	</th:block>
+	
 </body>
 </html>

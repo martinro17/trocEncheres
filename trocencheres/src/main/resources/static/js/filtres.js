@@ -1,18 +1,54 @@
-const btnAchats = document.getElementById('bouton-achats')
-const btnVentes = document.getElementById('bouton-ventes')
-const filtresAchats = document.getElementById('filtre-achats')
-const filtresVentes = document.getElementById('filtre-ventes')
 
-btnAchats.addEventListener('change', () => {
-    filtresAchats.disabled = false;
-    filtresAchats.hidden = false;
-    filtresVentes.disabled = true;
-    filtresVentes.hidden = true;
-});
+const formFiltres = document.getElementById('form-filtres-personnels');
+const btnAchats = document.getElementById('bouton-achats');
+const btnVentes = document.getElementById('bouton-ventes');
+const filtresAchats = document.getElementById('filtre-achats');
+const filtresVentes = document.getElementById('filtre-ventes');
 
-btnVentes.addEventListener('change', () => {
-    filtresVentes.disabled = false;
-    filtresVentes.hidden = false;
-    filtresAchats.disabled = true;
-    filtresAchats.hidden = true;
-});
+console.log("Formulaire :", formFiltres);
+console.log("Bouton achats :", btnAchats);
+console.log("Bouton ventes :", btnVentes);
+console.log("Filtre achats :", filtresAchats);
+console.log("Filtre ventes :", filtresVentes);
+
+if (formFiltres && btnAchats && btnVentes && filtresAchats && filtresVentes) {
+
+    console.log("Tous les éléments sont trouvés.");
+
+    function actualiserAffichage() {
+        if (btnAchats.checked) {
+            filtresAchats.hidden = false;
+            filtresVentes.hidden = true;
+        } else {
+            filtresVentes.hidden = false;
+            filtresAchats.hidden = true;
+        }
+    }
+
+    actualiserAffichage();
+
+    btnAchats.addEventListener('change', () => {
+        console.log("Clic sur Achats détecté");
+        actualiserAffichage();
+        formFiltres.submit();
+    });
+
+    btnVentes.addEventListener('change', () => {
+        console.log("Clic sur Mes ventes détecté");
+        actualiserAffichage();
+        formFiltres.submit();
+    });
+
+    filtresAchats.addEventListener('change', () => {
+        console.log("Changement filtre achats");
+        formFiltres.submit();
+    });
+
+    filtresVentes.addEventListener('change', () => {
+        console.log("Changement filtre ventes");
+        formFiltres.submit();
+    });
+
+} else {
+    console.error("Au moins un élément HTML est introuvable.");
+}

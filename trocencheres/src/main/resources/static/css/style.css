@@ -1,186 +1,81 @@
 
-/* ==============================
-   HEADER
-============================== */
+/* =========================================
+   IDENTITÉ VISUELLE - TROC-ENCHÈRES
+   ========================================= */
 
-.site-header {
-    width: 100%;
-    background-color: #ffffff;
+:root {
+    --vert-fonce: #294c35;
+    --vert-principal: #47765b;
+    --vert-survol: #365f47;
+    --vert-clair: #edf2ec;
+    --vert-tres-clair: #f5f7f3;
+
+    --fond-page: #f8f9f6;
+    --blanc: #ffffff;
+
+    --texte-principal: #333d35;
+    --texte-secondaire: #667568;
+    --bordure: #dce4dc;
+
+    --rouge-action: #a33d35;
+
+    --rayon: 10px;
 }
 
-/* Identité de la marque */
+/* =========================================
+   STRUCTURE GÉNÉRALE
+   ========================================= */
 
-.brand-text {
+body {
+    min-height: 100vh;
     display: flex;
     flex-direction: column;
-    line-height: 1.2;
+    background-color: var(--fond-page);
+    color: var(--texte-principal);
 }
 
-.brand-title {
-    color: #294c35;
-    font-size: 1.4rem;
-    font-weight: 700;
+body > main {
+    flex: 1;
 }
 
-.brand-slogan {
-    color: #667568;
-    font-size: 0.85rem;
-    margin-top: 4px;
+/* =========================================
+   FOOTER
+   ========================================= */
+
+.site-footer {
+    background-color: var(--vert-fonce);
+    color: var(--blanc);
+    padding: 18px 30px;
+    margin-top: 40px;
 }
 
-/* Largeur et répartition de la navbar */
-
-.header-main .container {
-    max-width: none;
-    width: 98%;
-    padding-left: 20px;
-    padding-right: 20px;
-}
-
-.header-userbar .container {
-    max-width: none;
-    width: 98%;
-    padding-left: 20px;
-    padding-right: 20px;
-}
-
-.header-main .navbar {
-    width: 100%;
-    justify-content: space-between;
-}
-
-.header-main .navbar-collapse {
-    flex-grow: 1;
-    justify-content: space-between;
-    margin-left: 60px;
-}
-
-.header-navigation {
+.footer-content {
+    max-width: 1600px;
+    margin: 0 auto;
     display: flex;
-    gap: 25px;
-}
-
-.header-account {
-    margin-left: 30px;
-}
-
-/* Première ligne */
-
-.header-main {
-    background-color: #ffffff;
-    border-bottom: 1px solid #e8e8e8;
-}
-
-.header-main .navbar {
-    min-height: 90px;
-}
-
-.header-main .navbar-brand img {
-    width: auto;
-    max-width: 180px;
-    object-fit: contain;
-}
-
-.header-main .nav-link {
-    color: #333333;
-    font-weight: 500;
-    padding: 10px 16px;
-    transition: color 0.2s ease;
-}
-
-.header-main .nav-link:hover {
-    color: #198754;
-}
-
-.header-account .btn {
-    padding: 9px 20px;
-    border-radius: 8px;
-    font-weight: 500;
-}
-
-/* Deuxième ligne */
-
-.header-userbar {
-    background-color: #f3f5f1;
-    padding: 12px 0;
-    color: #444444;
-    font-size: 0.95rem;
-}
-
-.userbar-connected,
-.userbar-anonymous {
-    display: flex;
+    justify-content: space-between;
     align-items: center;
-    justify-content: flex-end;
-    gap: 20px;
+    gap: 15px;
 }
 
-.userbar-connected form {
+.footer-content p {
     margin: 0;
+    font-size: 0.9rem;
 }
 
-.btn-logout {
-    border: none;
-    background: none;
-    color: #a33d35;
-    font-weight: 500;
-    padding: 0;
-    cursor: pointer;
-    transition: color 0.2s ease;
+.footer-content p:last-child {
+    color: #dce8dd;
+    font-size: 0.85rem;
 }
 
-.btn-logout:hover {
-    color: #78251f;
-}
+/* =========================================
+   RESPONSIVE GLOBAL
+   ========================================= */
 
-.userbar-anonymous a {
-    color: #198754;
-    text-decoration: none;
-    font-weight: 500;
-}
-
-.userbar-anonymous a:hover {
-    text-decoration: underline;
-}
-
-/* ==============================
-   RESPONSIVE
-============================== */
-
-@media (max-width: 991px) {
-
-    .header-main .navbar {
-        padding-top: 12px;
-        padding-bottom: 12px;
-    }
-
-    .header-main .navbar-nav {
-        margin-top: 15px;
-    }
-
-    .header-main .nav-link {
-        padding: 8px 0;
-    }
-
-    .header-account {
-        margin-top: 12px;
-        margin-bottom: 8px;
-    }
-
-    .userbar-connected,
-    .userbar-anonymous {
-        justify-content: center;
-        flex-wrap: wrap;
-        gap: 12px;
-    }
-}
-
-@media (max-width: 576px) {
-
-    .userbar-connected,
-    .userbar-anonymous {
+@media (max-width: 600px) {
+    .footer-content {
         flex-direction: column;
-        gap: 10px;
+        text-align: center;
+        gap: 8px;
     }
-
 }
