@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/layout :: layout(
+          titrePage=~{::title},
+          contenuPage=~{::main},
+          ressourcesSupp=~{::#ressources-css},
+          scripts=~{::#scripts}
+      )}">
+
+    <head>
+        <title th:text="#{editSale.title}">Modifier une vente</title>
+
+        <th:block id="ressources-css">
+            <link rel="stylesheet"
+                th:href="@{/css/modifier-vente.css}" />
+        </th:block>
+    </head>
+
+    <body>
+        <main class="main-content">
+
+            <h1 th:text="#{editSale.heading}">Modifier une vente</h1>
+
+            <section>
+                <p th:if="${erreur}" th:text="${erreur}" role="alert"></p>
+
+                <form th:action="@{/vendre/{id}/modifier-vente(id=${article.id})}"
+                    th:object="${article}"
+                    method="post"
+                    class="modifier-vente-form">
+
+                    <div>
+                        <p th:text="#{editSale.article}">Article :</p>
+                        <p th:text="*{nom}"></p>
+                    </div>
+
+                    <div>
+                        <label for="prixInitial"
+                            th:text="#{editSale.startingPrice}">
+                            Prix de départ (*) :
+                        </label>
+                        <input type="number"
+                            id="prixInitial"
+                            th:field="*{prixInitial}"
+                            min="1"
+                            required>
+                        <p th:if="${#fields.hasErrors('prixInitial')}"
+                        th:errors="*{prixInitial}"></p>
+                    </div>
+
+                    <div>
+                        <label for="dateDebutEncheres"
+                            th:text="#{editSale.startDate}">
+                            Date de début (*) :
+                        </label>
+                        <input type="date"
+                            id="dateDebutEncheres"
+                            th:value="${#temporals.format(article.dateDebutEncheres, 'yyyy-MM-dd')}"
+                            required>
+                        <p th:if="${#fields.hasErrors('dateDebutEncheres')}"
+                        th:errors="*{dateDebutEncheres}"></p>
+                    </div>
+
+                    <div>
+                        <label for="dateFinEncheres"
+                            th:text="#{editSale.endDate}">
+                            Date de fin (*) :
+                        </label>
+                        <input type="date"
+                            id="dateFinEncheres"
+                            th:value="${#temporals.format(article.dateFinEncheres, 'yyyy-MM-dd')}"
+                            required>
+                        <p th:if="${#fields.hasErrors('dateFinEncheres')}"
+                        th:errors="*{dateFinEncheres}"></p>
+                    </div>
+
+                    <div>
+                        <button type="submit"
+                                th:text="#{editSale.submit}">
+                            Enregistrer les modifications
+                        </button>
+
+                        <a th:href="@{/encheres/{id}(id=${article.id})}"
+                        th:text="#{editSale.cancel}">
+                            Annuler
+                        </a>
+                    </div>
+
+                </form>
+            </section>
+        </main>
+
+        <th:block id="scripts">
+        </th:block>
+    </body>
+</html>

@@ -112,4 +112,42 @@ public class VenteController {
         articleAVendreService.annulerVente(id);
         return "redirect:/";
     }
+
+    @GetMapping("/vendre/{id}/modifier-vente")
+    public String afficherModificationVente(
+            @PathVariable("id") Long id,
+            Model model,
+            Principal principal) {
+        ArticleAVendre article = articleAVendreService.consulterVente(id);
+        if (article == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+        Utilisateur vendeur = utilisateurService.findByEmail(principal.getName());
+        if (vendeur == null ||
+                article.getVendeur() == null ||
+                !article.getVendeur().getPseudo().equals(vendeur.getPseudo())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
+        model.addAttribute("article", article);
+        return "modifier-vente";
+    }
+
+    @PostMapping("/vendre/{id}/modifier-vente")
+    public String modifierVente(
+            @PathVariable("id") Long id,
+            @ModelAttribute("article") ArticleAVendre articleForm,
+            Principal principal) {
+        ArticleAVendre article = articleAVendreService.consulterVente(id);
+        if (article == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+        Utilisateur vendeur = utilisateurService.findByEmail(principal.getName());
+        if (vendeur == null ||
+                article.getVendeur() == null ||
+                !article.getVendeur().getPseudo().equals(vendeur.getPseudo())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
+        }
+        articleAVendreService.modifierVente(article, articleForm);
+        return "redirect:/encheres/" + article.getId();
+    }
 }

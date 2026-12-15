@@ -46,7 +46,8 @@ public class TrocEncheresSecurityConfig {
                         "/js/**",
                         "/uploads/**",
                         "/favicon.ico",
-                        "/login")
+                        "/login",
+                        "/error")
                 .permitAll()
 
                 .requestMatchers(
@@ -59,6 +60,7 @@ public class TrocEncheresSecurityConfig {
                         "/vendre",
                         "/vendre/*/photo",
                         "/vendre/*/annuler-vente",
+                        "/vendre/*/modifier-vente",
                         "/profil",
                         "/profil/*",
                         "/profil/modifier")
@@ -69,6 +71,7 @@ public class TrocEncheresSecurityConfig {
                         "/vendre",
                         "/vendre/*/photo",
                         "/vendre/*/annuler-vente",
+                        "/vendre/*/modifier-vente",
                         "/profil/modifier",
                         "/encheres/*")
                 .hasAnyRole("USER", "ADMIN")
