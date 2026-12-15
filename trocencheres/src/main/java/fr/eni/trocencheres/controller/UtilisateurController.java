@@ -97,7 +97,7 @@ public class UtilisateurController {
 
     @GetMapping("/profil/{pseudo}")
     public String afficherProfilUtilisateur(
-            @PathVariable String pseudo,
+            @PathVariable("pseudo") String pseudo,
             Model model) {
         Utilisateur utilisateur = utilisateurService.consulterProfil(pseudo);
         if (utilisateur == null) {
