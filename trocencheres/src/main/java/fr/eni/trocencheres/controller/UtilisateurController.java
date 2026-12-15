@@ -91,7 +91,7 @@ public class UtilisateurController {
         model.addAttribute("utilisateur", utilisateur);
         model.addAttribute("pseudo", utilisateur.getPseudo());
         model.addAttribute("credit", utilisateur.getCredit());
-
+        model.addAttribute("monProfil", true);
         return "profil";
     }
 

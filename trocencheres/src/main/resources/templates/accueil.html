@@ -97,22 +97,44 @@
 	        
 	            <div class="choix-filtre">
 	                <select id="filtre-achats" name="filtreAchats">
-	                    <option value="ouvertes"
-	                            th:text="#{home.personal.open}">Enchères ouvertes</option>
-	                    <option value="enCours"
-	                            th:text="#{home.personal.currentPurchases}">Mes enchères en cours</option>
-	                    <option value="remportees"
-	                            th:text="#{home.personal.won}">Mes enchères remportées</option>
-	                </select>
-	        
-	                <select id="filtre-ventes" name="filtreVentes" hidden>
-	                    <option value="enCours"
-	                            th:text="#{home.personal.currentSales}">Mes ventes en cours</option>
-	                    <option value="nonDebutees"
-	                            th:text="#{home.personal.upcomingSales}">Mes ventes non débutées</option>
-	                    <option value="terminees"
-	                            th:text="#{home.personal.finishedSales}">Mes ventes terminées</option>
-	                </select>
+					    <option value="ouvertes"
+					            th:selected="${filtreAchats == 'ouvertes'}"
+					            th:text="#{home.personal.open}">
+					        Enchères ouvertes
+					    </option>
+					
+					    <option value="enCours"
+					            th:selected="${filtreAchats == 'enCours'}"
+					            th:text="#{home.personal.currentPurchases}">
+					        Mes enchères en cours
+					    </option>
+					
+					    <option value="remportees"
+					            th:selected="${filtreAchats == 'remportees'}"
+					            th:text="#{home.personal.won}">
+					        Mes enchères remportées
+					    </option>
+					</select>
+					
+					<select id="filtre-ventes" name="filtreVentes" hidden>
+					    <option value="enCours"
+					            th:selected="${filtreVentes == 'enCours'}"
+					            th:text="#{home.personal.currentSales}">
+					        Mes ventes en cours
+					    </option>
+					
+					    <option value="nonDebutees"
+					            th:selected="${filtreVentes == 'nonDebutees'}"
+					            th:text="#{home.personal.upcomingSales}">
+					        Mes ventes non débutées
+					    </option>
+					
+					    <option value="terminees"
+					            th:selected="${filtreVentes == 'terminees'}"
+					            th:text="#{home.personal.finishedSales}">
+					        Mes ventes terminées
+					    </option>
+					</select>
 	            </div>
             </form>
         </section>
