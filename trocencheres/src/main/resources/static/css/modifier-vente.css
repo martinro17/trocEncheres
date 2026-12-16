@@ -1,0 +1,85 @@
+/* ===== Formulaire de modification d'une vente ===== */
+
+/* La carte blanche qui contient le formulaire */
+.modifier-vente-form {
+  background: #fff;
+  margin: 16px;
+  padding: 20px;
+  border-radius: 12px;
+}
+
+/* Chaque bloc : le label au-dessus du champ */
+.modifier-vente-form > div {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.modifier-vente-form label {
+  font-weight: 600;
+}
+
+/* Les champs de saisie */
+.modifier-vente-form input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+
+/* Champ invalide : contour rouge */
+.modifier-vente-form input:user-invalid {
+  border: 2px solid red;
+}
+
+/* Champ valide : contour vert */
+.modifier-vente-form input:user-valid {
+  border: 2px solid green;
+}
+
+/* Les <p> (messages d'erreur) en rouge et plus petits */
+.modifier-vente-form p {
+  margin: 0;
+  color: #a33d35;
+  font-size: 0.9rem;
+}
+
+/* Sauf le bloc "Article :" qui reste normal */
+.modifier-vente-form > div:first-child p {
+  color: #000;
+  font-size: 1rem;
+}
+
+.modifier-vente-form > div:first-child p:first-child {
+  font-weight: 600;
+}
+
+/* Dernier bloc : bouton Enregistrer et lien Annuler côte à côte */
+.modifier-vente-form > div:last-child {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+
+.modifier-vente-form button {
+  padding: 12px 24px;
+  color: #fff;
+  background: #198754;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.modifier-vente-form a {
+  color: #667568;
+}
+
+/* ===== Grand écran (à partir de 768 px) ===== */
+@media (min-width: 768px) {
+  .modifier-vente-form {
+    max-width: 600px;
+    margin: 40px auto;
+  }
+}
