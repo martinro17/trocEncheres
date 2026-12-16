@@ -3,10 +3,12 @@ package fr.eni.trocencheres.controller;
 import java.security.Principal;
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.server.ResponseStatusException;
 
 import fr.eni.trocencheres.bll.ArticleAVendreService;
 import fr.eni.trocencheres.bll.CategorieService;
@@ -40,70 +42,72 @@ public class AccueilController {
             Principal principal,
             Model model) {
 
-        List<ArticleAVendre> articles;
+        List<ArticleAVendre> articles = articleAVendreService.listerEncheresActives();
 
         long categorie = idCategorie == null ? 0L : idCategorie;
 
-        // Par défaut : enchères ouvertes
-        articles = articleAVendreService.listerEncheresActives();
+        // Nettoyage de la recherche
+        nomArticle = (nomArticle == null || nomArticle.isBlank())
+                ? null
+                : nomArticle.trim();
 
-        // Traitement des filtres personnels uniquement si l'utilisateur est connecté
-        if (principal != null && typeListe != null) {
+        boolean rechercheActive = nomArticle != null || categorie != 0;
 
-            Utilisateur utilisateur =
-                    utilisateurService.findByEmail(principal.getName());
-
-            String pseudo = utilisateur.getPseudo();
-
-            if ("achats".equals(typeListe)) {
-
-                switch (filtreAchats) {
-
-                    case "ouvertes":
-                        if ((nomArticle == null || nomArticle.isBlank()) && categorie == 0) {
-                            articles = articleAVendreService.listerEncheresActives();
-                        } else {
-                            articles = articleAVendreService.filtrer(nomArticle, categorie);
-                        }
-                        break;
-
-                    case "enCours":
-                        articles = articleAVendreService.listerMesEncheresEnCours(pseudo);
-                        break;
-
-                    case "remportees":
-                        articles = articleAVendreService.listerMesEncheresRemportees(pseudo);
-                        break;
-                }
-
-            } else if ("ventes".equals(typeListe)) {
-
-                int statut;
-
-                switch (filtreVentes) {
-
-                    case "nonDebutees":
-                        statut = ArticleAVendreService.STATUT_NON_COMMENCEE;
-                        break;
-
-                    case "terminees":
-                        statut = ArticleAVendreService.STATUT_CLOTUREE;
-                        break;
-
-                    case "enCours":
-                    default:
-                        statut = ArticleAVendreService.STATUT_EN_COURS;
-                        break;
-                }
-
-                articles = articleAVendreService.filtrerMesVentes(
-                        pseudo, nomArticle, categorie, statut);
+        if (typeListe == null || typeListe.isBlank()) {
+            articles = rechercheActive
+                    ? articleAVendreService.filtrer(nomArticle, categorie)
+                    : articleAVendreService.listerEncheresActives();
+        } else {
+            if (principal == null) {
+                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
             }
-
-        } else if ((nomArticle != null && !nomArticle.isBlank()) || categorie != 0) {
-
-            // Recherche générale pour les visiteurs et les utilisateurs connectés
-            articles = articleAVendreService.filtrer(nomArticle, categorie);
+            Utilisateur utilisateur = utilisateurService.findByEmail(principal.getName());
+            if (utilisateur == null) {
+                throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
+            }
+            String pseudo = utilisateur.getPseudo();
+            switch (typeListe) {
+                case "achats":
+                    switch (filtreAchats) {
+                        case "ouvertes":
+                            articles = rechercheActive
+                                    ? articleAVendreService.filtrer(nomArticle, categorie)
+                                    : articleAVendreService.listerEncheresActives();
+                            break;
+                        case "enCours":
+                            articles = articleAVendreService.filtrerMesEncheresEnCours(pseudo, nomArticle, categorie);
+                            break;
+                        case "remportees":
+                            articles = articleAVendreService.filtrerMesEncheresRemportees(pseudo, nomArticle,
+                                    categorie);
+                            break;
+                        default:
+                            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Filtre d'achat invalide");
+                    }
+                    break;
+                case "ventes":
+                    int statut;
+                    switch (filtreVentes) {
+                        case "nonDebutees":
+                            statut = ArticleAVendreService.STATUT_NON_COMMENCEE;
+                            break;
+                        case "terminees":
+                            statut = ArticleAVendreService.STATUT_CLOTUREE;
+                            break;
+                        case "livrees":
+                            statut = ArticleAVendreService.STATUT_LIVREE;
+                            break;
+                        case "enCours":
+                            statut = ArticleAVendreService.STATUT_EN_COURS;
+                            break;
+                        default:
+                            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Filtre de vente invalide");
+                    }
+                    articles = articleAVendreService.filtrerMesVentes(pseudo, nomArticle, categorie, statut);
+                    break;
+                default:
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Type de liste invalide");
+            }
         }
 
         model.addAttribute("articles", articles);

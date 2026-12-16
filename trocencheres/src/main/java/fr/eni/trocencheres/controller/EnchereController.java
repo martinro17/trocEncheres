@@ -45,8 +45,6 @@ public class EnchereController {
         if (article == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Article introuvable");
         }
-        // model.addAttribute("idEnchere", idEnchere);
-        // model.addAttribute("encheres", enchereService.listerEncheres(idArticle));
         model.addAttribute("article", article);
         model.addAttribute("meilleureOffre", enchereService.meilleureOffre(idArticle).orElse(null));
         model.addAttribute("gagant", articleAVendreService.gagnant(idArticle).orElse(null));

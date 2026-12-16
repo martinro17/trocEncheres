@@ -313,20 +313,30 @@ public class ArticleAVendreService {
 
     // Articles sur lesquels l'utilisateur a enchéri
     // et dont les enchères sont encore ouvertes.
-    public List<ArticleAVendre> listerMesEncheresEnCours(String pseudo) {
+    public List<ArticleAVendre> filtrerMesEncheresEnCours(
+            String pseudo, String nomArticle, long categorie) {
         return recupererArticlesEncheris(pseudo).stream()
                 .filter(a -> a.getStatut() == STATUT_EN_COURS)
+                .filter(a -> nomArticle == null
+                        || a.getNom().toLowerCase().contains(nomArticle.toLowerCase()))
+                .filter(a -> categorie == 0
+                        || a.getCategorie().getId() == categorie)
                 .toList();
     }
 
     // Articles remportés par l'utilisateur.
-    public List<ArticleAVendre> listerMesEncheresRemportees(String pseudo) {
+    public List<ArticleAVendre> filtrerMesEncheresRemportees(
+            String pseudo, String nomArticle, long categorie) {
         return recupererArticlesEncheris(pseudo).stream()
                 .filter(a -> a.getStatut() == STATUT_CLOTUREE
                         || a.getStatut() == STATUT_LIVREE)
                 .filter(a -> gagnant(a.getId())
                         .map(g -> g.getPseudo().equals(pseudo))
                         .orElse(false))
+                .filter(a -> nomArticle == null
+                        || a.getNom().toLowerCase().contains(nomArticle.toLowerCase()))
+                .filter(a -> categorie == 0
+                        || a.getCategorie().getId() == categorie)
                 .toList();
     }
 

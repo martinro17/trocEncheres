@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
@@ -56,6 +55,15 @@
                     th:href="@{/}"
                     th:text="#{home.search.cancel}">Annuler</a>
                 </div>
+
+                <input type="hidden" name="typeListe"
+                    th:if="${typeListe != null}" th:value="${typeListe}">
+
+                <input type="hidden" name="filtreAchats"
+                    th:if="${typeListe == 'achats'}" th:value="${filtreAchats}">
+
+                <input type="hidden" name="filtreVentes"
+                    th:if="${typeListe == 'ventes'}" th:value="${filtreVentes}">
             </form>
         
             <!-- Récapitulatif des filtres -->
@@ -134,8 +142,15 @@
 					            th:text="#{home.personal.finishedSales}">
 					        Mes ventes terminées
 					    </option>
+                        <option value="livrees"
+                                th:selected="${filtreVentes == 'livrees'}"
+                                th:text="#{home.personal.deliveredSales}">
+                            Mes ventes livrées
+                        </option>
 					</select>
 	            </div>
+                <input type="hidden" name="nomArticle" th:value="${nomArticle}">
+                <input type="hidden" name="idCategorie" th:value="${idCategorie}">
             </form>
         </section>
 
@@ -160,10 +175,15 @@
                     </p>
                     <p>
                         <span th:text="#{home.results.seller} + ' : '">Vendeur :</span>
-                        <a th:href="@{/profil/{pseudo}(pseudo=${article.vendeur.pseudo})}"
-                        th:text="${article.vendeur.pseudo}">
-                            Pseudo
+                        <a th:if="${article.vendeur != null}"
+                            th:href="@{/profil/{pseudo}(pseudo=${article.vendeur.pseudo})}"
+                            th:text="${article.vendeur.pseudo}">
+                                Pseudo
                         </a>
+                        <span th:unless="${article.vendeur != null}"
+                                th:text="#{home.results.unknownSeller}">
+                            Vendeur indisponible
+                        </span>
                     </p>
                 </article>
             </div>
