@@ -38,6 +38,13 @@ body > main {
     flex: 1;
 }
 
+.main-content h1 {
+    color: #294c35;
+    text-align: center;
+    margin-bottom: 25px;
+    font-weight: 700;
+}
+
 /* =========================================
    FOOTER
    ========================================= */
