@@ -17,6 +17,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import fr.eni.trocencheres.bo.Categorie;
 import fr.eni.trocencheres.bll.CategorieService;
 import fr.eni.trocencheres.bll.UtilisateurService;
+import fr.eni.trocencheres.bll.AnonymisationService;
 import fr.eni.trocencheres.bll.BusinessException;
 
 @Controller
@@ -25,12 +26,16 @@ public class AdminController {
 
     private final CategorieService categorieService;
     private final UtilisateurService utilisateurService;
-
+    private final AnonymisationService anonymisationService;
+    
     public AdminController(
             CategorieService categorieService,
-            UtilisateurService utilisateurService) {
+            UtilisateurService utilisateurService,
+            AnonymisationService anonymisationService) {
+
         this.categorieService = categorieService;
         this.utilisateurService = utilisateurService;
+        this.anonymisationService = anonymisationService;
     }
 
     // PAGE D'ACCUEIL ADMINISTRATION
@@ -55,6 +60,30 @@ public class AdminController {
         model.addAttribute("utilisateurs", utilisateurService.listerUtilisateurs());
         return "utilisateurs";
     }
+    
+	 // ANONYMISATION D'UN UTILISATEUR
+	
+	    @PostMapping("/utilisateurs/{pseudo}/anonymiser")
+	    public String anonymiserUtilisateur(
+	            @PathVariable("pseudo") String pseudo,
+	            RedirectAttributes redirectAttributes) {
+	
+	        try {
+	            anonymisationService.anonymiserCompte(pseudo);
+	
+	            redirectAttributes.addFlashAttribute(
+	                    "success",
+	                    "Le compte a bien été anonymisé.");
+	
+	        } catch (BusinessException e) {
+	
+	            redirectAttributes.addFlashAttribute(
+	                    "erreur",
+	                    e.getMessage());
+	        }
+	
+	        return "redirect:/admin/utilisateurs";
+	    }
 
     // FORMULAIRE D'AJOUT
 

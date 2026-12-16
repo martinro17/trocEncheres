@@ -77,7 +77,7 @@
                     <label for="telephone" th:text="#{editProfile.phone}">
                         Téléphone :
                     </label>
-                    <input type="tel" th:field="*{telephone}">
+                    <input type="tel" th:field="*{telephone}" maxlength="15">
                     <p th:if="${#fields.hasErrors('telephone')}"
                        th:errors="*{telephone}"></p>
                 </div>

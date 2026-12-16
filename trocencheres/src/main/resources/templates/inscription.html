@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org"
-	xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
-	th:replace="~{layout/layout :: layout(
+      th:replace="~{layout/layout :: layout(
           titrePage=~{::title},
           contenuPage=~{::main},
           ressourcesSupp=~{::#ressources-css},
@@ -9,122 +8,345 @@
       )}">
 
 <head>
-<title th:text="#{register.title}">Créer un nouveau profil</title>
+    <title th:text="#{register.title}">Inscription</title>
 
-<th:block id="ressources-css">
-	<link rel="stylesheet" th:href="@{/css/inscription.css}" />
-</th:block>
+    <th:block id="ressources-css">
+        <link rel="stylesheet" th:href="@{/css/inscription.css}">
+    </th:block>
 </head>
 
 <body>
-	<main class="main-content">
-		<!-- Contenu actuel -->
-		<h1 th:text="#{register.heading}">Nouveau profil</h1>
+<main class="main-content">
 
-		<section>
-			
-			<form th:action="@{/inscription}" th:object="${utilisateur}"
-				method="post" class="modifier-profil-form">
+    <h1 th:text="#{register.heading}">Créer un compte</h1>
 
-				<div>
-					<label for="pseudo" th:text="#{register.pseudo}">Pseudo (*) :</label>
-					<input type="text" th:field="*{pseudo}" required>
-					<p th:if="${#fields.hasErrors('pseudo')}" th:errors="*{pseudo}"></p>
-					<p th:if="${erreurPseudo}" th:text="${erreurPseudo}" role="alert"></p>
-				</div>
+    <form th:action="@{/inscription}"
+          th:object="${utilisateur}"
+          method="post"
+          class="modifier-profil-form">
 
-				<div>
-					<label for="nom" th:text="#{register.name}">Nom (*) :</label>
-					<input type="text" th:field="*{nom}" required>
-					<p th:if="${#fields.hasErrors('nom')}" th:errors="*{nom}"></p>
-				</div>
-				
-				<div>
-					<label for="prenom" th:text="#{register.firstName}">Prénom (*) :</label>
-					<input type="text" th:field="*{prenom}" required>
-					<p th:if="${#fields.hasErrors('prenom')}" th:errors="*{prenom}"></p>
-				</div>
-				
-				<div>
-					<label for="email" th:text="#{register.email}">Email (*) :</label>
-					<input type="email" th:field="*{email}" required>
-					<p th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></p>
-				</div>
-				
-				<div>
-					<label for="telephone" th:text="#{register.phone}">Téléphone :</label>
-					<input type="tel" th:field="*{telephone}">
-					<p th:if="${#fields.hasErrors('telephone')}" th:errors="*{telephone}"></p>
-				</div>
+        <!-- Erreur générale -->
+        <div th:if="${erreur}" class="form-error" role="alert"
+             th:text="${erreur}">
+        </div>
 
-				<div class="form-group">
-					<p th:text="#{register.address}">Adresse (*) :</p>
+        <!-- Résumé des erreurs de validation -->
+        <div th:if="${#fields.hasAnyErrors()}"
+             class="form-error-summary"
+             role="alert"
+             aria-live="assertive">
 
-					<div class="adresse-fields">
+            <p>Certains champs nécessitent votre attention :</p>
 
-						<div>
-							<input type="text" th:field="*{adresse.rue}"
-										       th:placeholder="#{register.street}"
-										       th:attr="aria-label=#{register.street}">
-							<p th:if="${#fields.hasErrors('adresse.rue')}" 	th:errors="*{adresse.rue}"></p>
-						</div>
+            <ul>
+                <li th:each="erreurChamp : ${#fields.allErrors()}"
+                    th:text="${erreurChamp}">
+                </li>
+            </ul>
+        </div>
 
-						<div>
-							<input type="text" th:field="*{adresse.codePostal}"
-										       th:placeholder="#{register.postalCode}"
-										       th:attr="aria-label=#{register.postalCode}">
-							<p th:if="${#fields.hasErrors('adresse.codePostal')}" th:errors="*{adresse.codePostal}"></p>
-						</div>
+        <!-- Pseudo -->
+        <div class="form-group">
+            <label for="pseudo">Pseudo (*)</label>
 
-						<div>
-							<input type="text" th:field="*{adresse.ville}"
-										       th:placeholder="#{register.city}"
-										       th:attr="aria-label=#{register.city}">
-							<p th:if="${#fields.hasErrors('adresse.ville')}" th:errors="*{adresse.ville}"></p>
-						</div>
+            <input type="text"
+                   th:field="*{pseudo}"
+                   required
+                   minlength="2"
+                   maxlength="50"
+                   autocomplete="username"
+                   th:attr="
+                       aria-describedby=${#fields.hasErrors('pseudo')} ?
+                           'aide-pseudo erreur-pseudo' : 'aide-pseudo',
+                       aria-invalid=${#fields.hasErrors('pseudo')}">
 
-					</div>
-				</div>
+            <small id="aide-pseudo">
+                Entre 2 et 50 caractères.
+            </small>
 
-				<div>
-				<!-- Consigne : Pour les mdp utiliser JS pour valider pattern et correspondance -->
-					<label for="motDePasse" th:text="#{register.password}">Mot de passe (*) :</label>
-					<input type="password" th:field="*{motDePasse}" id="motDePasse" required>
-					<p th:if="${#fields.hasErrors('motDePasse')}" th:errors="*{motDePasse}"></p>
-					
-					<label for="confirmation" th:text="#{register.confirmPassword}">Confirmation (*) :</label>
-					<input type="password" id="confirmation" name="confirmation" required>
-					
-					<span id="messageConfirmation"></span>
-					
-					<p id="erreurMdp" role="alert"></p>
-				</div>
+            <p id="erreur-pseudo"
+               th:if="${#fields.hasErrors('pseudo')}"
+               th:errors="*{pseudo}"
+               class="field-error">
+            </p>
+        </div>
 
-				<div>
-					<!-- Créer = enregistrer nouvel utilisateur et revient sur page login -->
-					<button type="submit" th:text="#{register.create}">Créer</button>
-					<!-- Annuler revient accueil et n'enregistre rien -->
-					<a th:href="@{/}" th:text="#{register.cancel}">Annuler</a>
-				</div>
+        <!-- Nom -->
+        <div class="form-group">
+            <label for="nom">Nom (*)</label>
 
-			</form>
-		</section>
+            <input type="text"
+                   th:field="*{nom}"
+                   required
+                   maxlength="100"
+                   autocomplete="family-name"
+                   th:attr="
+                       aria-describedby=${#fields.hasErrors('nom')} ?
+                           'aide-nom erreur-nom' : 'aide-nom',
+                       aria-invalid=${#fields.hasErrors('nom')}">
 
-	</main>
-	
-	<th:block id="scripts">
-	
-	    <script th:inline="javascript">
-	        const messageMdpDifferent = /*[[#{register.passwordMismatch}]]*/ 
-	            'Les mots de passe ne sont pas identiques.';
-	
-	        const messageMdpIdentique = /*[[#{register.passwordMatch}]]*/
-	            'Les mots de passe sont identiques.';
-	    </script>
-	
-	    <script th:src="@{/js/confirmation-mdp.js}"></script>
-	
-	</th:block>
+            <small id="aide-nom">
+                100 caractères maximum.
+            </small>
+
+            <p id="erreur-nom"
+               th:if="${#fields.hasErrors('nom')}"
+               th:errors="*{nom}"
+               class="field-error">
+            </p>
+        </div>
+
+        <!-- Prénom -->
+        <div class="form-group">
+            <label for="prenom">Prénom (*)</label>
+
+            <input type="text"
+                   th:field="*{prenom}"
+                   required
+                   maxlength="100"
+                   autocomplete="given-name"
+                   th:attr="
+                       aria-describedby=${#fields.hasErrors('prenom')} ?
+                           'aide-prenom erreur-prenom' : 'aide-prenom',
+                       aria-invalid=${#fields.hasErrors('prenom')}">
+
+            <small id="aide-prenom">
+                100 caractères maximum.
+            </small>
+
+            <p id="erreur-prenom"
+               th:if="${#fields.hasErrors('prenom')}"
+               th:errors="*{prenom}"
+               class="field-error">
+            </p>
+        </div>
+
+        <!-- Email -->
+        <div class="form-group">
+            <label for="email">Adresse e-mail (*)</label>
+
+            <input type="email"
+                   th:field="*{email}"
+                   required
+                   maxlength="150"
+                   autocomplete="email"
+                   th:attr="
+                       aria-describedby=${#fields.hasErrors('email')} ?
+                           'aide-email erreur-email' : 'aide-email',
+                       aria-invalid=${#fields.hasErrors('email')}">
+
+            <small id="aide-email">
+                Exemple : nom@domaine.fr. 150 caractères maximum.
+            </small>
+
+            <p id="erreur-email"
+               th:if="${#fields.hasErrors('email')}"
+               th:errors="*{email}"
+               class="field-error">
+            </p>
+        </div>
+
+        <!-- Téléphone -->
+        <div class="form-group">
+            <label for="telephone">Téléphone</label>
+
+            <input type="tel"
+                   th:field="*{telephone}"
+                   maxlength="20"
+                   pattern="[+0-9][0-9\s().-]{5,19}"
+                   autocomplete="tel"
+                   aria-describedby="aide-telephone">
+
+            <small id="aide-telephone">
+                Facultatif. Exemple : 06 12 34 56 78.
+            </small>
+
+            <p id="erreur-telephone"
+               th:if="${#fields.hasErrors('telephone')}"
+               th:errors="*{telephone}"
+               class="field-error">
+            </p>
+        </div>
+
+        <!-- Adresse -->
+        <div class="form-group">
+            <p>Adresse (*)</p>
+
+            <div class="adresse-fields">
+
+                <div>
+                    <label for="adresse.rue">Rue (*)</label>
+
+                    <input type="text"
+                           th:field="*{adresse.rue}"
+                           required
+                           maxlength="150"
+                           autocomplete="street-address"
+                           th:attr="
+                               aria-describedby=${#fields.hasErrors('adresse.rue')} ?
+                                   'aide-rue erreur-rue' : 'aide-rue',
+                               aria-invalid=${#fields.hasErrors('adresse.rue')}">
+
+                    <small id="aide-rue">
+                        150 caractères maximum.
+                    </small>
+
+                    <p id="erreur-rue"
+                       th:if="${#fields.hasErrors('adresse.rue')}"
+                       th:errors="*{adresse.rue}"
+                       class="field-error">
+                    </p>
+                </div>
+
+                <div>
+                    <label for="adresse.codePostal">Code postal</label>
+
+                    <input type="text"
+                           th:field="*{adresse.codePostal}"
+                           maxlength="12"
+                           autocomplete="postal-code"
+                           aria-describedby="aide-code-postal">
+
+                    <small id="aide-code-postal">
+                        Facultatif. 2 à 12 caractères alphanumériques, espaces ou tirets.
+                    </small>
+
+                    <p th:if="${#fields.hasErrors('adresse.codePostal')}"
+                       th:errors="*{adresse.codePostal}"
+                       class="field-error">
+                    </p>
+                </div>
+
+                <div>
+                    <label for="adresse.ville">Ville (*)</label>
+
+                    <input type="text"
+                           th:field="*{adresse.ville}"
+                           required
+                           maxlength="100"
+                           autocomplete="address-level2"
+                           th:attr="
+                               aria-describedby=${#fields.hasErrors('adresse.ville')} ?
+                                   'aide-ville erreur-ville' : 'aide-ville',
+                               aria-invalid=${#fields.hasErrors('adresse.ville')}">
+
+                    <small id="aide-ville">
+                        100 caractères maximum.
+                    </small>
+
+                    <p id="erreur-ville"
+                       th:if="${#fields.hasErrors('adresse.ville')}"
+                       th:errors="*{adresse.ville}"
+                       class="field-error">
+                    </p>
+                </div>
+
+            </div>
+        </div>
+
+		<!-- Mot de passe -->
+		<div class="form-group">
+		
+		    <label for="motDePasse">
+		        Mot de passe (*)
+		    </label>
+		
+		    <input type="password"
+		           th:field="*{motDePasse}"
+		           id="motDePasse"
+		           data-password-input
+		           required
+		           autocomplete="new-password"
+		           aria-describedby="aide-mdp criteres-mdp">
+		
+		    <button type="button"
+		            id="togglePassword"
+		            aria-label="Afficher le mot de passe"
+		            aria-pressed="false">
+		        Afficher
+		    </button>
+		
+		    <small id="aide-mdp">
+		        Votre mot de passe doit respecter les quatre critères suivants :
+		    </small>
+		
+		    <ul id="criteres-mdp" class="password-criteria">
+		
+		        <li data-rule="length"
+		            data-label="Entre 8 et 20 caractères">
+		            ○ Entre 8 et 20 caractères
+		        </li>
+		
+		        <li data-rule="uppercase"
+		            data-label="Contient une majuscule">
+		            ○ Contient une majuscule
+		        </li>
+		
+		        <li data-rule="digit"
+		            data-label="Contient un chiffre">
+		            ○ Contient un chiffre
+		        </li>
+		
+		        <li data-rule="special"
+		            data-label="Contient un caractère spécial">
+		            ○ Contient un caractère spécial
+		        </li>
+		
+		    </ul>
+		
+		    <div class="password-progress">
+		        <div id="passwordProgress"></div>
+		    </div>
+		
+		    <small id="passwordProgressText" aria-live="polite">
+		        0/4 critères respectés
+		    </small>
+		
+		    <p th:if="${#fields.hasErrors('motDePasse')}"
+		       th:errors="*{motDePasse}"
+		       class="field-error">
+		    </p>
+		
+		</div>
+		
+		<!-- Confirmation -->
+		<div class="form-group">
+		
+		    <label for="confirmation">
+		        Confirmation du mot de passe (*)
+		    </label>
+		
+		    <input type="password"
+		           id="confirmation"
+		           name="confirmation"
+		           required
+		           autocomplete="new-password"
+		           aria-describedby="messageConfirmation">
+		
+		    <p id="messageConfirmation" aria-live="polite"></p>
+		
+		</div>
+
+        <!-- Boutons -->
+        <div class="form-actions">
+            <button type="submit"
+                    th:text="#{register.submit}">
+                Créer mon compte
+            </button>
+
+            <a th:href="@{/login}"
+               th:text="#{register.cancel}">
+                Annuler
+            </a>
+        </div>
+
+    </form>
+
+</main>
+
+<th:block id="scripts">
+    <script th:src="@{/js/validation-mdp.js}"></script>
+</th:block>
+
 </body>
-
 </html>
