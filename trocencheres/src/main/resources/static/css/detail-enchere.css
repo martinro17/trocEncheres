@@ -1,5 +1,6 @@
-/* ===== Page détail d'une vente ===== */
 
+/* ===== Page détail d'une vente ===== */
+ 
 /* La carte blanche qui contient la page */
 .main-content {
   background: #fff;
@@ -7,12 +8,19 @@
   padding: 20px;
   border-radius: 12px;
 }
-
+ 
 .main-content h1 {
   color: #294c35;
   text-align: center;
 }
-
+ 
+/* Sous-titre (Ajouter ou modifier la photo) */
+.main-content h2 {
+  margin: 0 0 10px 0;
+  color: #294c35;
+  font-size: 1.2rem;
+}
+ 
 /* Blocs d'information : le contenu l'un sous l'autre */
 .main-content section > div {
   display: flex;
@@ -21,31 +29,36 @@
   gap: 6px;
   margin-bottom: 16px;
 }
-
+ 
+/* Sections d'actions du vendeur (photo, annuler, modifier) */
+.main-content section > section {
+  margin-bottom: 16px;
+}
+ 
 .main-content p {
   margin: 0;
 }
-
+ 
 /* Titres et labels en gras */
 .main-content section > div p:first-child,
 .main-content > div > p:first-child,
 .main-content label {
   font-weight: 600;
 }
-
+ 
 /* Photo de l'article */
 .main-content img {
   max-width: 100%;
   height: auto;
   border-radius: 8px;
 }
-
-/* Formulaire "Mon enchère" */
+ 
+/* Formulaires */
 .main-content form {
   margin-bottom: 16px;
 }
-
-/* Champ de saisie (Mon enchère) */
+ 
+/* Champs de saisie (Mon enchère) */
 .main-content input {
   width: 100%;
   padding: 12px;
@@ -54,18 +67,26 @@
   box-sizing: border-box;
   margin: 6px 0 12px 0;
 }
-
+ 
 /* Champ invalide : contour rouge */
 .main-content input:user-invalid {
   border: 2px solid red;
 }
-
+ 
 /* Champ valide : contour vert */
 .main-content input:user-valid {
   border: 2px solid green;
 }
-
-/* Boutons verts */
+ 
+/* Champ fichier (photo) : plus discret */
+.main-content input[type="file"] {
+  padding: 8px;
+  background: #f7f7f5;
+  cursor: pointer;
+}
+ 
+/* Boutons verts (tous les boutons + liens .btn-success) */
+.main-content button,
 .main-content .btn-success {
   padding: 12px 24px;
   color: #fff;
@@ -76,30 +97,57 @@
   text-decoration: none;
   display: inline-block;
   margin-top: 10px;
+  font-family: inherit;
+  font-size: 1rem;
 }
-
+ 
 /* Survol des boutons verts */
+.main-content button:hover,
 .main-content .btn-success:hover {
   background: #146c43;
 }
-
-/* Liens (sauf les boutons verts) */
-.main-content a:not(.btn-success) {
+ 
+/* Bouton "Annuler la vente" : rouge, action destructive */
+.main-content form[action*="annuler-vente"] button {
+  background: #a33d35;
+}
+ 
+.main-content form[action*="annuler-vente"] button:hover {
+  background: #832f29;
+}
+ 
+/* Lien "Modifier la vente" : bouton secondaire */
+.main-content a[href*="modifier-vente"] {
+  display: inline-block;
+  padding: 12px 24px;
+  color: #294c35;
+  background: #eef2ee;
+  border: 1px solid #d5ddd7;
+  border-radius: 8px;
+  text-decoration: none;
+}
+ 
+.main-content a[href*="modifier-vente"]:hover {
+  background: #dfe7e1;
+}
+ 
+/* Liens (sauf les boutons) */
+.main-content a:not(.btn-success):not([href*="modifier-vente"]) {
   color: #667568;
 }
-
+ 
 /* Messages d'erreur */
 .main-content [role="alert"] {
   color: #a33d35;
   font-size: 0.9rem;
   margin-bottom: 16px;
 }
-
+ 
 /* Liste des enchérisseurs : un peu d'espace entre chaque ligne */
 .main-content > div > div {
   margin-top: 6px;
 }
-
+ 
 /* ===== Grand écran (à partir de 768 px) ===== */
 @media (min-width: 768px) {
   .main-content {

@@ -11,10 +11,7 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public class Utilisateur {
-	@NotBlank(
-		    message = "{validation.pseudo.required}",
-		    groups = ValidationGroups.Inscription.class
-		)
+	@NotBlank(message = "{validation.pseudo.required}", groups = ValidationGroups.Inscription.class)
 	@Size(min = 2, max = 50, message = "Le pseudo doit contenir entre 2 et 50 caractères.")
 	private String pseudo;
 
@@ -31,13 +28,10 @@ public class Utilisateur {
 	@Size(max = 150, message = "L'email est trop long (150 caractères max).")
 	private String email;
 
-	@Pattern(regexp = "^$|^[+0-9][0-9\\s().-]{5,19}$", message = "Le numéro de téléphone est invalide.")
+	@Pattern(regexp = "^$|^[+0-9][0-9\\s().-]{5,14}$", message = "Le numéro de téléphone doit contenir entre 6 et 15 caractères.")
 	private String telephone;
 
-	@NotBlank(
-		    message = "{validation.motDePasse.required}",
-		    groups = ValidationGroups.Inscription.class
-		)
+	@NotBlank(message = "{validation.motDePasse.required}", groups = ValidationGroups.Inscription.class)
 	private String motDePasse;
 
 	@Min(value = 0, message = "Le crédit ne peut pas être négatif.")
