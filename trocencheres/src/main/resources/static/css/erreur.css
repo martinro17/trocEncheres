@@ -1,0 +1,23 @@
+/* ===== Page d'erreur ===== */
+
+/* Tout est centré */
+.page-erreur {
+  text-align: center;
+  padding: 40px 16px;
+}
+
+/* Le code de l'erreur en grand */
+.page-erreur .code-erreur {
+  margin: 0;
+  color: var(--vert-fonce);
+  font-size: 4rem;
+  font-weight: 700;
+}
+
+.page-erreur h1 {
+  color: var(--vert-fonce);
+}
+
+.page-erreur p {
+  margin-bottom: 24px;
+}

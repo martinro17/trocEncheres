@@ -107,14 +107,21 @@
                     </form>
                 </section>
 
-            <section th:if="${maVente and article.getDateDebutEncheres().isAfter(now)}">
-                <form th:action="@{/vendre/{id}/annuler-vente(id=${article.id})}"
-                    method="post">
-                    <button type="submit" th:text="#{saleDetail.delete}">
-                        Annuler la vente
-                    </button>
-                </form>
-            </section>
+                <section th:if="${maVente and article.getDateDebutEncheres().isAfter(now)}">
+                    <form th:action="@{/vendre/{id}/annuler-vente(id=${article.id})}"
+                        method="post">
+                        <button type="submit" th:text="#{saleDetail.delete}">
+                            Annuler la vente
+                        </button>
+                    </form>
+                </section>
+
+                <section th:if="${maVente and article.getDateDebutEncheres().isAfter(now)}">
+                    <a th:href="@{/vendre/{id}/modifier-vente(id=${article.id})}"
+                    th:text="#{saleDetail.modify}">
+                        Modifier la vente
+                    </a>
+                </section>
             </section>
 
             <section th:if="${!maVente and article.statut == 1}">
