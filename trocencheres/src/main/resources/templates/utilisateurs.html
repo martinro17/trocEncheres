@@ -28,11 +28,22 @@
 
         <div th:if="${erreur}" class="alert alert-danger"
              th:text="${erreur}"></div>
+             
+             <div class="mb-3">
+			    <label for="recherche-utilisateur" class="form-label">
+			        Rechercher un utilisateur
+			    </label>
+			
+			    <input type="text"
+			           id="recherche-utilisateur"
+			           class="form-control"
+			           placeholder="Pseudo, nom, email, rôle, statut...">
+			</div>
 
         <div class="admin-card">
             <div class="table-responsive">
 
-                <table class="table admin-table align-middle">
+                <table id="table-utilisateurs" class="table admin-table align-middle">
 
                     <thead>
                     <tr>
@@ -48,7 +59,7 @@
                     </thead>
 
                     <tbody>
-                    <tr th:each="utilisateur : ${utilisateurs}">
+                    <tr th:each="utilisateur : ${utilisateurs}" class="ligne-utilisateur">
 
                         <td th:text="${utilisateur.pseudo}"></td>
                         <td th:text="${utilisateur.nom}"></td>
@@ -70,14 +81,20 @@
                         
                         <!-- Statut provisoire -->
 						<td>
-						    <span class="badge bg-secondary">
-						        Non disponible
+						    <span th:if="${utilisateur.email != null
+						                   and utilisateur.email.endsWith('@example.invalid')}">
+						        Anonymisé
+						    </span>
+						
+						    <span th:unless="${utilisateur.email != null
+						                       and utilisateur.email.endsWith('@example.invalid')}">
+						        Actif
 						    </span>
 						</td>
 						
 						<!-- Actions -->
 						<td class="col-actions">
-   							<div class="d-flex flex-nowrap gap-2">		
+   							<div class="d-flex flex-nowrap gap-2">
 						
 						        <!-- Désactivation : en attente de la méthode d'Hélène -->
 						        <button type="button"
@@ -109,6 +126,12 @@
 						</td>
 
                     </tr>
+                    
+                    <tr id="aucun-resultat" hidden>
+					    <td colspan="8" class="text-center">
+					        Aucun utilisateur ne correspond à votre recherche.
+					    </td>
+					</tr>
 
                     <tr th:if="${#lists.isEmpty(utilisateurs)}">
                         <td colspan="8" class="text-center"
@@ -131,6 +154,8 @@
     </div>
 </main>
 
-<th:block id="scripts"></th:block>
+<th:block id="scripts">
+    <script th:src="@{/js/recherche-utilisateurs.js}"></script>
+</th:block>
 </body>
 </html>

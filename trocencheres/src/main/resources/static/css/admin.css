@@ -196,22 +196,37 @@
     box-shadow: 0 0 0 0.2rem rgba(71, 118, 91, 0.15);
 }
 
+.admin-page {
+    width: min(1200px, 98%);
+    max-width: 100%;
+}
 
 /* ACTIONS - TABLEAU UTILISATEURS */
 
+.admin-table {
+    width: 100%;
+    margin-bottom: 0;
+    table-layout: auto;
+}
+
+.admin-table td,
+.admin-table th {
+    padding: 7px 6px;
+    font-size: 0.9rem;
+}
+
 .admin-table .col-actions {
-    min-width: 290px;
-    white-space: nowrap;
+    min-width: 250px;
 }
 
 .admin-table .col-actions .btn {
-    white-space: nowrap;
+    padding: 4px 6px;
+    font-size: 0.8rem;
 }
 
 .admin-table .col-actions form {
     margin: 0;
 }
-
 
 /* =========================================
    RESPONSIVE
