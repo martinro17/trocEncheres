@@ -18,86 +18,161 @@
 </head>
 
 <body>
-    <main class="main-content">
 
-        <h1 th:text="#{editPassword.heading}">
-            Modifier mon mot de passe
-        </h1>
+<main class="main-content">
 
-        <section>
-            <form th:action="@{/profil/modifier-mdp}"
-                  method="post"
-                  class="modifier-mdp-form">
+    <h1 th:text="#{editPassword.heading}">
+        Modifier mon mot de passe
+    </h1>
 
-                <div>
-                    <label for="ancienMotDePasse"
-                           th:text="#{editPassword.oldPassword}">
-                        Ancien mot de passe (*) :
-                    </label>
+    <section>
 
-                    <input type="password"
-                           name="ancienMotDePasse"
-                           id="ancienMotDePasse"
-                           required>
+        <form th:action="@{/profil/modifier-mdp}"
+              method="post"
+              class="modifier-mdp-form">
 
-                    <p th:if="${erreurAncienMdp}"
-                       th:text="${erreurAncienMdp}"></p>
+            <!-- Ancien mot de passe -->
+            <div class="form-group">
 
-                    <label for="nouveauMotDePasse"
-                           th:text="#{editPassword.newPassword}">
-                        Nouveau mot de passe (*) :
-                    </label>
+                <label for="ancienMotDePasse"
+                       th:text="#{editPassword.oldPassword}">
+                    Ancien mot de passe (*)
+                </label>
 
-                    <input type="password"
-                           name="nouveauMotDePasse"
-                           id="nouveauMotDePasse"
-                           required>
-                           
-					<ul class="password-criteria">
-					    <li id="longueur">❌ Entre 8 et 20 caractères</li>
-					    <li id="majuscule">❌ Contient une majuscule</li>
-					    <li id="minuscule">❌ Contient une minuscule</li>
-					    <li id="chiffre">❌ Contient un chiffre</li>
-					    <li id="special">❌ Contient un caractère spécial</li>
-					</ul>
+                <input type="password"
+                       name="ancienMotDePasse"
+                       id="ancienMotDePasse"
+                       autocomplete="current-password"
+                       required
+                       aria-describedby="erreurAncienMdp">
 
-                    <p th:if="${erreurNouveauMdp}"
-                       th:text="${erreurNouveauMdp}"></p>
+                <p id="erreurAncienMdp"
+                   class="message-erreur"
+                   th:if="${erreurAncienMdp}"
+                   th:text="${erreurAncienMdp}">
+                </p>
 
-                    <label for="confirmation"
-                           th:text="#{editPassword.confirmation}">
-                        Confirmation du nouveau mot de passe (*) :
-                    </label>
+            </div>
 
-                    <input type="password"
-                           id="confirmation"
-                           name="confirmation"
-                           required>
-                           
-                    <p id="messageConfirmation"></p>
+            <!-- Nouveau mot de passe -->
+            <div class="form-group">
 
-                    <p th:if="${erreurConfirmation}"
-                       th:text="${erreurConfirmation}"></p>
+                <label for="nouveauMotDePasse"
+                       th:text="#{editPassword.newPassword}">
+                    Nouveau mot de passe (*)
+                </label>
+
+                <input type="password"
+                       name="nouveauMotDePasse"
+                       id="nouveauMotDePasse"
+                       data-password-input
+                       autocomplete="new-password"
+                       required
+                       aria-describedby="passwordHelp passwordCriteria">
+
+                <p id="passwordHelp"
+                   class="password-help"
+                   th:text="#{editPassword.requirements}">
+                    Le mot de passe doit contenir entre 8 et 20 caractères,
+                    une majuscule, un chiffre et un caractère spécial.
+                </p>
+
+                <!-- Critères dynamiques -->
+                <ul id="passwordCriteria"
+                    class="password-criteria"
+                    aria-live="polite">
+
+                    <li id="longueur" data-rule="length"
+					    data-label="Entre 8 et 20 caractères">
+					    ○ Entre 8 et 20 caractères
+					</li>
+					
+					<li id="majuscule" data-rule="uppercase"
+					    data-label="Contient une majuscule">
+					    ○ Contient une majuscule
+					</li>
+					
+					<li id="chiffre" data-rule="digit"
+					    data-label="Contient un chiffre">
+					    ○ Contient un chiffre
+					</li>
+					
+					<li id="special" data-rule="special"
+					    data-label="Contient un caractère spécial">
+					    ○ Contient un caractère spécial
+					</li>
+
+                </ul>
+
+                <!-- Barre de progression -->
+                <div class="password-progress">
+                    <div id="passwordProgress"></div>
                 </div>
 
-                <div>
-                    <button type="submit"
-                            th:text="#{editPassword.submit}">
-                        Modifier
-                    </button>
+                <p id="passwordProgressText"
+                   class="password-progress-text">
+                    0 / 4 critères validés
+                </p>
 
-                    <a th:href="@{/profil}"
-                       th:text="#{editPassword.cancel}">
-                        Annuler
-                    </a>
-                </div>
+                <p id="erreurNouveauMdp"
+                   class="message-erreur"
+                   th:if="${erreurNouveauMdp}"
+                   th:text="${erreurNouveauMdp}">
+                </p>
 
-            </form>
-        </section>
-    </main>
+            </div>
 
-    <th:block id="scripts">
-	    <script th:src="@{/js/validation-mdp.js}"></script>
-	</th:block>
+            <!-- Confirmation -->
+            <div class="form-group">
+
+                <label for="confirmation"
+                       th:text="#{editPassword.confirmation}">
+                    Confirmation du nouveau mot de passe (*)
+                </label>
+
+                <input type="password"
+                       id="confirmation"
+                       name="confirmation"
+                       autocomplete="new-password"
+                       required
+                       aria-describedby="messageConfirmation">
+
+                <p id="messageConfirmation"
+                   aria-live="polite">
+                </p>
+
+                <p id="erreurConfirmation"
+                   class="message-erreur"
+                   th:if="${erreurConfirmation}"
+                   th:text="${erreurConfirmation}">
+                </p>
+
+            </div>
+
+            <!-- Boutons -->
+            <div class="form-actions">
+
+                <button type="submit"
+                        th:text="#{editPassword.submit}">
+                    Modifier
+                </button>
+
+                <a th:href="@{/profil}"
+                   th:text="#{editPassword.cancel}">
+                    Annuler
+                </a>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</main>
+
+<th:block id="scripts">
+    <script th:src="@{/js/validation-mdp.js}" defer></script>
+</th:block>
+
 </body>
 </html>

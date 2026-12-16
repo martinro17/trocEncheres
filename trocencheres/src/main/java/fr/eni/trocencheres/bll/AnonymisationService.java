@@ -1,0 +1,141 @@
+
+package fr.eni.trocencheres.bll;
+
+import java.util.Comparator;
+import java.util.List;
+import java.util.UUID;
+
+import org.springframework.security.crypto.factory.PasswordEncoderFactories;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import fr.eni.trocencheres.bo.Adresse;
+import fr.eni.trocencheres.bo.ArticleAVendre;
+import fr.eni.trocencheres.bo.Enchere;
+import fr.eni.trocencheres.bo.Utilisateur;
+import fr.eni.trocencheres.dal.AnonymisationDAO;
+import fr.eni.trocencheres.dal.ArticleAVendreDAO;
+import fr.eni.trocencheres.dal.EnchereDAO;
+import fr.eni.trocencheres.dal.UtilisateurDAO;
+
+@Service
+public class AnonymisationService {
+
+    private static final int STATUT_NON_COMMENCEE = 0;
+    private static final int STATUT_EN_COURS = 1;
+    private static final int STATUT_ANNULEE = 100;
+
+    private final UtilisateurDAO utilisateurDAO;
+    private final ArticleAVendreDAO articleDAO;
+    private final EnchereDAO enchereDAO;
+    private final AnonymisationDAO anonymisationDAO;
+
+    private final PasswordEncoder passwordEncoder =
+            PasswordEncoderFactories.createDelegatingPasswordEncoder();
+
+    public AnonymisationService(
+            UtilisateurDAO utilisateurDAO,
+            ArticleAVendreDAO articleDAO,
+            EnchereDAO enchereDAO,
+            AnonymisationDAO anonymisationDAO) {
+
+        this.utilisateurDAO = utilisateurDAO;
+        this.articleDAO = articleDAO;
+        this.enchereDAO = enchereDAO;
+        this.anonymisationDAO = anonymisationDAO;
+    }
+
+    @Transactional
+    public void anonymiserCompte(String pseudo) {
+
+        // 1. Récupération du compte
+        Utilisateur utilisateur = utilisateurDAO.findById(pseudo);
+
+        // 2. Récupération des ventes du vendeur
+        List<ArticleAVendre> articles =
+                articleDAO.findByVendeurPseudo(pseudo);
+
+        for (ArticleAVendre article : articles) {
+
+            int statut = article.getStatut();
+
+            if (statut == STATUT_NON_COMMENCEE) {
+
+                // Vente non commencée : annulation simple
+                annulerVente(article);
+
+            } else if (statut == STATUT_EN_COURS) {
+
+                // Vente en cours : remboursement puis annulation
+                rembourserMeilleurEncherisseur(article);
+                annulerVente(article);
+            }
+        }
+
+        // 3. Création d'une adresse neutre
+        Adresse adresseNeutre =
+                anonymisationDAO.creerAdresseNeutre();
+
+        // 4. Neutralisation des informations personnelles
+        utilisateur.setNom("Anonymise");
+        utilisateur.setPrenom("Anonymise");
+        utilisateur.setEmail(
+                "anonyme-" + UUID.randomUUID() + "@example.invalid"
+        );
+        utilisateur.setTelephone(null);
+
+        // Génération d'un mot de passe aléatoire et encodé
+        utilisateur.setMotDePasse(
+                passwordEncoder.encode(UUID.randomUUID().toString())
+        );
+
+        utilisateur.setAdresse(adresseNeutre);
+        utilisateur.setCredit(0);
+        utilisateur.setAdmin(false);
+
+        // 5. Enregistrement du compte modifié
+        utilisateurDAO.update(utilisateur);
+    }
+
+    private void annulerVente(ArticleAVendre article) {
+
+        article.setStatut(STATUT_ANNULEE);
+
+        articleDAO.update(article);
+    }
+
+    private void rembourserMeilleurEncherisseur(
+            ArticleAVendre article) {
+
+        List<Enchere> encheres =
+                enchereDAO.findByArticleAVendreId(article.getId());
+
+        if (encheres.isEmpty()) {
+            return;
+        }
+
+        // Recherche de l'enchère la plus élevée
+        Enchere meilleureEnchere = encheres.stream()
+                .max(Comparator.comparingInt(Enchere::getMontant))
+                .orElseThrow();
+
+        String pseudoEncherisseur =
+                meilleureEnchere.getAcquereur().getPseudo();
+
+        // Récupération du crédit réel en base
+        Utilisateur encherisseur =
+                utilisateurDAO.findById(pseudoEncherisseur);
+
+        int nouveauCredit = Math.addExact(
+                encherisseur.getCredit(),
+                meilleureEnchere.getMontant()
+        );
+
+        // Remboursement de l'enchérisseur
+        utilisateurDAO.updateCredit(
+                pseudoEncherisseur,
+                nouveauCredit
+        );
+    }
+}

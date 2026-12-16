@@ -23,6 +23,25 @@
             <p th:if="${erreur}" th:text="${erreur}" role="alert"></p>
 
             <section>
+                <div th:if="${gagnant != null}">
+                    <h3>Vente remportée</h3>
+                    <p>
+                        Acquéreur :
+                        <span th:text="${gagnant.pseudo}"></span>
+                    </p>
+                    <p>
+                        Montant remporté :
+                        <span th:text="${meilleureOffre.montant}"></span> points
+                    </p>
+                </div>
+
+                <form th:if="${maVente and article.statut == 2 and gagnant != null}"
+                    th:action="@{/encheres/{id}/livrer(id=${article.id})}"
+                    method="post"
+                    onsubmit="return confirm('Confirmer que le retrait a été effectué ?');">
+                    <button type="submit">Retrait effectué</button>
+                </form>
+
                 <div>
                     <p th:text="#{saleDetail.article}">Article :</p>
                     <p th:text="${article.nom}">Nom de l'article</p>

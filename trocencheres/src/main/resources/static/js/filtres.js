@@ -1,4 +1,3 @@
-
 const formFiltres = document.getElementById('form-filtres-personnels');
 const btnAchats = document.getElementById('bouton-achats');
 const btnVentes = document.getElementById('bouton-ventes');
@@ -30,27 +29,27 @@ if (formFiltres && btnAchats && btnVentes && filtresAchats && filtresVentes) {
     btnAchats.addEventListener('change', () => {
         console.log("Clic sur Achats détecté");
         actualiserAffichage();
-        formFiltres.submit();
+        formFiltres.requestSubmit();
     });
 
     btnVentes.addEventListener('change', () => {
         console.log("Clic sur Mes ventes détecté");
         actualiserAffichage();
-        formFiltres.submit();
+        formFiltres.requestSubmit();
     });
 
     filtresAchats.addEventListener('change', () => {
         console.log("Changement filtre achats");
-        formFiltres.submit();
+        formFiltres.requestSubmit();
     });
 
     filtresVentes.addEventListener('change', () => {
         console.log("Changement filtre ventes");
-        formFiltres.submit();
+        formFiltres.requestSubmit();
     });
 
-	} else {
+} else {
 
-	    console.log("Filtres personnels non disponibles : utilisateur non connecté.");
+    console.log("Filtres personnels non disponibles : utilisateur non connecté.");
 
-	}
+}

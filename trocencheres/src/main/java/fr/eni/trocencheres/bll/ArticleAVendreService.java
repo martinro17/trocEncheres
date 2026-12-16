@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.text.Normalizer;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Comparator;
@@ -60,15 +61,16 @@ public class ArticleAVendreService {
     @Transactional
     public void mettreEnVente(ArticleAVendre article) {
         verifierArticle(article);
-
         article.setStatut(statutInitial(article));
         article.setPrixVente(article.getPrixInitial());
-
         // Sans lieu de retrait précisé, on prend l'adresse du vendeur.
         if (article.getRetrait() == null) {
-            throw new BusinessException("L'adresse de retrait est obligatoire.");
+            if (article.getVendeur() == null
+                    || article.getVendeur().getAdresse() == null) {
+                throw new BusinessException("Aucune adresse de retrait disponible.");
+            }
+            article.setRetrait(article.getVendeur().getAdresse());
         }
-
         if (article.getRetrait().getId() == 0) {
             adresseDAO.save(article.getRetrait());
         }
@@ -115,22 +117,26 @@ public class ArticleAVendreService {
     }
 
     // Filtrer les enchères actives par nom et par catégorie.
-
     public List<ArticleAVendre> filtrer(String nom, long categorieId) {
-        List<ArticleAVendre> base = categorieId > 0 ? articleDAO.findByCategorieId(categorieId) : articleDAO.findAll();
-
-        String recherche = nom == null ? "" : nom.trim().toLowerCase();
-
-        return base.stream().filter(a -> a.getStatut() == STATUT_EN_COURS)
-                .filter(a -> a.getNom() != null && a.getNom().toLowerCase().contains(recherche)).toList();
+        List<ArticleAVendre> base = categorieId > 0
+                ? articleDAO.findByCategorieId(categorieId)
+                : articleDAO.findAll();
+        String recherche = normaliserTexte(nom);
+        return base.stream()
+                .filter(a -> a.getStatut() == STATUT_EN_COURS)
+                .filter(a -> normaliserTexte(a.getNom()).contains(recherche))
+                .toList();
     }
 
     // Le gagnant d'une vente : la meilleure offre, une fois les enchères terminées.
     // Vide s'il n'y a pas eu d'offre (l'objet n'est alors pas vendu).
-
     public Optional<Utilisateur> gagnant(long articleId) {
         ArticleAVendre article = consulterVente(articleId);
-        if (article.getStatut() != STATUT_CLOTUREE && article.getStatut() != STATUT_LIVREE) {
+        if (article == null) {
+            throw new BusinessException("Article introuvable.");
+        }
+        if (article.getStatut() != STATUT_CLOTUREE
+                && article.getStatut() != STATUT_LIVREE) {
             return Optional.empty();
         }
         return meilleureOffre(articleId).map(Enchere::getAcquereur);
@@ -186,7 +192,6 @@ public class ArticleAVendreService {
     @Transactional
     public void livrer(long articleId, String pseudoVendeur) {
         ArticleAVendre article = consulterVente(articleId);
-
         if (article.getVendeur() == null || article.getVendeur().getPseudo() == null
                 || !article.getVendeur().getPseudo().equals(pseudoVendeur)) {
             throw new BusinessException("Seul le vendeur peut confirmer la livraison.");
@@ -195,21 +200,17 @@ public class ArticleAVendreService {
             throw new BusinessException(
                     "La livraison n'est possible que pour une vente dont les enchères sont terminées.");
         }
-
         Optional<Enchere> meilleure = meilleureOffre(articleId);
         if (meilleure.isEmpty()) {
             throw new BusinessException("Cette vente n'a pas d'acquéreur : il n'y a rien à livrer.");
         }
-
         Utilisateur vendeur = utilisateurDAO.findById(pseudoVendeur);
         if (vendeur == null) {
             throw new BusinessException("Utilisateur introuvable.");
         }
-
         // Le vendeur reçoit les points après la livraison.
         int points = meilleure.get().getMontant();
         utilisateurDAO.updateCredit(pseudoVendeur, vendeur.getCredit() + points);
-
         article.setPrixVente(points);
         article.setStatut(STATUT_LIVREE);
         articleDAO.update(article);
@@ -266,153 +267,100 @@ public class ArticleAVendreService {
         }
     }
 
-    public void ajouterPhoto(long id, MultipartFile photo)
-
-            throws IOException {
-
+    public void ajouterPhoto(long id, MultipartFile photo) throws IOException {
         if (photo == null || photo.isEmpty()) {
-
             throw new IllegalArgumentException("Aucune photo sélectionnée");
-
         }
-
         // Validate image type
-
         String contentType = photo.getContentType();
-
         Map<String, String> extensions = Map.of(
-
                 "image/jpeg", ".jpg",
-
                 "image/png", ".png",
-
                 "image/gif", ".gif",
-
-                "image/webp", ".webp"
-
-        );
-
+                "image/webp", ".webp");
         String extension = extensions.get(contentType);
-
         if (extension == null) {
-
             throw new IllegalArgumentException("Format d'image invalide");
-
         }
-
         // Generate unique filename
-
         String fileName = UUID.randomUUID() + extension;
-
         // Create upload directory
-
         Path directory = Paths.get("uploads")
-
                 .toAbsolutePath()
-
                 .normalize();
-
         Files.createDirectories(directory);
-
         // Save image
-
         Path filePath = directory.resolve(fileName);
-
         Files.copy(photo.getInputStream(), filePath);
-
         // Update photo path in database
-
         articleDAO.updatePhoto(id, fileName);
-
     }
 
     // Récupérer les articles sur lesquels l'utilisateur a enchéri,
-
     // en supprimant les doublons.
-
     private List<ArticleAVendre> recupererArticlesEncheris(String pseudo) {
-
         return enchereDAO.findByAcquereurPseudo(pseudo).stream()
-
                 .map(Enchere::getArticleAVendre)
-
                 .collect(Collectors.toMap(
-
                         ArticleAVendre::getId,
-
                         Function.identity(),
-
                         (premier, doublon) -> premier,
-
-                        LinkedHashMap::new
-
-                ))
-
+                        LinkedHashMap::new))
                 .values()
-
                 .stream()
-
                 .toList();
-
     }
 
     // Articles sur lesquels l'utilisateur a enchéri
-
     // et dont les enchères sont encore ouvertes.
-
-    public List<ArticleAVendre> listerMesEncheresEnCours(String pseudo) {
-
+    public List<ArticleAVendre> filtrerMesEncheresEnCours(
+            String pseudo, String nomArticle, long categorie) {
         return recupererArticlesEncheris(pseudo).stream()
-
                 .filter(a -> a.getStatut() == STATUT_EN_COURS)
-
+                .filter(a -> nomArticle == null
+                        || a.getNom().toLowerCase().contains(nomArticle.toLowerCase()))
+                .filter(a -> categorie == 0
+                        || a.getCategorie().getId() == categorie)
                 .toList();
-
     }
 
     // Articles remportés par l'utilisateur.
-
-    public List<ArticleAVendre> listerMesEncheresRemportees(String pseudo) {
-
+    public List<ArticleAVendre> filtrerMesEncheresRemportees(
+            String pseudo, String nomArticle, long categorie) {
         return recupererArticlesEncheris(pseudo).stream()
-
                 .filter(a -> a.getStatut() == STATUT_CLOTUREE
-
                         || a.getStatut() == STATUT_LIVREE)
-
                 .filter(a -> gagnant(a.getId())
-
                         .map(g -> g.getPseudo().equals(pseudo))
-
                         .orElse(false))
-
+                .filter(a -> nomArticle == null
+                        || a.getNom().toLowerCase().contains(nomArticle.toLowerCase()))
+                .filter(a -> categorie == 0
+                        || a.getCategorie().getId() == categorie)
                 .toList();
-
     }
 
     public List<ArticleAVendre> filtrerMesVentes(
-
             String pseudo,
-
             String nom,
-
             long categorieId,
-
             int statut) {
-
-        String recherche = nom == null ? "" : nom.trim().toLowerCase();
-
+        String recherche = normaliserTexte(nom);
         return articleDAO.findByVendeurPseudo(pseudo).stream()
-
                 .filter(a -> a.getStatut() == statut)
-
-                .filter(a -> a.getNom() != null && a.getNom().toLowerCase().contains(recherche))
-
+                .filter(a -> normaliserTexte(a.getNom()).contains(recherche))
                 .filter(a -> categorieId <= 0
-
                         || a.getCategorie().getId() == categorieId)
-
                 .toList();
+    }
 
+    private String normaliserTexte(String texte) {
+        if (texte == null) {
+            return "";
+        }
+        return Normalizer.normalize(texte, Normalizer.Form.NFD)
+                .replaceAll("\\p{M}", "")
+                .toLowerCase()
+                .trim();
     }
 }

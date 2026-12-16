@@ -86,7 +86,6 @@ public class UtilisateurController {
             return "redirect:/login";
         }
 
-        // TODO : Vérifier noms exceptions
         catch (BusinessException e) {
             model.addAttribute("erreur", e.getMessage());
             return "inscription";

@@ -45,10 +45,9 @@ public class EnchereController {
         if (article == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Article introuvable");
         }
-        // model.addAttribute("idEnchere", idEnchere);
-        // model.addAttribute("encheres", enchereService.listerEncheres(idArticle));
         model.addAttribute("article", article);
         model.addAttribute("meilleureOffre", enchereService.meilleureOffre(idArticle).orElse(null));
+        model.addAttribute("gagant", articleAVendreService.gagnant(idArticle).orElse(null));
         model.addAttribute("encherisseurs", enchereService.listerEncherisseurs(idArticle));
         model.addAttribute("now", LocalDate.now());
         if (authentication != null && authentication.isAuthenticated()) {
@@ -60,6 +59,7 @@ public class EnchereController {
         if (authentication != null && authentication.isAuthenticated()) {
             Utilisateur utilisateur = utilisateurService.findByEmail(authentication.getName());
             maVente = utilisateur != null
+                    && article.getVendeur() != null
                     && article.getVendeur().getPseudo().equals(utilisateur.getPseudo());
         }
         model.addAttribute("maVente", maVente);
@@ -68,7 +68,7 @@ public class EnchereController {
 
     @PostMapping("/{id}")
     public String placerEnchere(
-            @PathVariable long id,
+            @PathVariable("id") long id,
             @RequestParam int montant,
             Authentication authentication,
             RedirectAttributes redirectAttributes) {
@@ -89,5 +89,25 @@ public class EnchereController {
                     e.getMessage());
         }
         return "redirect:/encheres/" + id;
+    }
+
+    @PostMapping("/{id}/livrer")
+    public String livrer(
+            @PathVariable("id") long id,
+            Authentication authentication,
+            RedirectAttributes redirectAttributes) {
+        try {
+            Utilisateur vendeur = utilisateurService.findByEmail(authentication.getName());
+            if (vendeur == null) {
+                throw new BusinessException("Utilisateur introuvable.");
+            }
+            articleAVendreService.livrer(id, vendeur.getPseudo());
+            redirectAttributes.addFlashAttribute(
+                    "success",
+                    "Le retrait a été confirmé. Les points ont été crédités à votre compte.");
+        } catch (BusinessException e) {
+            redirectAttributes.addFlashAttribute("erreur", e.getMessage());
+        }
+        return "redirect:/";
     }
 }

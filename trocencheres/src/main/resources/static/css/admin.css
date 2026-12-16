@@ -196,6 +196,23 @@
     box-shadow: 0 0 0 0.2rem rgba(71, 118, 91, 0.15);
 }
 
+
+/* ACTIONS - TABLEAU UTILISATEURS */
+
+.admin-table .col-actions {
+    min-width: 290px;
+    white-space: nowrap;
+}
+
+.admin-table .col-actions .btn {
+    white-space: nowrap;
+}
+
+.admin-table .col-actions form {
+    margin: 0;
+}
+
+
 /* =========================================
    RESPONSIVE
    ========================================= */

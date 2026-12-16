@@ -43,7 +43,7 @@
                         <th th:text="#{admin.users.credit}">Crédit</th>
                         <th th:text="#{admin.users.role}">Rôle</th>
                         <th th:text="#{admin.users.status}">Statut</th>
-						<th th:text="#{admin.users.actions}">Actions</th>
+						<th class="col-actions" th:text="#{admin.users.actions}">Actions</th>
                     </tr>
                     </thead>
 
@@ -76,8 +76,8 @@
 						</td>
 						
 						<!-- Actions -->
-						<td>
-						    <div class="d-flex flex-wrap gap-2">
+						<td class="col-actions">
+   							<div class="d-flex flex-nowrap gap-2">		
 						
 						        <!-- Désactivation : en attente de la méthode d'Hélène -->
 						        <button type="button"
@@ -92,6 +92,18 @@
 						                disabled>
 						            Supprimer
 						        </button>
+						        
+						        <form th:action="@{/admin/utilisateurs/{pseudo}/anonymiser(pseudo=${utilisateur.pseudo})}"
+								      method="post"
+								      onsubmit="return confirm('Voulez-vous vraiment anonymiser ce compte ? Cette opération est difficilement réversible.');">
+								
+								    <button type="submit"
+								            class="btn btn-secondary btn-sm"
+								            th:disabled="${utilisateur.email != null and utilisateur.email.endsWith('@example.invalid')}">
+								        Anonymiser
+								    </button>
+								
+								</form>
 						
 						    </div>
 						</td>
