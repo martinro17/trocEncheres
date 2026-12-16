@@ -77,6 +77,10 @@ public class TrocEncheresSecurityConfig {
                 .hasAnyRole("USER", "ADMIN")
 
                 .requestMatchers(
+                        "/profil/modifier-mdp")
+                .hasRole("USER")
+
+                .requestMatchers(
                         "/admin",
                         "/admin/**")
                 .hasRole("ADMIN")
