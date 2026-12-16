@@ -47,7 +47,7 @@ public class EnchereController {
         }
         model.addAttribute("article", article);
         model.addAttribute("meilleureOffre", enchereService.meilleureOffre(idArticle).orElse(null));
-        model.addAttribute("gagant", articleAVendreService.gagnant(idArticle).orElse(null));
+        model.addAttribute("gagnant", articleAVendreService.gagnant(idArticle).orElse(null));
         model.addAttribute("encherisseurs", enchereService.listerEncherisseurs(idArticle));
         model.addAttribute("now", LocalDate.now());
         if (authentication != null && authentication.isAuthenticated()) {
@@ -108,6 +108,6 @@ public class EnchereController {
         } catch (BusinessException e) {
             redirectAttributes.addFlashAttribute("erreur", e.getMessage());
         }
-        return "redirect:/";
+        return "redirect:/encheres/" + id;
     }
 }

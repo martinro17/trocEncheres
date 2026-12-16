@@ -73,7 +73,8 @@ public class TrocEncheresSecurityConfig {
                         "/vendre/*/annuler-vente",
                         "/vendre/*/modifier-vente",
                         "/profil/modifier",
-                        "/encheres/*")
+                        "/encheres/*",
+                        "/encheres/*/livrer")
                 .hasAnyRole("USER", "ADMIN")
 
                 .requestMatchers(
