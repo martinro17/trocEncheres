@@ -64,7 +64,8 @@ public class UtilisateurController {
 
     @PostMapping("/inscription")
     public String inscrireUtilisateur(
-    		@Validated(ValidationGroups.Inscription.class) @ModelAttribute("utilisateur") Utilisateur utilisateur,
+    		@Validated(ValidationGroups.Inscription.class)
+    		@ModelAttribute("utilisateur") Utilisateur utilisateur,
             BindingResult bindingResult,
             @RequestParam("confirmation") String confirmation,
             Model model,

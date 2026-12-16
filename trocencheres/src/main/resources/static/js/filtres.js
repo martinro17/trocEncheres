@@ -49,6 +49,8 @@ if (formFiltres && btnAchats && btnVentes && filtresAchats && filtresVentes) {
         formFiltres.submit();
     });
 
-} else {
-    console.error("Au moins un élément HTML est introuvable.");
-}
+	} else {
+
+	    console.log("Filtres personnels non disponibles : utilisateur non connecté.");
+
+	}
