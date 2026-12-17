@@ -61,7 +61,12 @@
                     <tbody>
                     <tr th:each="utilisateur : ${utilisateurs}" class="ligne-utilisateur">
 
-                        <td th:text="${utilisateur.pseudo}"></td>
+                        <td>
+						    <a th:href="@{/profil/{pseudo}(pseudo=${utilisateur.pseudo})}"
+						       th:text="${utilisateur.pseudo}"
+						       class="text-decoration-none fw-semibold">
+						    </a>
+						</td>
                         <td th:text="${utilisateur.nom}"></td>
                         <td th:text="${utilisateur.prenom}"></td>
                         <td th:text="${utilisateur.email}"></td>

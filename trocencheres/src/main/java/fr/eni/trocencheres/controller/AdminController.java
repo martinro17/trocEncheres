@@ -61,29 +61,29 @@ public class AdminController {
         return "utilisateurs";
     }
     
-	 // ANONYMISATION D'UN UTILISATEUR
+	// ANONYMISATION D'UN UTILISATEUR
 	
-	    @PostMapping("/utilisateurs/{pseudo}/anonymiser")
-	    public String anonymiserUtilisateur(
-	            @PathVariable("pseudo") String pseudo,
-	            RedirectAttributes redirectAttributes) {
+    @PostMapping("/utilisateurs/{pseudo}/anonymiser")
+	public String anonymiserUtilisateur(
+	    @PathVariable("pseudo") String pseudo,
+	    RedirectAttributes redirectAttributes) {
 	
-	        try {
-	            anonymisationService.anonymiserCompte(pseudo);
+	    try {
+	        anonymisationService.anonymiserCompte(pseudo);
 	
-	            redirectAttributes.addFlashAttribute(
-	                    "success",
-	                    "Le compte a bien été anonymisé.");
+	        redirectAttributes.addFlashAttribute(
+	                "success",
+	                "Le compte a bien été anonymisé.");
 	
-	        } catch (BusinessException e) {
+	    } catch (BusinessException e) {
 	
-	            redirectAttributes.addFlashAttribute(
-	                    "erreur",
-	                    e.getMessage());
-	        }
-	
-	        return "redirect:/admin/utilisateurs";
+	        redirectAttributes.addFlashAttribute(
+	                "erreur",
+	                e.getMessage());
 	    }
+	
+	    return "redirect:/admin/utilisateurs";
+	}
 
     // FORMULAIRE D'AJOUT
 
