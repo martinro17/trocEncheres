@@ -161,6 +161,7 @@ public class ArticleAVendreService {
 			if (article.getStatut() == STATUT_NON_COMMENCEE && debut != null && !debut.isAfter(aujourdhui)) {
 				article.setStatut(STATUT_EN_COURS);
 				articleDAO.update(article);
+				log.debug("Vente {} activée", article.getId());
 				nombre++;
 			}
 		}
@@ -185,6 +186,7 @@ public class ArticleAVendreService {
 			if (article.getStatut() == STATUT_EN_COURS && fin != null && !fin.isAfter(aujourdhui)) {
 				article.setStatut(STATUT_CLOTUREE);
 				articleDAO.update(article);
+				log.debug("Vente {} clôturée", article.getId());
 				nombre++;
 			}
 		}

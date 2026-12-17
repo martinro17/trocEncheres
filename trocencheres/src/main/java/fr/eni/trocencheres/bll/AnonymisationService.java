@@ -5,6 +5,8 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -22,124 +24,113 @@ import fr.eni.trocencheres.dal.UtilisateurDAO;
 @Service
 public class AnonymisationService {
 
-    private static final int STATUT_NON_COMMENCEE = 0;
-    private static final int STATUT_EN_COURS = 1;
-    private static final int STATUT_ANNULEE = 100;
+	private static final Logger log = LoggerFactory.getLogger(AnonymisationService.class);
 
-    private final UtilisateurDAO utilisateurDAO;
-    private final ArticleAVendreDAO articleDAO;
-    private final EnchereDAO enchereDAO;
-    private final AnonymisationDAO anonymisationDAO;
+	private static final int STATUT_NON_COMMENCEE = 0;
+	private static final int STATUT_EN_COURS = 1;
+	private static final int STATUT_ANNULEE = 100;
 
-    private final PasswordEncoder passwordEncoder =
-            PasswordEncoderFactories.createDelegatingPasswordEncoder();
+	private final UtilisateurDAO utilisateurDAO;
+	private final ArticleAVendreDAO articleDAO;
+	private final EnchereDAO enchereDAO;
+	private final AnonymisationDAO anonymisationDAO;
 
-    public AnonymisationService(
-            UtilisateurDAO utilisateurDAO,
-            ArticleAVendreDAO articleDAO,
-            EnchereDAO enchereDAO,
-            AnonymisationDAO anonymisationDAO) {
+	private final PasswordEncoder passwordEncoder = PasswordEncoderFactories.createDelegatingPasswordEncoder();
 
-        this.utilisateurDAO = utilisateurDAO;
-        this.articleDAO = articleDAO;
-        this.enchereDAO = enchereDAO;
-        this.anonymisationDAO = anonymisationDAO;
-    }
+	public AnonymisationService(UtilisateurDAO utilisateurDAO, ArticleAVendreDAO articleDAO, EnchereDAO enchereDAO,
+			AnonymisationDAO anonymisationDAO) {
 
-    @Transactional
-    public void anonymiserCompte(String pseudo) {
+		this.utilisateurDAO = utilisateurDAO;
+		this.articleDAO = articleDAO;
+		this.enchereDAO = enchereDAO;
+		this.anonymisationDAO = anonymisationDAO;
+	}
 
-        // 1. Récupération du compte
-        Utilisateur utilisateur = utilisateurDAO.findById(pseudo);
+	@Transactional
+	public void anonymiserCompte(String pseudo) {
 
-        // 2. Récupération des ventes du vendeur
-        annulerVentesEtRembourser(pseudo);
+		log.info("Anonymisation du compte {} demandée", pseudo);
 
-        // 3. Création d'une adresse neutre
-        Adresse adresseNeutre =
-                anonymisationDAO.creerAdresseNeutre();
+		// 1. Récupération du compte
+		Utilisateur utilisateur = utilisateurDAO.findById(pseudo);
 
-        // 4. Neutralisation des informations personnelles
-        utilisateur.setNom("Anonymise");
-        utilisateur.setPrenom("Anonymise");
-        utilisateur.setEmail(
-                "anonyme-" + UUID.randomUUID() + "@example.invalid"
-        );
-        utilisateur.setTelephone(null);
+		// 2. Récupération des ventes du vendeur
+		annulerVentesEtRembourser(pseudo);
 
-        // Génération d'un mot de passe aléatoire et encodé
-        utilisateur.setMotDePasse(
-                passwordEncoder.encode(UUID.randomUUID().toString())
-        );
+		// 3. Création d'une adresse neutre
+		Adresse adresseNeutre = anonymisationDAO.creerAdresseNeutre();
+		log.debug("Adresse neutre créée pour l'anonymisation du compte {}", pseudo);
 
-        utilisateur.setAdresse(adresseNeutre);
-        utilisateur.setCredit(0);
-        utilisateur.setAdmin(false);
+		// 4. Neutralisation des informations personnelles
+		utilisateur.setNom("Anonymise");
+		utilisateur.setPrenom("Anonymise");
+		utilisateur.setEmail("anonyme-" + UUID.randomUUID() + "@example.invalid");
+		utilisateur.setTelephone(null);
 
-        // 5. Enregistrement du compte modifié
-        utilisateurDAO.update(utilisateur);
-    }
+		// Génération d'un mot de passe aléatoire et encodé
+		utilisateur.setMotDePasse(passwordEncoder.encode(UUID.randomUUID().toString()));
 
-    private void annulerVente(ArticleAVendre article) {
+		utilisateur.setAdresse(adresseNeutre);
+		utilisateur.setCredit(0);
+		utilisateur.setAdmin(false);
 
-        article.setStatut(STATUT_ANNULEE);
+		// 5. Enregistrement du compte modifié
+		utilisateurDAO.update(utilisateur);
+		log.info("Compte {} anonymisé", pseudo);
+	}
 
-        articleDAO.update(article);
-    }
+	private void annulerVente(ArticleAVendre article) {
 
-    private void rembourserMeilleurEncherisseur(
-            ArticleAVendre article) {
+		article.setStatut(STATUT_ANNULEE);
 
-        List<Enchere> encheres =
-                enchereDAO.findByArticleAVendreId(article.getId());
+		articleDAO.update(article);
+		log.info("Vente {} annulée (anonymisation du vendeur)", article.getId());
+	}
 
-        if (encheres.isEmpty()) {
-            return;
-        }
+	private void rembourserMeilleurEncherisseur(ArticleAVendre article) {
 
-        // Recherche de l'enchère la plus élevée
-        Enchere meilleureEnchere = encheres.stream()
-                .max(Comparator.comparingInt(Enchere::getMontant))
-                .orElseThrow();
+		List<Enchere> encheres = enchereDAO.findByArticleAVendreId(article.getId());
 
-        String pseudoEncherisseur =
-                meilleureEnchere.getAcquereur().getPseudo();
+		if (encheres.isEmpty()) {
+			log.debug("Aucune enchère à rembourser sur l'article {}", article.getId());
+			return;
+		}
 
-        // Récupération du crédit réel en base
-        Utilisateur encherisseur =
-                utilisateurDAO.findById(pseudoEncherisseur);
+		// Recherche de l'enchère la plus élevée
+		Enchere meilleureEnchere = encheres.stream().max(Comparator.comparingInt(Enchere::getMontant)).orElseThrow();
 
-        int nouveauCredit = Math.addExact(
-                encherisseur.getCredit(),
-                meilleureEnchere.getMontant()
-        );
+		String pseudoEncherisseur = meilleureEnchere.getAcquereur().getPseudo();
 
-        // Remboursement de l'enchérisseur
-        utilisateurDAO.updateCredit(
-                pseudoEncherisseur,
-                nouveauCredit
-        );
-    }
-    
-    @Transactional
-    public void annulerVentesEtRembourser(String pseudo) {
+		// Récupération du crédit réel en base
+		Utilisateur encherisseur = utilisateurDAO.findById(pseudoEncherisseur);
 
-        List<ArticleAVendre> articles =
-                articleDAO.findByVendeurPseudo(pseudo);
+		int nouveauCredit = Math.addExact(encherisseur.getCredit(), meilleureEnchere.getMontant());
 
-        for (ArticleAVendre article : articles) {
+		// Remboursement de l'enchérisseur
+		utilisateurDAO.updateCredit(pseudoEncherisseur, nouveauCredit);
+		log.info("{} points remboursés à {} (article {}, vente annulée)", meilleureEnchere.getMontant(),
+				pseudoEncherisseur, article.getId());
+	}
 
-            int statut = article.getStatut();
+	@Transactional
+	public void annulerVentesEtRembourser(String pseudo) {
 
-            if (statut == STATUT_NON_COMMENCEE) {
+		List<ArticleAVendre> articles = articleDAO.findByVendeurPseudo(pseudo);
+		log.debug("{} vente(s) trouvée(s) pour le vendeur {}", articles.size(), pseudo);
 
-                annulerVente(article);
+		for (ArticleAVendre article : articles) {
 
-            } else if (statut == STATUT_EN_COURS) {
+			int statut = article.getStatut();
 
-                rembourserMeilleurEncherisseur(article);
-                annulerVente(article);
-            }
-        }
-    }
+			if (statut == STATUT_NON_COMMENCEE) {
+
+				annulerVente(article);
+
+			} else if (statut == STATUT_EN_COURS) {
+
+				rembourserMeilleurEncherisseur(article);
+				annulerVente(article);
+			}
+		}
+	}
 }

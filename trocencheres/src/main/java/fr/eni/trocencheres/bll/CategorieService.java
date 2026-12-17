@@ -27,6 +27,7 @@ public class CategorieService {
 	}
 
 	public List<Categorie> listerCategories() {
+		log.debug("Liste des catégories demandée");
 		return categorieDAO.findAll();
 	}
 

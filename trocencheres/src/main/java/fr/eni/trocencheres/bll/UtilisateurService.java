@@ -38,6 +38,7 @@ public class UtilisateurService {
 	@Transactional
 	public void inscrire(Utilisateur utilisateur) {
 		if (utilisateur == null) {
+			log.warn("Inscription refusée : objet utilisateur null");
 			throw new BusinessException("Les informations de l'utilisateur sont obligatoires.");
 		}
 		verifierRempli(utilisateur.getPseudo(), "Le pseudo est obligatoire.");
@@ -60,6 +61,7 @@ public class UtilisateurService {
 		utilisateur.setAdmin(false);
 
 		if (utilisateur.getAdresse() == null) {
+			log.warn("Inscription refusée : adresse manquante (pseudo : {})", utilisateur.getPseudo());
 			throw new BusinessException("L'adresse est obligatoire.");
 		}
 		if (utilisateur.getAdresse().getId() == 0) {
@@ -95,7 +97,7 @@ public class UtilisateurService {
 		verifierRempli(utilisateur.getTelephone(), "Le téléphone est obligatoire.");
 
 		if (utilisateur.getAdresse() == null) {
-
+			log.warn("Modification de profil refusée pour {} : adresse manquante", pseudoConnecte);
 			throw new BusinessException("L'adresse est obligatoire.");
 
 		}
@@ -182,6 +184,7 @@ public class UtilisateurService {
 
 	private void verifierRempli(String valeur, String message) {
 		if (valeur == null || valeur.isBlank()) {
+			log.warn("Validation échouée : {}", message);
 			throw new BusinessException(message);
 		}
 	}
@@ -224,6 +227,7 @@ public class UtilisateurService {
 
 	// Liste de tous les utilisateurs pour l'administration.
 	public List<Utilisateur> listerUtilisateurs() {
+		log.debug("Liste des utilisateurs demandée");
 		return utilisateurDAO.findAll();
 	}
 }
