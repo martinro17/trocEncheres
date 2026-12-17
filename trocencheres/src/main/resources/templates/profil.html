@@ -41,19 +41,25 @@
                     <p th:text="${utilisateur.telephone}">0600000000</p>
                 </div>
 
-                <div>
-                    <!-- Son propre profil -->
-                    <a th:if="${monProfil}" th:href="@{/profil/modifier}" class="btn btn-success" th:text="#{profile.edit}">
-                        Modifier </a>
+                <div th:if="${monProfil}" class="profile-actions">
+                    <a th:href="@{/profil/modifier}"
+                    class="btn btn-success"
+                    th:text="#{profile.edit}">
+                        Modifier
+                    </a>
 
-                    <!-- Profil d'un autre utilisateur -->
-                    <a th:unless="${monProfil}" th:href="@{/}" class="btn btn-success" th:text="#{profile.back}"> Retour </a>
-                </div>
-
-                <div th:if="${monProfil}">
-                    <a th:href="@{/profil/credits}" class="btn btn-success"
+                    <a th:href="@{/profil/credits}"
+                    class="btn btn-success"
                     th:text="#{profile.buyCredits}">
                         Acheter des crédits
+                    </a>
+                </div>
+
+                <div th:unless="${monProfil}" class="profile-actions">
+                    <a th:href="@{/}"
+                    class="btn btn-success"
+                    th:text="#{profile.back}">
+                        Retour
                     </a>
                 </div>
 

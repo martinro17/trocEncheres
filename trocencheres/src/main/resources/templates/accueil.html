@@ -159,11 +159,10 @@
             <h2 th:text="#{home.results.title}">Résultats des enchères</h2>
             <div>
                 <article th:each="article : ${articles}">
-                    <div th:if="${article.photo != null}">
+                    <div th:if="${article.photo != null}" class="article-image">
                         <a th:href="@{/encheres/{id}(id=${article.id})}">
                             <img th:src="@{/uploads/{f}(f=${article.photo})}"
-                                th:alt="${article.nom}"
-                                style="max-width: 200px; max-height: 200px; object-fit: cover;">
+                                th:alt="${article.nom}">
                         </a>
                     </div>
                     <h3><a th:href="@{/encheres/{id}(id=${article.id})}" th:text="${article.nom}">Nom article</a></h3>
