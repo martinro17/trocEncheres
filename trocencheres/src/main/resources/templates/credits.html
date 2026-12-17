@@ -3,11 +3,14 @@
       th:replace="~{layout/layout :: layout(
           titrePage=~{::title},
           contenuPage=~{::main},
-          ressourcesSupp=~{},
+          ressourcesSupp=~{::#ressources-css},
           scripts=~{::#scripts}
       )}">
     <head>
         <title th:text="#{credits.title}">Acheter des crédits</title>
+        <th:block id="ressources-css">
+            <link rel="stylesheet" th:href="@{/css/credits.css}" />
+        </th:block>
     </head>
     <body>
         <main class="main-content">

@@ -1,0 +1,128 @@
+@charset "UTF-8";
+
+/* ===== Page achat de crédits ===== */
+
+/* Conteneur principal */
+
+.main-content {
+    max-width: 700px;
+    margin: 30px auto;
+    padding: 16px;
+}
+
+/* Titre */
+
+.main-content h1 {
+    color: #294c35;
+    text-align: center;
+    margin-bottom: 25px;
+    font-weight: 700;
+}
+
+/* Carte blanche */
+
+.main-content form {
+    background: #fff;
+    margin: 16px;
+    padding: 30px;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+/* Label */
+
+.main-content form label {
+    font-weight: 600;
+    color: #294c35;
+}
+
+/* Champ de saisie */
+
+.main-content form input {
+    padding: 12px;
+    border: 1px solid #ced4da;
+    border-radius: 8px;
+    font-size: 16px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.main-content form input:focus {
+    outline: none;
+    border-color: #198754;
+    box-shadow: 0 0 0 3px rgba(25, 135, 84, 0.15);
+}
+
+/* Boutons */
+
+.main-content .btn {
+    display: inline-block;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    text-decoration: none;
+    text-align: center;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+/* Acheter */
+
+.main-content form .btn-success {
+    color: #fff;
+    background: #198754;
+}
+
+.main-content form .btn-success:hover {
+    background: #146c43;
+}
+
+/* Retour au profil */
+
+.main-content > a {
+    display: block;
+    max-width: 220px;
+    margin: 20px auto;
+    color: #294c35;
+    background: #e9ecef;
+}
+
+.main-content > a:hover {
+    background: #d6d8db;
+}
+
+/* Messages d'erreur */
+
+.main-content .alert {
+    margin: 16px;
+    padding: 12px;
+    border-radius: 8px;
+}
+
+/* ===== Grand écran ===== */
+
+@media (min-width: 768px) {
+    .main-content {
+        margin: 40px auto;
+    }
+
+    .main-content form {
+        padding: 35px;
+    }
+}
+
+/* ===== Smartphone ===== */
+
+@media (max-width: 576px) {
+    .main-content form {
+        margin: 10px 0;
+        padding: 20px;
+    }
+
+    .main-content > a {
+        max-width: 100%;
+    }
+}
