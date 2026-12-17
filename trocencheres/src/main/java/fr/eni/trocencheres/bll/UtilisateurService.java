@@ -163,7 +163,7 @@ public class UtilisateurService {
 
         // 3. Anonymiser et désactiver le compte
         log.debug("Mot de passe vérifié, anonymisation du compte {}", pseudo);
-        // gestionCompteService.supprimerCompte(pseudo);
+        gestionCompteService.supprimerCompte(pseudo);
         log.info("Compte anonymisé et désactivé : {}", pseudo);
     }
 

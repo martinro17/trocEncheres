@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DataAccessException;
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.BeanPropertyRowMapper;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
@@ -79,8 +80,11 @@ public class CategorieDAOImpl implements CategorieDAO {
             namedParameters.addValue("libelle", libelle);
             return jdbcTemplate.queryForObject(FIND_BY_LIBELLE, namedParameters,
                     new BeanPropertyRowMapper<>(Categorie.class));
+        } catch (EmptyResultDataAccessException e) {
+            return null;
         } catch (DataAccessException e) {
-            throw new CategorieDAOException("Erreur lors de la récupération de la catégorie " + libelle, e);
+            throw new CategorieDAOException(
+                    "Erreur lors de la récupération de la catégorie " + libelle, e);
         }
     }
 
