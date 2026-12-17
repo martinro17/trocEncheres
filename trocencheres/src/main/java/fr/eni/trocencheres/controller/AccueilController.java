@@ -34,6 +34,7 @@ public class AccueilController {
 
     @GetMapping("/")
     public String afficherAccueil(
+            @RequestParam(name = "page", defaultValue = "0") int page,
             @RequestParam(name = "nomArticle", required = false) String nomArticle,
             @RequestParam(name = "idCategorie", required = false) Long idCategorie,
             @RequestParam(name = "typeListe", required = false) String typeListe,
@@ -109,6 +110,24 @@ public class AccueilController {
                     throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Type de liste invalide");
             }
         }
+
+        int taillePage = 6;
+        int totalArticles = articles.size();
+        int totalPages = (int) Math.ceil((double) totalArticles / taillePage);
+        if (page < 0) {
+            page = 0;
+        }
+        if (totalPages > 0 && page >= totalPages) {
+            page = totalPages - 1;
+        }
+        int debut = page * taillePage;
+        int fin = Math.min(debut + taillePage, totalArticles);
+        articles = articles.subList(debut, fin);
+
+        model.addAttribute("pageActuelle", page);
+        model.addAttribute("totalPages", totalPages);
+        model.addAttribute("totalArticles", totalArticles);
+        model.addAttribute("taillePage", taillePage);
 
         model.addAttribute("articles", articles);
         model.addAttribute("nomArticle", nomArticle);
