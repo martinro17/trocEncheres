@@ -53,25 +53,7 @@ public class AnonymisationService {
         Utilisateur utilisateur = utilisateurDAO.findById(pseudo);
 
         // 2. Récupération des ventes du vendeur
-        List<ArticleAVendre> articles =
-                articleDAO.findByVendeurPseudo(pseudo);
-
-        for (ArticleAVendre article : articles) {
-
-            int statut = article.getStatut();
-
-            if (statut == STATUT_NON_COMMENCEE) {
-
-                // Vente non commencée : annulation simple
-                annulerVente(article);
-
-            } else if (statut == STATUT_EN_COURS) {
-
-                // Vente en cours : remboursement puis annulation
-                rembourserMeilleurEncherisseur(article);
-                annulerVente(article);
-            }
-        }
+        annulerVentesEtRembourser(pseudo);
 
         // 3. Création d'une adresse neutre
         Adresse adresseNeutre =
@@ -137,5 +119,27 @@ public class AnonymisationService {
                 pseudoEncherisseur,
                 nouveauCredit
         );
+    }
+    
+    @Transactional
+    public void annulerVentesEtRembourser(String pseudo) {
+
+        List<ArticleAVendre> articles =
+                articleDAO.findByVendeurPseudo(pseudo);
+
+        for (ArticleAVendre article : articles) {
+
+            int statut = article.getStatut();
+
+            if (statut == STATUT_NON_COMMENCEE) {
+
+                annulerVente(article);
+
+            } else if (statut == STATUT_EN_COURS) {
+
+                rembourserMeilleurEncherisseur(article);
+                annulerVente(article);
+            }
+        }
     }
 }
