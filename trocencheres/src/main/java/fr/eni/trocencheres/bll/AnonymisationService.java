@@ -24,12 +24,16 @@ public class AnonymisationService {
 
     private static final int STATUT_NON_COMMENCEE = 0;
     private static final int STATUT_EN_COURS = 1;
+    private static final int STATUT_CLOTUREE = 2;
+    private static final int STATUT_LIVREE = 3;
     private static final int STATUT_ANNULEE = 100;
 
     private final UtilisateurDAO utilisateurDAO;
     private final ArticleAVendreDAO articleDAO;
     private final EnchereDAO enchereDAO;
     private final AnonymisationDAO anonymisationDAO;
+    
+    private final ArticleAVendreService articleAVendreService;
 
     private final PasswordEncoder passwordEncoder =
             PasswordEncoderFactories.createDelegatingPasswordEncoder();
@@ -38,12 +42,14 @@ public class AnonymisationService {
             UtilisateurDAO utilisateurDAO,
             ArticleAVendreDAO articleDAO,
             EnchereDAO enchereDAO,
-            AnonymisationDAO anonymisationDAO) {
+            AnonymisationDAO anonymisationDAO,
+            ArticleAVendreService articleAVendreService) {
 
         this.utilisateurDAO = utilisateurDAO;
         this.articleDAO = articleDAO;
         this.enchereDAO = enchereDAO;
         this.anonymisationDAO = anonymisationDAO;
+        this.articleAVendreService = articleAVendreService;
     }
 
     @Transactional
@@ -51,15 +57,22 @@ public class AnonymisationService {
 
         // 1. Récupération du compte
         Utilisateur utilisateur = utilisateurDAO.findById(pseudo);
+        
+        if (utilisateur == null) {
+            throw new BusinessException("Utilisateur introuvable.");
+        }
+        
+        // 2. Vérification des transactions en cours
+        verifierAbsenceTransactionsEnCours(pseudo);
 
-        // 2. Récupération des ventes du vendeur
+        // 3. Récupération des ventes du vendeur
         annulerVentesEtRembourser(pseudo);
 
-        // 3. Création d'une adresse neutre
+        // 4. Création d'une adresse neutre
         Adresse adresseNeutre =
                 anonymisationDAO.creerAdresseNeutre();
 
-        // 4. Neutralisation des informations personnelles
+        // 5. Neutralisation des informations personnelles
         utilisateur.setNom("Anonymise");
         utilisateur.setPrenom("Anonymise");
         utilisateur.setEmail(
@@ -76,7 +89,7 @@ public class AnonymisationService {
         utilisateur.setCredit(0);
         utilisateur.setAdmin(false);
 
-        // 5. Enregistrement du compte modifié
+        // 6. Enregistrement du compte modifié
         utilisateurDAO.update(utilisateur);
     }
 
@@ -139,6 +152,80 @@ public class AnonymisationService {
 
                 rembourserMeilleurEncherisseur(article);
                 annulerVente(article);
+            }
+        }
+    }
+    
+    public void verifierAbsenceTransactionsEnCours(String pseudo) {
+
+        // 1. Vérifier les ventes dont l'utilisateur est le vendeur
+        List<ArticleAVendre> ventes =
+                articleDAO.findByVendeurPseudo(pseudo);
+
+        for (ArticleAVendre article : ventes) {
+
+            int statut = article.getStatut();
+
+            if (statut == STATUT_NON_COMMENCEE
+                    || statut == STATUT_EN_COURS) {
+
+                throw new BusinessException(
+                        "Vous ne pouvez pas supprimer votre compte tant que vous avez des ventes en cours."
+                );
+            }
+
+            if (statut == ArticleAVendreService.STATUT_CLOTUREE
+                    && articleAVendreService.gagnant(article.getId()).isPresent()) {
+
+                throw new BusinessException(
+                        "Vous ne pouvez pas supprimer votre compte tant qu'un article vendu n'a pas été retiré."
+                );
+            }
+        }
+
+     // 2. Vérifier les enchères déposées par l'utilisateur
+        List<Enchere> encheres =
+                enchereDAO.findByAcquereurPseudo(pseudo);
+
+        for (Enchere enchere : encheres) {
+
+            ArticleAVendre article = enchere.getArticleAVendre();
+
+            // Vente clôturée : vérifier si l'utilisateur a remporté l'article
+            if (article.getStatut() == ArticleAVendreService.STATUT_CLOTUREE) {
+
+                boolean utilisateurGagnant =
+                        articleAVendreService.gagnant(article.getId())
+                                .map(gagnant -> gagnant.getPseudo().equals(pseudo))
+                                .orElse(false);
+
+                if (utilisateurGagnant) {
+                    throw new BusinessException(
+                            "Vous ne pouvez pas supprimer votre compte tant que vous devez retirer un article remporté."
+                    );
+                }
+            }
+
+            // Vente en cours : vérifier si l'utilisateur est le meilleur enchérisseur
+            if (article.getStatut() == ArticleAVendreService.STATUT_EN_COURS) {
+
+                List<Enchere> encheresArticle =
+                        enchereDAO.findByArticleAVendreId(article.getId());
+
+                boolean meilleurEncherisseur =
+                        encheresArticle.stream()
+                                .max((e1, e2) -> Integer.compare(
+                                        e1.getMontant(), e2.getMontant()))
+                                .map(meilleureEnchere ->
+                                        meilleureEnchere.getAcquereur()
+                                                .getPseudo().equals(pseudo))
+                                .orElse(false);
+
+                if (meilleurEncherisseur) {
+                    throw new BusinessException(
+                            "Vous ne pouvez pas supprimer votre compte tant que vous êtes le meilleur enchérisseur d'une vente en cours."
+                    );
+                }
             }
         }
     }

@@ -81,17 +81,16 @@
                         
                         <!-- Statut du compte -->
 						<td>
-							<span th:if="${utilisateur.email != null
-							               and utilisateur.email.endsWith('@example.invalid')}">
-							    Anonymisé
-							</span>
-							
-							<span th:if="${utilisateur.email == null
-							               or !utilisateur.email.endsWith('@example.invalid')}"
-							      th:text="${utilisateur.actif ? 'Actif' : 'Désactivé'}">
-							</span>
-						</td>
+						    <span th:if="${utilisateur.email != null
+						                   and utilisateur.email.endsWith('@example.invalid')}">
+						        Supprimé
+						    </span>
 						
+						    <span th:if="${utilisateur.email == null
+						                   or !utilisateur.email.endsWith('@example.invalid')}"
+						          th:text="${utilisateur.actif ? 'Actif' : 'Désactivé'}">
+						    </span>
+						</td>
 						
 						<!-- Actions -->
 						<td class="col-actions">
@@ -121,12 +120,17 @@
 						            </button>
 						        </form>
 						
-						        <!-- Supprimer : fonctionnalité à venir -->
-						        <button type="button"
-						                class="btn btn-danger btn-sm"
-						                disabled>
-						            Supprimer
-						        </button>
+						        <!-- Supprimer (anonymiser et désactiver) -->
+									<form th:if="${utilisateur.email != null
+									              and !utilisateur.email.endsWith('@example.invalid')}"
+									      th:action="@{/admin/utilisateurs/{pseudo}/supprimer(pseudo=${utilisateur.pseudo})}"
+									      method="post"
+									      onsubmit="return confirm('Voulez-vous vraiment supprimer ce compte ? Ses informations personnelles seront anonymisées et cette action est irréversible.');">
+									
+									    <button type="submit" class="btn btn-danger btn-sm">
+									        Supprimer
+									    </button>
+									</form>
 						
 						        <!-- Anonymiser -->
 						        <form th:action="@{/admin/utilisateurs/{pseudo}/anonymiser(pseudo=${utilisateur.pseudo})}"
@@ -142,7 +146,6 @@
 						
 						    </div>
 						</td>
-
 
                     </tr>
                     

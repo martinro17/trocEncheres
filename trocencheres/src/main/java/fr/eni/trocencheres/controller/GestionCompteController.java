@@ -21,7 +21,7 @@ public class GestionCompteController {
 
     @PostMapping("/{pseudo}/desactiver")
     public String desactiverCompte(
-            @PathVariable String pseudo,
+    		@PathVariable("pseudo") String pseudo,
             RedirectAttributes redirectAttributes) {
 
         gestionCompteService.desactiverCompte(pseudo);
@@ -35,13 +35,27 @@ public class GestionCompteController {
 
     @PostMapping("/{pseudo}/reactiver")
     public String reactiverCompte(
-            @PathVariable String pseudo,
+    		@PathVariable("pseudo") String pseudo,
             RedirectAttributes redirectAttributes) {
 
         gestionCompteService.reactiverCompte(pseudo);
 
         redirectAttributes.addFlashAttribute(
                 "success", "Le compte a bien été réactivé."
+        );
+
+        return "redirect:/admin/utilisateurs";
+    }
+    
+    @PostMapping("/{pseudo}/supprimer")
+    public String supprimerCompte(
+            @PathVariable("pseudo") String pseudo,
+            RedirectAttributes redirectAttributes) {
+
+        gestionCompteService.supprimerCompte(pseudo);
+
+        redirectAttributes.addFlashAttribute(
+                "success", "Le compte a bien été supprimé."
         );
 
         return "redirect:/admin/utilisateurs";
