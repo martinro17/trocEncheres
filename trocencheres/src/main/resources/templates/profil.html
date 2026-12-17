@@ -19,7 +19,7 @@
 
             <!-- Titre = pseudo du profil consulté -->
             <h1 th:text="${utilisateur.pseudo}">pseudo</h1>
-
+            <p th:if="${succes}" th:text="${succes}" class="alert alert-success"></p>
             <section>
                 <div>
                     <p th:text="#{profile.firstName}">Prénom :</p>
@@ -48,6 +48,13 @@
 
                     <!-- Profil d'un autre utilisateur -->
                     <a th:unless="${monProfil}" th:href="@{/}" class="btn btn-success" th:text="#{profile.back}"> Retour </a>
+                </div>
+
+                <div th:if="${monProfil}">
+                    <a th:href="@{/profil/credits}" class="btn btn-success"
+                    th:text="#{profile.buyCredits}">
+                        Acheter des crédits
+                    </a>
                 </div>
 
             </section>

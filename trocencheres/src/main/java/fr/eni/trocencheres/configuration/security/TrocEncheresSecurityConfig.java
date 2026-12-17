@@ -64,7 +64,8 @@ public class TrocEncheresSecurityConfig {
                         "/vendre/*/modifier-vente",
                         "/profil",
                         "/profil/*",
-                        "/profil/modifier")
+                        "/profil/modifier",
+                        "/profil/credits")
                 .hasAnyRole("USER", "ADMIN")
 
                 .requestMatchers(
@@ -75,7 +76,8 @@ public class TrocEncheresSecurityConfig {
                         "/vendre/*/modifier-vente",
                         "/profil/modifier",
                         "/encheres/*",
-                        "/encheres/*/livrer")
+                        "/encheres/*/livrer",
+                        "/profil/credits")
                 .hasAnyRole("USER", "ADMIN")
 
                 .requestMatchers(
