@@ -83,6 +83,13 @@
                 </div>
 
                 <div>
+                    <p th:text="#{saleDetail.startDate}">Début de l'enchère :</p>
+                    <p th:text="${#temporals.format(article.dateDebutEncheres, 'dd/MM/yyyy')}">
+                        01/06/2026
+                    </p>
+                </div>
+                
+                <div>
                     <p th:text="#{saleDetail.endDate}">Fin de l'enchère :</p>
                     <p th:text="${#temporals.format(article.dateFinEncheres, 'dd/MM/yyyy')}">
                         01/06/2026

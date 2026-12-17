@@ -30,6 +30,7 @@ public class UtilisateurDAOImpl implements UtilisateurDAO {
                     u.mot_de_passe,
                     u.credit,
                     u.administrateur,
+                    u.actif,
                     ad.no_adresse,
                     ad.rue,
                     ad.code_postal,
@@ -252,6 +253,7 @@ public class UtilisateurDAOImpl implements UtilisateurDAO {
             utilisateur.setMotDePasse(rs.getString("mot_de_passe"));
             utilisateur.setCredit(rs.getInt("credit"));
             utilisateur.setAdmin(rs.getBoolean("administrateur"));
+            utilisateur.setActif(rs.getBoolean("actif"));
 
             Adresse adresse = new Adresse();
             adresse.setId(rs.getLong("no_adresse"));

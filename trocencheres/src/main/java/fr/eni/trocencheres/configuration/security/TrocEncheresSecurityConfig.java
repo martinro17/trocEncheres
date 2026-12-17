@@ -20,7 +20,7 @@ public class TrocEncheresSecurityConfig {
     UserDetailsManager userDetailsManager(DataSource dataSource) {
         JdbcUserDetailsManager jdbcUserDetailsManager = new JdbcUserDetailsManager(dataSource);
         jdbcUserDetailsManager.setUsersByUsernameQuery("""
-                SELECT email, mot_de_passe, 1
+                SELECT email, mot_de_passe, actif
                 FROM UTILISATEURS
                 WHERE email = ?
                 """);
