@@ -43,6 +43,16 @@ public class Utilisateur {
 	private Adresse adresse;
 	private boolean admin;
 
+	private boolean actif = true;
+
+	public boolean isActif() {
+		return actif;
+	}
+
+	public void setActif(boolean actif) {
+		this.actif = actif;
+	}
+
 	public Utilisateur() {
 	}
 
