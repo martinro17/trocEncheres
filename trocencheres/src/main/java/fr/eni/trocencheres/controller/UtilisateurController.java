@@ -64,8 +64,7 @@ public class UtilisateurController {
 
     @PostMapping("/inscription")
     public String inscrireUtilisateur(
-    		@Validated(ValidationGroups.Inscription.class)
-    		@ModelAttribute("utilisateur") Utilisateur utilisateur,
+            @Validated(ValidationGroups.Inscription.class) @ModelAttribute("utilisateur") Utilisateur utilisateur,
             BindingResult bindingResult,
             @RequestParam("confirmation") String confirmation,
             Model model,
@@ -134,80 +133,72 @@ public class UtilisateurController {
         return "modifier-profil";
     }
 
+    @PostMapping("/profil/modifier")
+    public String modifierProfil(
+            @Validated(ValidationGroups.ModificationProfil.class) @ModelAttribute("utilisateur") Utilisateur utilisateur,
+            BindingResult bindingResult,
+            Model model,
+            Principal principal,
+            Authentication authentication,
+            HttpServletRequest request,
+            HttpServletResponse response,
+            RedirectAttributes redirectAttributes) {
 
-@PostMapping("/profil/modifier")
-public String modifierProfil(
-        @Validated(ValidationGroups.ModificationProfil.class)
-        @ModelAttribute("utilisateur") Utilisateur utilisateur,
-        BindingResult bindingResult,
-        Model model,
-        Principal principal,
-        Authentication authentication,
-        HttpServletRequest request,
-        HttpServletResponse response,
-        RedirectAttributes redirectAttributes) {
+        // Récupérer l'utilisateur connecté
+        Utilisateur utilisateurConnecte = utilisateurService.findByEmail(principal.getName());
 
-    // Récupérer l'utilisateur connecté
-    Utilisateur utilisateurConnecte =
-            utilisateurService.findByEmail(principal.getName());
+        model.addAttribute("pseudo", utilisateurConnecte.getPseudo());
+        model.addAttribute("credit", utilisateurConnecte.getCredit());
 
-    model.addAttribute("pseudo", utilisateurConnecte.getPseudo());
-    model.addAttribute("credit", utilisateurConnecte.getCredit());
+        // Vérifier les erreurs de validation
+        if (bindingResult.hasErrors()) {
+            return "modifier-profil";
+        }
 
-    // Vérifier les erreurs de validation
-    if (bindingResult.hasErrors()) {
-        return "modifier-profil";
+        try {
+            // Enregistrer les modifications
+            utilisateurService.modifierProfil(
+                    utilisateurConnecte.getPseudo(), utilisateur);
+
+            // Relire les données réellement enregistrées
+            Utilisateur utilisateurVerifie = utilisateurService.consulterProfil(
+                    utilisateurConnecte.getPseudo());
+
+            // Recharger les informations de connexion avec le nouvel email
+            UserDetails userDetails = userDetailsManager.loadUserByUsername(
+                    utilisateurVerifie.getEmail());
+
+            // Créer une nouvelle authentification
+            Authentication nouvelleAuthentification = UsernamePasswordAuthenticationToken.authenticated(
+                    userDetails,
+                    authentication.getCredentials(),
+                    userDetails.getAuthorities());
+
+            // Conserver les détails de l'authentification
+            ((UsernamePasswordAuthenticationToken) nouvelleAuthentification)
+                    .setDetails(authentication.getDetails());
+
+            // Actualiser le contexte de sécurité
+            SecurityContext context = SecurityContextHolder.createEmptyContext();
+
+            context.setAuthentication(nouvelleAuthentification);
+            SecurityContextHolder.setContext(context);
+
+            // Enregistrer le nouveau contexte dans la session
+            new HttpSessionSecurityContextRepository()
+                    .saveContext(context, request, response);
+
+            // Préparer le message de confirmation
+            redirectAttributes.addFlashAttribute("profilModifie", true);
+
+            return "redirect:/profil/modifier";
+
+        } catch (BusinessException e) {
+            model.addAttribute("erreur", e.getMessage());
+
+            return "modifier-profil";
+        }
     }
-
-    try {
-        // Enregistrer les modifications
-        utilisateurService.modifierProfil(
-                utilisateurConnecte.getPseudo(), utilisateur);
-
-        // Relire les données réellement enregistrées
-        Utilisateur utilisateurVerifie =
-                utilisateurService.consulterProfil(
-                        utilisateurConnecte.getPseudo());
-
-        // Recharger les informations de connexion avec le nouvel email
-        UserDetails userDetails =
-                userDetailsManager.loadUserByUsername(
-                        utilisateurVerifie.getEmail());
-
-        // Créer une nouvelle authentification
-        Authentication nouvelleAuthentification =
-                UsernamePasswordAuthenticationToken.authenticated(
-                        userDetails,
-                        authentication.getCredentials(),
-                        userDetails.getAuthorities());
-
-        // Conserver les détails de l'authentification
-        ((UsernamePasswordAuthenticationToken) nouvelleAuthentification)
-                .setDetails(authentication.getDetails());
-
-        // Actualiser le contexte de sécurité
-        SecurityContext context =
-                SecurityContextHolder.createEmptyContext();
-
-        context.setAuthentication(nouvelleAuthentification);
-        SecurityContextHolder.setContext(context);
-
-        // Enregistrer le nouveau contexte dans la session
-        new HttpSessionSecurityContextRepository()
-                .saveContext(context, request, response);
-
-        // Préparer le message de confirmation
-        redirectAttributes.addFlashAttribute("profilModifie", true);
-
-        return "redirect:/profil/modifier";
-
-    } catch (BusinessException e) {
-        model.addAttribute("erreur", e.getMessage());
-
-        return "modifier-profil";
-    }
-}
-
 
     @GetMapping("/profil/modifier-mdp")
     public String afficherModificationMdp() {
@@ -278,4 +269,32 @@ public String modifierProfil(
         }
     }
 
+    @GetMapping("/profil/credits")
+    public String afficherCredits() {
+        return "credits";
+    }
+
+    @PostMapping("/profil/credits")
+    public String acheterCredits(
+            @RequestParam("montant") int montant,
+            Model model,
+            RedirectAttributes redirectAttributes,
+            Principal principal) {
+        Utilisateur utilisateur = utilisateurService.findByEmail(principal.getName());
+        if (utilisateur == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        }
+        if (montant <= 0) {
+            redirectAttributes.addFlashAttribute("erreur", "Le montant doit être supérieur à zéro.");
+            return "redirect:/profil/credits";
+        }
+        try {
+            utilisateurService.crediterSolde(utilisateur.getPseudo(), montant);
+            redirectAttributes.addFlashAttribute("succes", "Crédits ajoutés avec succès !");
+            return "redirect:/profil";
+        } catch (BusinessException e) {
+            redirectAttributes.addFlashAttribute("erreur", e.getMessage());
+            return "redirect:/profil/credits";
+        }
+    }
 }
