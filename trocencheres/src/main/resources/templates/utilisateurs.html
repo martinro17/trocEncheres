@@ -79,51 +79,70 @@
                             </span>
                         </td>
                         
-                        <!-- Statut provisoire -->
+                        <!-- Statut du compte -->
 						<td>
-						    <span th:if="${utilisateur.email != null
-						                   and utilisateur.email.endsWith('@example.invalid')}">
-						        Anonymisé
-						    </span>
-						
-						    <span th:unless="${utilisateur.email != null
-						                       and utilisateur.email.endsWith('@example.invalid')}">
-						        Actif
-						    </span>
+							<span th:if="${utilisateur.email != null
+							               and utilisateur.email.endsWith('@example.invalid')}">
+							    Anonymisé
+							</span>
+							
+							<span th:if="${utilisateur.email == null
+							               or !utilisateur.email.endsWith('@example.invalid')}"
+							      th:text="${utilisateur.actif ? 'Actif' : 'Désactivé'}">
+							</span>
 						</td>
+						
 						
 						<!-- Actions -->
 						<td class="col-actions">
-   							<div class="d-flex flex-nowrap gap-2">
+						    <div class="d-flex flex-nowrap gap-2">
 						
-						        <!-- Désactivation : en attente de la méthode d'Hélène -->
-						        <button type="button"
-						                class="btn btn-warning btn-sm"
-						                disabled>
-						            Désactiver
-						        </button>
+						        <!-- Désactiver -->
+						        <form th:if="${utilisateur.actif
+						                      and !utilisateur.email.endsWith('@example.invalid')}"
+						              th:action="@{/admin/utilisateurs/{pseudo}/desactiver(pseudo=${utilisateur.pseudo})}"
+						              method="post"
+						              onsubmit="return confirm('Voulez-vous vraiment désactiver ce compte ?');">
 						
-						        <!-- Suppression : en attente de la méthode d'Hélène -->
+						            <button type="submit" class="btn btn-warning btn-sm">
+						                Désactiver
+						            </button>
+						        </form>
+						
+						        <!-- Réactiver -->
+						        <form th:if="${!utilisateur.actif
+						                      and !utilisateur.email.endsWith('@example.invalid')}"
+						              th:action="@{/admin/utilisateurs/{pseudo}/reactiver(pseudo=${utilisateur.pseudo})}"
+						              method="post"
+						              onsubmit="return confirm('Voulez-vous vraiment réactiver ce compte ?');">
+						
+						            <button type="submit" class="btn btn-success btn-sm">
+						                Réactiver
+						            </button>
+						        </form>
+						
+						        <!-- Supprimer : fonctionnalité à venir -->
 						        <button type="button"
 						                class="btn btn-danger btn-sm"
 						                disabled>
 						            Supprimer
 						        </button>
-						        
+						
+						        <!-- Anonymiser -->
 						        <form th:action="@{/admin/utilisateurs/{pseudo}/anonymiser(pseudo=${utilisateur.pseudo})}"
-								      method="post"
-								      onsubmit="return confirm('Voulez-vous vraiment anonymiser ce compte ? Cette opération est difficilement réversible.');">
-								
-								    <button type="submit"
-								            class="btn btn-secondary btn-sm"
-								            th:disabled="${utilisateur.email != null and utilisateur.email.endsWith('@example.invalid')}">
-								        Anonymiser
-								    </button>
-								
-								</form>
+						              method="post"
+						              onsubmit="return confirm('Voulez-vous vraiment anonymiser ce compte ? Cette opération est difficilement réversible.');">
+						
+						            <button type="submit"
+						                    class="btn btn-secondary btn-sm"
+						                    th:disabled="${utilisateur.email != null and utilisateur.email.endsWith('@example.invalid')}">
+						                Anonymiser
+						            </button>
+						        </form>
 						
 						    </div>
 						</td>
+
 
                     </tr>
                     
