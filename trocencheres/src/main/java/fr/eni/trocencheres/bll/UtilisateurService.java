@@ -26,18 +26,22 @@ public class UtilisateurService {
 
 	private final UtilisateurDAO utilisateurDAO;
 	private final AdresseDAO adresseDAO;
+	private final GestionCompteService gestionCompteService;
 
 	private final PasswordEncoder passwordEncoder = PasswordEncoderFactories.createDelegatingPasswordEncoder();
 
-	public UtilisateurService(UtilisateurDAO utilisateurDAO, AdresseDAO adresseDAO) {
+	public UtilisateurService(UtilisateurDAO utilisateurDAO, AdresseDAO adresseDAO,
+			GestionCompteService gestionCompteService) {
 		this.utilisateurDAO = utilisateurDAO;
 		this.adresseDAO = adresseDAO;
+		this.gestionCompteService = gestionCompteService;
 	}
 
 	// Inscription : contrôles, mot de passe chiffré, 10 points offerts.
 	@Transactional
 	public void inscrire(Utilisateur utilisateur) {
 		if (utilisateur == null) {
+			log.warn("Inscription refusée : objet utilisateur null");
 			throw new BusinessException("Les informations de l'utilisateur sont obligatoires.");
 		}
 		verifierRempli(utilisateur.getPseudo(), "Le pseudo est obligatoire.");
@@ -60,6 +64,7 @@ public class UtilisateurService {
 		utilisateur.setAdmin(false);
 
 		if (utilisateur.getAdresse() == null) {
+			log.warn("Inscription refusée : adresse manquante (pseudo : {})", utilisateur.getPseudo());
 			throw new BusinessException("L'adresse est obligatoire.");
 		}
 		if (utilisateur.getAdresse().getId() == 0) {
@@ -95,7 +100,7 @@ public class UtilisateurService {
 		verifierRempli(utilisateur.getTelephone(), "Le téléphone est obligatoire.");
 
 		if (utilisateur.getAdresse() == null) {
-
+			log.warn("Modification de profil refusée pour {} : adresse manquante", pseudoConnecte);
 			throw new BusinessException("L'adresse est obligatoire.");
 
 		}
@@ -147,13 +152,19 @@ public class UtilisateurService {
 
 	@Transactional
 	public void supprimerCompte(String pseudo, String motDePasse) {
+		// 1. Récupérer l'utilisateur
 		Utilisateur utilisateur = consulterProfil(pseudo);
+
+		// 2. Vérifier son mot de passe
 		if (!passwordEncoder.matches(motDePasse, utilisateur.getMotDePasse())) {
 			log.warn("Suppression du compte {} refusée : mot de passe incorrect", pseudo);
 			throw new BusinessException("Le mot de passe est incorrect.");
 		}
-		utilisateurDAO.deleteById(pseudo);
-		log.info("Compte supprimé : {}", pseudo);
+
+		// 3. Anonymiser et désactiver le compte
+		log.debug("Mot de passe vérifié, anonymisation du compte {}", pseudo);
+		gestionCompteService.supprimerCompte(pseudo);
+		log.info("Compte anonymisé et désactivé : {}", pseudo);
 	}
 
 	@Transactional
@@ -182,6 +193,7 @@ public class UtilisateurService {
 
 	private void verifierRempli(String valeur, String message) {
 		if (valeur == null || valeur.isBlank()) {
+			log.warn("Validation échouée : {}", message);
 			throw new BusinessException(message);
 		}
 	}
@@ -224,6 +236,7 @@ public class UtilisateurService {
 
 	// Liste de tous les utilisateurs pour l'administration.
 	public List<Utilisateur> listerUtilisateurs() {
+		log.debug("Liste des utilisateurs demandée");
 		return utilisateurDAO.findAll();
 	}
 }

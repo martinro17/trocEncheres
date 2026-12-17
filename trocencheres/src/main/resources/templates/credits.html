@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/layout :: layout(
+          titrePage=~{::title},
+          contenuPage=~{::main},
+          ressourcesSupp=~{},
+          scripts=~{::#scripts}
+      )}">
+    <head>
+        <title th:text="#{credits.title}">Acheter des crédits</title>
+    </head>
+    <body>
+        <main class="main-content">
+            <h1 th:text="#{credits.title}">Acheter des crédits</h1>
+            <p th:if="${erreur}" th:text="${erreur}" class="alert alert-danger"></p>
+            <form th:action="@{/profil/credits}" method="post">
+                <label for="montant" th:text="#{credits.amount}">
+                    Nombre de crédits :
+                </label>
+                <input type="number" id="montant" name="montant"
+                    min="1" max="999" required>
+                <button type="submit" class="btn btn-success"
+                        th:text="#{credits.buy}">
+                    Acheter
+                </button>
+            </form>
+            <a th:href="@{/profil}" class="btn btn-secondary"
+            th:text="#{credits.back}">
+                Retour au profil
+            </a>
+        </main>
+        <th:block id="scripts"></th:block>
+    </body>
+</html>

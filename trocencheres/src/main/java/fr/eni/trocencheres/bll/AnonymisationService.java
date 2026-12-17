@@ -5,6 +5,8 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -22,17 +24,17 @@ import fr.eni.trocencheres.dal.UtilisateurDAO;
 @Service
 public class AnonymisationService {
 
+    private static final Logger log =
+            LoggerFactory.getLogger(AnonymisationService.class);
+
     private static final int STATUT_NON_COMMENCEE = 0;
     private static final int STATUT_EN_COURS = 1;
-    private static final int STATUT_CLOTUREE = 2;
-    private static final int STATUT_LIVREE = 3;
     private static final int STATUT_ANNULEE = 100;
 
     private final UtilisateurDAO utilisateurDAO;
     private final ArticleAVendreDAO articleDAO;
     private final EnchereDAO enchereDAO;
     private final AnonymisationDAO anonymisationDAO;
-    
     private final ArticleAVendreService articleAVendreService;
 
     private final PasswordEncoder passwordEncoder =
@@ -55,24 +57,27 @@ public class AnonymisationService {
     @Transactional
     public void anonymiserCompte(String pseudo) {
 
+        log.info("Anonymisation du compte {} demandée", pseudo);
+
         // 1. Récupération du compte
         Utilisateur utilisateur = utilisateurDAO.findById(pseudo);
-        
+
         if (utilisateur == null) {
             throw new BusinessException("Utilisateur introuvable.");
         }
-        
+
         // 2. Vérification des transactions en cours
         verifierAbsenceTransactionsEnCours(pseudo);
 
-        // 3. Récupération des ventes du vendeur
-        annulerVentesEtRembourser(pseudo);
+        // 3. Création d'une adresse neutre
+        Adresse adresseNeutre = anonymisationDAO.creerAdresseNeutre();
 
-        // 4. Création d'une adresse neutre
-        Adresse adresseNeutre =
-                anonymisationDAO.creerAdresseNeutre();
+        log.debug(
+                "Adresse neutre créée pour l'anonymisation du compte {}",
+                pseudo
+        );
 
-        // 5. Neutralisation des informations personnelles
+        // 4. Neutralisation des informations personnelles
         utilisateur.setNom("Anonymise");
         utilisateur.setPrenom("Anonymise");
         utilisateur.setEmail(
@@ -89,24 +94,33 @@ public class AnonymisationService {
         utilisateur.setCredit(0);
         utilisateur.setAdmin(false);
 
-        // 6. Enregistrement du compte modifié
+        // 5. Enregistrement du compte modifié
         utilisateurDAO.update(utilisateur);
+
+        log.info("Compte {} anonymisé", pseudo);
     }
 
     private void annulerVente(ArticleAVendre article) {
 
         article.setStatut(STATUT_ANNULEE);
-
         articleDAO.update(article);
+
+        log.info(
+                "Vente {} annulée (anonymisation du vendeur)",
+                article.getId()
+        );
     }
 
-    private void rembourserMeilleurEncherisseur(
-            ArticleAVendre article) {
+    private void rembourserMeilleurEncherisseur(ArticleAVendre article) {
 
         List<Enchere> encheres =
                 enchereDAO.findByArticleAVendreId(article.getId());
 
         if (encheres.isEmpty()) {
+            log.debug(
+                    "Aucune enchère à rembourser sur l'article {}",
+                    article.getId()
+            );
             return;
         }
 
@@ -132,30 +146,41 @@ public class AnonymisationService {
                 pseudoEncherisseur,
                 nouveauCredit
         );
+
+        log.info(
+                "{} points remboursés à {} (article {}, vente annulée)",
+                meilleureEnchere.getMontant(),
+                pseudoEncherisseur,
+                article.getId()
+        );
     }
-    
+
     @Transactional
     public void annulerVentesEtRembourser(String pseudo) {
 
         List<ArticleAVendre> articles =
                 articleDAO.findByVendeurPseudo(pseudo);
 
+        log.debug(
+                "{} vente(s) trouvée(s) pour le vendeur {}",
+                articles.size(),
+                pseudo
+        );
+
         for (ArticleAVendre article : articles) {
 
             int statut = article.getStatut();
 
             if (statut == STATUT_NON_COMMENCEE) {
-
                 annulerVente(article);
 
             } else if (statut == STATUT_EN_COURS) {
-
                 rembourserMeilleurEncherisseur(article);
                 annulerVente(article);
             }
         }
     }
-    
+
     public void verifierAbsenceTransactionsEnCours(String pseudo) {
 
         // 1. Vérifier les ventes dont l'utilisateur est le vendeur
@@ -183,7 +208,7 @@ public class AnonymisationService {
             }
         }
 
-     // 2. Vérifier les enchères déposées par l'utilisateur
+        // 2. Vérifier les enchères déposées par l'utilisateur
         List<Enchere> encheres =
                 enchereDAO.findByAcquereurPseudo(pseudo);
 
@@ -192,11 +217,13 @@ public class AnonymisationService {
             ArticleAVendre article = enchere.getArticleAVendre();
 
             // Vente clôturée : vérifier si l'utilisateur a remporté l'article
-            if (article.getStatut() == ArticleAVendreService.STATUT_CLOTUREE) {
+            if (article.getStatut()
+                    == ArticleAVendreService.STATUT_CLOTUREE) {
 
                 boolean utilisateurGagnant =
                         articleAVendreService.gagnant(article.getId())
-                                .map(gagnant -> gagnant.getPseudo().equals(pseudo))
+                                .map(gagnant ->
+                                        gagnant.getPseudo().equals(pseudo))
                                 .orElse(false);
 
                 if (utilisateurGagnant) {
@@ -207,7 +234,8 @@ public class AnonymisationService {
             }
 
             // Vente en cours : vérifier si l'utilisateur est le meilleur enchérisseur
-            if (article.getStatut() == ArticleAVendreService.STATUT_EN_COURS) {
+            if (article.getStatut()
+                    == ArticleAVendreService.STATUT_EN_COURS) {
 
                 List<Enchere> encheresArticle =
                         enchereDAO.findByArticleAVendreId(article.getId());
@@ -215,7 +243,9 @@ public class AnonymisationService {
                 boolean meilleurEncherisseur =
                         encheresArticle.stream()
                                 .max((e1, e2) -> Integer.compare(
-                                        e1.getMontant(), e2.getMontant()))
+                                        e1.getMontant(),
+                                        e2.getMontant()
+                                ))
                                 .map(meilleureEnchere ->
                                         meilleureEnchere.getAcquereur()
                                                 .getPseudo().equals(pseudo))
