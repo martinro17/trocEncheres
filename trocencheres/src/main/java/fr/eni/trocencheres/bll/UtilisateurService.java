@@ -26,12 +26,15 @@ public class UtilisateurService {
 
 	private final UtilisateurDAO utilisateurDAO;
 	private final AdresseDAO adresseDAO;
+	private final GestionCompteService gestionCompteService;
 
 	private final PasswordEncoder passwordEncoder = PasswordEncoderFactories.createDelegatingPasswordEncoder();
 
-	public UtilisateurService(UtilisateurDAO utilisateurDAO, AdresseDAO adresseDAO) {
+	public UtilisateurService(UtilisateurDAO utilisateurDAO, AdresseDAO adresseDAO,
+			GestionCompteService gestionCompteService) {
 		this.utilisateurDAO = utilisateurDAO;
 		this.adresseDAO = adresseDAO;
+		this.gestionCompteService = gestionCompteService;
 	}
 
 	// Inscription : contrôles, mot de passe chiffré, 10 points offerts.
@@ -149,13 +152,19 @@ public class UtilisateurService {
 
 	@Transactional
 	public void supprimerCompte(String pseudo, String motDePasse) {
+		// 1. Récupérer l'utilisateur
 		Utilisateur utilisateur = consulterProfil(pseudo);
+
+		// 2. Vérifier son mot de passe
 		if (!passwordEncoder.matches(motDePasse, utilisateur.getMotDePasse())) {
 			log.warn("Suppression du compte {} refusée : mot de passe incorrect", pseudo);
 			throw new BusinessException("Le mot de passe est incorrect.");
 		}
-		utilisateurDAO.deleteById(pseudo);
-		log.info("Compte supprimé : {}", pseudo);
+
+		// 3. Anonymiser et désactiver le compte
+		log.debug("Mot de passe vérifié, anonymisation du compte {}", pseudo);
+		gestionCompteService.supprimerCompte(pseudo);
+		log.info("Compte anonymisé et désactivé : {}", pseudo);
 	}
 
 	@Transactional
