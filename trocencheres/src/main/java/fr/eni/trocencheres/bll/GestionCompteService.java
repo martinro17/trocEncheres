@@ -25,15 +25,22 @@ public class GestionCompteService {
     @Transactional
     public void desactiverCompte(String pseudo) {
 
-        // 1. Annuler les ventes et rembourser les enchérisseurs
-        anonymisationService.annulerVentesEtRembourser(pseudo);
+        anonymisationService.verifierAbsenceTransactionsEnCours(pseudo);
 
-        // 2. Désactiver le compte
         modifierStatut(pseudo, false);
     }
     
     @Transactional
     public void reactiverCompte(String pseudo) {
         modifierStatut(pseudo, true);
+    }
+    
+    @Transactional
+    public void supprimerCompte(String pseudo) {
+        // 1. Anonymiser le compte et préserver l'historique
+        anonymisationService.anonymiserCompte(pseudo);
+
+        // 2. Désactiver le compte
+        modifierStatut(pseudo, false);
     }
 }
