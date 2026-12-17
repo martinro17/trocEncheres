@@ -79,17 +79,21 @@ public class EnchereService {
 			creditDisponible += meilleure.get().getMontant();
 		}
 		if (montant > creditDisponible) {
-			log.warn("Enchère refusée : crédit insuffisant pour {} sur l'article {}", pseudoEncherisseur, articleId);
+			log.warn(
+					"Enchère refusée : crédit insuffisant pour {} sur l'article {} (montant : {}, crédit disponible : {})",
+					pseudoEncherisseur, articleId, montant, creditDisponible);
 			throw new BusinessException("Crédit insuffisant pour cette enchère.");
 		}
 		// Remboursement de l'ancien meilleur enchérisseur
 		meilleure.ifPresent(ancienne -> {
 			Utilisateur ancien = ancienne.getAcquereur();
 			utilisateurDAO.updateCredit(ancien.getPseudo(), ancien.getCredit() + ancienne.getMontant());
+			log.info("{} points remboursés à {} (article {})", ancienne.getMontant(), ancien.getPseudo(), articleId);
 		});
 		// Débit du nouvel enchérisseur
 		int nouveauCredit = creditDisponible - montant;
 		utilisateurDAO.updateCredit(pseudoEncherisseur, nouveauCredit);
+		log.info("{} points débités à {} (article {})", montant, pseudoEncherisseur, articleId);
 		// On enregistre l'enchère
 		Enchere enchere = new Enchere(LocalDateTime.now(), montant, encherisseur, article);
 		enchereDAO.save(enchere);
