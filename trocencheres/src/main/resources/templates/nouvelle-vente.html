@@ -67,13 +67,17 @@
                 <div>
                     <label for="dateDebut" th:text="#{sell.startDate}">Début de l'enchère (*) :</label>
                     <input type="date" id="dateDebut"
-                        th:field="*{dateDebutEncheres}" required>
+                        th:field="*{dateDebutEncheres}"
+                        th:attr="min=${#temporals.format(#temporals.createNow(), 'yyyy-MM-dd')}"
+                        required>
                 </div>
 
                 <div>
                     <label for="dateFin" th:text="#{sell.endDate}">Fin de l'enchère (*) :</label>
                     <input type="date" id="dateFin"
-                        th:field="*{dateFinEncheres}" required>
+                        th:field="*{dateFinEncheres}"
+                        th:attr="min=${#temporals.format(#temporals.createNow().plusDays(1), 'yyyy-MM-dd')}"
+                        required>
                 </div>
 
                 <button type="submit" name="action" value="suivant"
