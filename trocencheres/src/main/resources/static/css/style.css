@@ -1,0 +1,88 @@
+
+/* =========================================
+   IDENTITÉ VISUELLE - TROC-ENCHÈRES
+   ========================================= */
+
+:root {
+    --vert-fonce: #294c35;
+    --vert-principal: #47765b;
+    --vert-survol: #365f47;
+    --vert-clair: #edf2ec;
+    --vert-tres-clair: #f5f7f3;
+
+    --fond-page: #f8f9f6;
+    --blanc: #ffffff;
+
+    --texte-principal: #333d35;
+    --texte-secondaire: #667568;
+    --bordure: #dce4dc;
+
+    --rouge-action: #a33d35;
+
+    --rayon: 10px;
+}
+
+/* =========================================
+   STRUCTURE GÉNÉRALE
+   ========================================= */
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--fond-page);
+    color: var(--texte-principal);
+}
+
+body > main {
+    flex: 1;
+}
+
+.main-content h1 {
+    color: #294c35;
+    text-align: center;
+    margin-bottom: 25px;
+    font-weight: 700;
+}
+
+/* =========================================
+   FOOTER
+   ========================================= */
+
+.site-footer {
+    background-color: var(--vert-fonce);
+    color: var(--blanc);
+    padding: 18px 30px;
+    margin-top: 40px;
+}
+
+.footer-content {
+    max-width: 1600px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.footer-content p {
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+.footer-content p:last-child {
+    color: #dce8dd;
+    font-size: 0.85rem;
+}
+
+/* =========================================
+   RESPONSIVE GLOBAL
+   ========================================= */
+
+@media (max-width: 600px) {
+    .footer-content {
+        flex-direction: column;
+        text-align: center;
+        gap: 8px;
+    }
+}

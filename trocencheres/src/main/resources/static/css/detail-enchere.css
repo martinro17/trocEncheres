@@ -1,0 +1,283 @@
+/* ========================================
+   PAGE DETAIL D'UNE VENTE
+======================================== */
+
+.main-content {
+    max-width: 850px;
+    margin: 35px auto;
+    padding: 32px;
+    background: #ffffff;
+    border-radius: 18px;
+    box-shadow: 0 4px 20px rgba(35, 65, 45, 0.08);
+    box-sizing: border-box;
+    color: #39443c;
+    line-height: 1.6;
+}
+
+/* Titre principal */
+.main-content h1 {
+    color: #294c35;
+    text-align: center;
+    font-size: 2rem;
+    font-weight: 700;
+    margin: 0 0 30px;
+    padding-bottom: 18px;
+    border-bottom: 2px solid #e8eee9;
+}
+
+/* Sous-titres */
+.main-content h2,
+.main-content h3 {
+    color: #294c35;
+    font-weight: 700;
+}
+
+.main-content h2 {
+    font-size: 1.25rem;
+    margin: 0 0 18px;
+}
+
+.main-content h3 {
+    font-size: 1.2rem;
+    margin: 0 0 12px;
+}
+
+/* Sections */
+.main-content section {
+    margin-bottom: 24px;
+}
+
+/* Blocs d'informations */
+.main-content section > div {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    padding: 12px 16px;
+    margin-bottom: 10px;
+    background: #f7f9f7;
+    border: 1px solid #edf1ed;
+    border-radius: 10px;
+}
+
+/* Labels */
+.main-content section > div p:first-child,
+.main-content label,
+.main-content > div > p:first-child {
+    color: #294c35;
+    font-weight: 700;
+    font-size: 0.95rem;
+}
+
+/* Valeurs */
+.main-content p {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Photo de l'article */
+.main-content img {
+    display: block;
+    width: 100%;
+    max-width: 350px;
+    max-height: 350px;
+    height: auto;
+    object-fit: contain;
+    margin: 15px auto;
+    padding: 10px;
+    background: #f7f9f7;
+    border: 1px solid #e5ebe6;
+    border-radius: 14px;
+    box-sizing: border-box;
+}
+
+/* Formulaires */
+.main-content form {
+    margin: 18px 0;
+}
+
+/* Labels de formulaire */
+.main-content label {
+    display: block;
+    margin-bottom: 8px;
+}
+
+/* Champs de saisie */
+.main-content input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #d5ddd7;
+    border-radius: 9px;
+    background: #fff;
+    color: #333;
+    font-family: inherit;
+    font-size: 1rem;
+    box-sizing: border-box;
+    margin: 6px 0 14px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.main-content input:focus {
+    outline: none;
+    border-color: #198754;
+    box-shadow: 0 0 0 3px rgba(25, 135, 84, 0.12);
+}
+
+/* Validation */
+.main-content input:user-invalid {
+    border-color: #dc3545;
+}
+
+.main-content input:user-valid {
+    border-color: #198754;
+}
+
+/* Champ photo */
+.main-content input[type="file"] {
+    padding: 10px;
+    background: #f7f9f7;
+    cursor: pointer;
+}
+
+/* Boutons */
+.main-content button,
+.main-content .btn-success {
+    display: inline-block;
+    padding: 12px 22px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 9px;
+    background: #198754;
+    color: #fff;
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.main-content button:hover,
+.main-content .btn-success:hover {
+    background: #146c43;
+    transform: translateY(-2px);
+}
+
+/* Annuler la vente */
+.main-content form[action*="annuler-vente"] button {
+    background: #a33d35;
+}
+
+.main-content form[action*="annuler-vente"] button:hover {
+    background: #832f29;
+}
+
+/* Modifier la vente */
+.main-content a[href*="modifier-vente"] {
+    display: inline-block;
+    padding: 11px 22px;
+    margin-top: 10px;
+    border: 1px solid #d5ddd7;
+    border-radius: 9px;
+    background: #eef3ef;
+    color: #294c35;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background 0.2s;
+}
+
+.main-content a[href*="modifier-vente"]:hover {
+    background: #dce8df;
+}
+
+/* Liens */
+.main-content a:not(.btn-success):not([href*="modifier-vente"]) {
+    color: #36734b;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.main-content a:not(.btn-success):not([href*="modifier-vente"]):hover {
+    text-decoration: underline;
+}
+
+/* Messages d'erreur */
+.main-content [role="alert"] {
+    padding: 12px 16px;
+    margin-bottom: 20px;
+    border-radius: 9px;
+    background: #fff0f0;
+    border: 1px solid #f1c5c5;
+    color: #a33d35;
+    font-size: 0.95rem;
+}
+
+/* Liste des enchérisseurs */
+.main-content > div > div {
+    margin-top: 10px;
+}
+
+.main-content > div > div > p {
+    padding: 12px 15px;
+    margin-bottom: 8px;
+    background: #f7f9f7;
+    border: 1px solid #edf1ed;
+    border-radius: 9px;
+}
+
+/* Liste des enchérisseurs - titre */
+.main-content > div > p:first-child {
+    margin-bottom: 12px;
+    font-size: 1.1rem;
+}
+
+/* Bloc de vente remportée */
+.main-content section > div:has(h3) {
+    background: #eef6ef;
+    border-color: #d5e7d8;
+}
+
+/* ========================================
+   TABLETTES ET MOBILES
+======================================== */
+
+@media (max-width: 767px) {
+    .main-content {
+        margin: 15px;
+        padding: 20px 16px;
+        border-radius: 12px;
+    }
+
+    .main-content h1 {
+        font-size: 1.55rem;
+        margin-bottom: 22px;
+    }
+
+    .main-content img {
+        max-width: 100%;
+        max-height: 280px;
+    }
+
+    .main-content button,
+    .main-content .btn-success {
+        max-width: 100%;
+    }
+}
+
+/* Petits smartphones */
+@media (max-width: 400px) {
+    .main-content {
+        margin: 8px;
+        padding: 16px 12px;
+    }
+
+    .main-content h1 {
+        font-size: 1.35rem;
+    }
+
+    .main-content button,
+    .main-content .btn-success {
+        padding: 11px 16px;
+        font-size: 0.9rem;
+    }
+}

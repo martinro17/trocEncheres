@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+	th:replace="~{layout/layout :: layout(
+          titrePage=~{::title},
+          contenuPage=~{::main},
+          ressourcesSupp=~{::#ressources-css},
+          scripts=~{::#scripts}
+      )}">
+
+    <head>
+        <title th:text="#{profile.title}">Profil - Troc-Enchères</title>
+        <th:block id="ressources-css">
+            <link rel="stylesheet" data-th-href="@{/css/profil.css}" />
+        </th:block>
+    </head>
+
+    <body>
+        <main class="main-content">
+
+            <!-- Titre = pseudo du profil consulté -->
+            <h1 th:text="${utilisateur.pseudo}">pseudo</h1>
+            <p th:if="${succes}" th:text="${succes}" class="alert alert-success"></p>
+            <section>
+                <div>
+                    <p th:text="#{profile.firstName}">Prénom :</p>
+                    <p th:text="${utilisateur.prenom}">Prénom</p>
+                </div>
+
+                <div>
+                    <p th:text="#{profile.lastName}">Nom :</p>
+                    <p th:text="${utilisateur.nom}">Nom</p>
+                </div>
+
+                <div>
+                    <p th:text="#{profile.email}">Email :</p>
+                    <p th:text="${utilisateur.email}">email@exemple.fr</p>
+                </div>
+
+                <div>
+                    <p th:text="#{profile.phone}">Téléphone :</p>
+                    <p th:text="${utilisateur.telephone}">0600000000</p>
+                </div>
+
+                <div th:if="${monProfil}" class="profile-actions">
+                    <a th:href="@{/profil/modifier}"
+                    class="btn btn-success"
+                    th:text="#{profile.edit}">
+                        Modifier
+                    </a>
+
+                    <a th:href="@{/profil/credits}"
+                    class="btn btn-success"
+                    th:text="#{profile.buyCredits}">
+                        Acheter des crédits
+                    </a>
+                </div>
+
+                <div th:unless="${monProfil}" class="profile-actions">
+                    <a th:href="@{/}"
+                    class="btn btn-success"
+                    th:text="#{profile.back}">
+                        Retour
+                    </a>
+                </div>
+
+            </section>
+        </main>
+
+        <th:block id="scripts">
+        </th:block>
+    </body>
+</html>

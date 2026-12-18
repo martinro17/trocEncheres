@@ -1,0 +1,429 @@
+
+/* =========================================
+   PAGE D'ACCUEIL - TROC-ENCHÈRES
+   ========================================= */
+
+/* =========================================
+   CONTENU GÉNÉRAL
+   ========================================= */
+
+.main-content {
+    width: 96%;
+    max-width: 1600px;
+    margin: 35px auto;
+    padding: 0 20px;
+    color: var(--texte-principal);
+}
+
+.main-content > h1 {
+    color: var(--vert-fonce);
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 30px;
+}
+
+/* =========================================
+   RECHERCHE D'ARTICLES
+   ========================================= */
+
+.section-recherche {
+    background-color: var(--blanc);
+    padding: 25px 30px;
+    border: 1px solid var(--bordure);
+    border-radius: var(--rayon);
+    margin-bottom: 30px;
+}
+
+.section-recherche h2 {
+    color: var(--vert-fonce);
+    font-size: 1.3rem;
+    font-weight: 600;
+    margin-bottom: 20px;
+}
+
+.section-recherche form {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 15px;
+}
+
+/* Champs de recherche */
+
+.section-recherche form > div:not(.actions-recherche) {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+    min-width: 220px;
+}
+
+.section-recherche label {
+    font-weight: 500;
+    color: var(--texte-principal);
+}
+
+.section-recherche input[type="text"],
+.section-recherche select {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 14px;
+    border: 1px solid var(--bordure);
+    border-radius: 7px;
+    background-color: var(--blanc);
+    color: var(--texte-principal);
+    font-size: 0.95rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.section-recherche input:focus,
+.section-recherche select:focus {
+    border-color: var(--vert-principal);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(71, 118, 91, 0.12);
+}
+
+/* Actions de recherche */
+
+.actions-recherche {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.actions-recherche button {
+    min-height: 44px;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 7px;
+    background-color: var(--vert-principal);
+    color: var(--blanc);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.actions-recherche button:hover {
+    background-color: var(--vert-survol);
+}
+
+.actions-recherche .btn-reset {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 20px;
+    border: 1px solid var(--bordure);
+    border-radius: 7px;
+    color: var(--texte-principal);
+    background-color: var(--vert-tres-clair);
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+}
+
+.actions-recherche .btn-reset:hover {
+    background-color: var(--vert-clair);
+}
+
+/* Récapitulatif des filtres */
+
+.recap-filtres {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 18px 0 0;
+    color: var(--texte-secondaire);
+    font-size: 0.9rem;
+}
+
+.recap-filtres span:not(:first-child) {
+    padding: 4px 10px;
+    background-color: var(--vert-tres-clair);
+    border-radius: 20px;
+    color: var(--vert-fonce);
+}
+
+/* =========================================
+   FILTRES ACHATS / VENTES
+   ========================================= */
+
+.section-filtres-personnels {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-bottom: 30px;
+    padding: 20px 25px;
+    background-color: var(--vert-clair);
+    border-radius: var(--rayon);
+}
+
+.section-filtres-personnels h2 {
+    color: var(--vert-fonce);
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin: 0;
+}
+
+/* Choix Achats / Ventes */
+
+.choix-type-encheres {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.choix-type-encheres input[type="radio"] {
+    width: 17px;
+    height: 17px;
+    accent-color: var(--vert-principal);
+    cursor: pointer;
+}
+
+.choix-type-encheres label {
+    color: var(--texte-principal);
+    font-weight: 500;
+    cursor: pointer;
+}
+
+/* Sélecteurs de filtres */
+
+.choix-filtre {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.choix-filtre select {
+    min-width: 220px;
+    min-height: 42px;
+    padding: 8px 12px;
+    border: 1px solid var(--bordure);
+    border-radius: 7px;
+    background-color: var(--blanc);
+    color: var(--texte-principal);
+}
+
+#form-filtres-personnels {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    margin: 0;
+}
+
+/* Espacement entre les boutons radio */
+#form-filtres-personnels .choix-type-encheres {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+/* Alignement de la liste déroulante */
+#form-filtres-personnels .choix-filtre {
+    display: flex;
+    align-items: center;
+    margin-left: 5px;
+}
+
+/* Apparence de la liste */
+#form-filtres-personnels select {
+    min-width: 190px;
+    padding: 8px 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    background-color: white;
+    font-size: 0.95rem;
+    cursor: pointer;
+}
+
+/* =========================================
+   RÉSULTATS DES ENCHÈRES
+   ========================================= */
+
+.main-cards {
+    margin-top: 30px;
+}
+
+.main-cards > h2 {
+    color: var(--vert-fonce);
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 22px;
+}
+
+/* Grille des cartes */
+
+.main-cards > div {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 22px;
+}
+
+/* Carte individuelle */
+
+.main-cards article {
+    background-color: var(--blanc);
+    border: 1px solid var(--bordure);
+    border-radius: var(--rayon);
+    padding: 22px;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.main-cards article:hover {
+    border-color: var(--vert-principal);
+    transform: translateY(-3px);
+}
+
+/* Informations de la carte */
+
+.main-cards article h3 {
+    color: var(--vert-fonce);
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 18px;
+}
+
+.main-cards article p {
+    color: var(--texte-secondaire);
+    font-size: 0.95rem;
+    margin-bottom: 12px;
+}
+
+.main-cards article p:first-of-type {
+    color: var(--vert-principal);
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+/* Images des articles */
+.main-cards article .article-image {
+    width: 200px;
+    height: 200px;
+    margin: 0 auto 18px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #f5f5f5;
+}
+
+/* Image */
+.main-cards article .article-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: 12px;
+    display: block;
+    transition: transform 0.2s ease;
+}
+
+/* Hover */
+.main-cards article .article-image img:hover {
+    transform: scale(1.03);
+}
+
+.pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin: 30px 0;
+}
+
+.pagination a {
+    padding: 8px 14px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    text-decoration: none;
+    color: #333;
+}
+
+.pagination a:hover {
+    background-color: #eee;
+}
+
+.pagination a.active {
+    background-color: #333;
+    color: white;
+    border-color: #333;
+}
+
+/* =========================================
+   RESPONSIVE
+   ========================================= */
+
+/* Version mobile */
+@media (max-width: 600px) {
+    .main-cards article .article-image img {
+        width: 160px;
+        height: 160px;
+    }
+}
+
+@media (max-width: 768px) {
+
+    .main-content {
+        width: 100%;
+        padding: 0 15px;
+        margin: 25px auto;
+    }
+
+    .main-content > h1 {
+        font-size: 1.6rem;
+    }
+
+    .section-recherche {
+        padding: 20px;
+    }
+
+    .section-recherche form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .section-recherche form > div {
+        width: 100%;
+    }
+
+    .actions-recherche {
+        flex-wrap: wrap;
+    }
+
+    .section-filtres-personnels {
+    	align-items: flex-start;
+    	flex-direction: column;
+    }
+
+    .choix-filtre {
+        width: 100%;
+    }
+
+    .choix-filtre select {
+        width: 100%;
+    }
+
+    .main-cards > div {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .actions-recherche {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .actions-recherche button,
+    .actions-recherche .btn-reset {
+        width: 100%;
+    }
+
+    .recap-filtres {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}

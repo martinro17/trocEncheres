@@ -1,0 +1,70 @@
+```html
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/layout :: layout(
+          titrePage=~{::title},
+          contenuPage=~{::main},
+          ressourcesSupp=~{::#ressources-css},
+          scripts=~{::#scripts}
+      )}">
+
+<head>
+    <title th:text="#{deleteProfile.title}">Supprimer mon profil</title>
+
+    <th:block id="ressources-css">
+        <!-- CSS spécifique à la page -->
+        <link rel="stylesheet" th:href="@{/css/supprimer.css}" />
+    </th:block>
+</head>
+
+<body>
+    <main class="main-content">
+
+        <h1 th:text="#{deleteProfile.heading}">Supprimer mon profil</h1>
+
+        <section>
+            <p th:text="#{deleteProfile.warning}">
+                Vous êtes sur le point de supprimer votre profil.
+                Attention, ce choix est irréversible.
+            </p>
+
+            <form th:action="@{/profil/supprimer}"
+                  method="post"
+                  class="supprimer-profil-form">
+
+                <div>
+                    <label for="motDePasse" th:text="#{deleteProfile.password}">
+                        Mot de passe (*) :
+                    </label>
+
+                    <input type="password"
+                           name="motDePasse"
+                           id="motDePasse"
+                           required>
+
+                    <p th:if="${erreur}"
+                       th:text="${erreur}"
+                       role="alert"></p>
+                </div>
+
+                <div>
+                    <button type="submit" th:text="#{deleteProfile.confirm}">
+                        Valider la suppression du profil
+                    </button>
+
+                    <a th:href="@{/profil}" th:text="#{deleteProfile.cancel}">
+                        Annuler
+                    </a>
+                </div>
+
+            </form>
+        </section>
+
+    </main>
+
+    <th:block id="scripts">
+    </th:block>
+</body>
+</html>
+```

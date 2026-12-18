@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/layout :: layout(
+          titrePage=~{::title},
+          contenuPage=~{::main},
+          ressourcesSupp=~{::#ressources-css},
+          scripts=~{::#scripts}
+      )}">
+
+<head>
+    <title th:text="#{admin.users}">Gestion des utilisateurs</title>
+
+    <th:block id="ressources-css">
+        <link rel="stylesheet" th:href="@{/css/admin.css}" />
+    </th:block>
+</head>
+
+<body>
+<main class="main-content admin-page">
+    <div class="container py-4">
+
+        <h1 class="text-center mb-4" th:text="#{admin.users}">
+            Gestion des utilisateurs
+        </h1>
+
+        <div th:if="${success}" class="alert alert-success"
+             th:text="${success}"></div>
+
+        <div th:if="${erreur}" class="alert alert-danger"
+             th:text="${erreur}"></div>
+             
+             <div class="mb-3">
+			    <label for="recherche-utilisateur" class="form-label">
+			        Rechercher un utilisateur
+			    </label>
+			
+			    <input type="text"
+			           id="recherche-utilisateur"
+			           class="form-control"
+			           placeholder="Pseudo, nom, email, rôle, statut...">
+			</div>
+
+        <div class="admin-card">
+            <div class="table-responsive">
+
+                <table id="table-utilisateurs" class="table admin-table align-middle">
+
+                    <thead>
+                    <tr>
+                        <th th:text="#{admin.users.pseudo}">Pseudo</th>
+                        <th th:text="#{admin.users.name}">Nom</th>
+                        <th th:text="#{admin.users.firstname}">Prénom</th>
+                        <th th:text="#{admin.users.email}">Email</th>
+                        <th th:text="#{admin.users.credit}">Crédit</th>
+                        <th th:text="#{admin.users.role}">Rôle</th>
+                        <th th:text="#{admin.users.status}">Statut</th>
+						<th class="col-actions" th:text="#{admin.users.actions}">Actions</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+                    <tr th:each="utilisateur : ${utilisateurs}" class="ligne-utilisateur">
+
+                        <td>
+						    <a th:href="@{/profil/{pseudo}(pseudo=${utilisateur.pseudo})}"
+						       th:text="${utilisateur.pseudo}"
+						       class="text-decoration-none fw-semibold">
+						    </a>
+						</td>
+                        <td th:text="${utilisateur.nom}"></td>
+                        <td th:text="${utilisateur.prenom}"></td>
+                        <td th:text="${utilisateur.email}"></td>
+                        <td th:text="${utilisateur.credit}"></td>
+
+                        <td>
+                            <span th:if="${utilisateur.admin}"
+                                  th:text="#{admin.users.administrator}">
+                                Administrateur
+                            </span>
+
+                            <span th:unless="${utilisateur.admin}"
+                                  th:text="#{admin.users.member}">
+                                Membre
+                            </span>
+                        </td>
+                        
+                        <!-- Statut du compte -->
+						<td>
+						    <span th:if="${utilisateur.email != null
+						                   and utilisateur.email.endsWith('@example.invalid')}">
+						        Supprimé
+						    </span>
+						
+						    <span th:if="${utilisateur.email == null
+						                   or !utilisateur.email.endsWith('@example.invalid')}"
+						          th:text="${utilisateur.actif ? 'Actif' : 'Désactivé'}">
+						    </span>
+						</td>
+						
+						<!-- Actions -->
+						<td class="col-actions">
+						    <div class="d-flex flex-nowrap gap-2">
+						
+						        <!-- Désactiver -->
+						        <form th:if="${utilisateur.actif
+						                      and !utilisateur.email.endsWith('@example.invalid')}"
+						              th:action="@{/admin/utilisateurs/{pseudo}/desactiver(pseudo=${utilisateur.pseudo})}"
+						              method="post"
+						              onsubmit="return confirm('Voulez-vous vraiment désactiver ce compte ?');">
+						
+						            <button type="submit" class="btn btn-warning btn-sm">
+						                Désactiver
+						            </button>
+						        </form>
+						
+						        <!-- Réactiver -->
+						        <form th:if="${!utilisateur.actif
+						                      and !utilisateur.email.endsWith('@example.invalid')}"
+						              th:action="@{/admin/utilisateurs/{pseudo}/reactiver(pseudo=${utilisateur.pseudo})}"
+						              method="post"
+						              onsubmit="return confirm('Voulez-vous vraiment réactiver ce compte ?');">
+						
+						            <button type="submit" class="btn btn-success btn-sm">
+						                Réactiver
+						            </button>
+						        </form>
+						
+						        <!-- Supprimer (anonymiser et désactiver) -->
+									<form th:if="${utilisateur.email != null
+									              and !utilisateur.email.endsWith('@example.invalid')}"
+									      th:action="@{/admin/utilisateurs/{pseudo}/supprimer(pseudo=${utilisateur.pseudo})}"
+									      method="post"
+									      onsubmit="return confirm('Voulez-vous vraiment supprimer ce compte ? Ses informations personnelles seront anonymisées et cette action est irréversible.');">
+									
+									    <button type="submit" class="btn btn-danger btn-sm">
+									        Supprimer
+									    </button>
+									</form>
+						
+						        <!-- Anonymiser -->
+						        <form th:action="@{/admin/utilisateurs/{pseudo}/anonymiser(pseudo=${utilisateur.pseudo})}"
+						              method="post"
+						              onsubmit="return confirm('Voulez-vous vraiment anonymiser ce compte ? Cette opération est difficilement réversible.');">
+						
+						            <button type="submit"
+						                    class="btn btn-secondary btn-sm"
+						                    th:disabled="${utilisateur.email != null and utilisateur.email.endsWith('@example.invalid')}">
+						                Anonymiser
+						            </button>
+						        </form>
+						
+						    </div>
+						</td>
+
+                    </tr>
+                    
+                    <tr id="aucun-resultat" hidden>
+					    <td colspan="8" class="text-center">
+					        Aucun utilisateur ne correspond à votre recherche.
+					    </td>
+					</tr>
+
+                    <tr th:if="${#lists.isEmpty(utilisateurs)}">
+                        <td colspan="8" class="text-center"
+                            th:text="#{admin.users.empty}">
+                            Aucun utilisateur enregistré.
+                        </td>
+                    </tr>
+                    </tbody>
+
+                </table>
+            </div>
+
+            <div class="mt-3">
+                <a th:href="@{/admin}" class="btn btn-outline-secondary"
+                   th:text="#{admin.back}">
+                    Retour à l'administration
+                </a>
+            </div>
+        </div>
+    </div>
+</main>
+
+<th:block id="scripts">
+    <script th:src="@{/js/recherche-utilisateurs.js}"></script>
+</th:block>
+</body>
+</html>

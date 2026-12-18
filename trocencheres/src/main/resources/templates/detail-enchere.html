@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/layout :: layout(
+          titrePage=~{::title},
+          contenuPage=~{::main},
+          ressourcesSupp=~{::#ressources-css},
+          scripts=~{::#scripts}
+      )}">
+
+    <head>
+        <title th:text="#{saleDetail.title}">Détail d'une vente - Troc-Enchères</title>
+        <th:block id="ressources-css">
+            <link rel="stylesheet" data-th-href="@{/css/detail-enchere.css}" />
+        </th:block>
+    </head>
+
+    <body>
+        <main class="main-content">
+
+            <h1 th:text="#{saleDetail.heading}">Détail d'une vente</h1>
+
+            <p th:if="${erreur}" th:text="${erreur}" role="alert"></p>
+
+            <section>
+                <div th:if="${gagnant != null}">
+                    <h3>Vente remportée</h3>
+                    <p>
+                        Acquéreur :
+                        <span th:text="${gagnant.pseudo}"></span>
+                    </p>
+                    <p>
+                        Montant remporté :
+                        <span th:text="${meilleureOffre.montant}"></span> points
+                    </p>
+                </div>
+
+                <form th:if="${maVente and article.statut == 2 and gagnant != null}"
+                    th:action="@{/encheres/{id}/livrer(id=${article.id})}"
+                    method="post"
+                    onsubmit="return confirm('Confirmer que le retrait a été effectué ?');">
+                    <button type="submit">Retrait effectué</button>
+                </form>
+
+                <div>
+                    <p th:text="#{saleDetail.article}">Article :</p>
+                    <p th:text="${article.nom}">Nom de l'article</p>
+                </div>
+
+                <div>
+                    <p th:text="#{saleDetail.category}">Catégorie :</p>
+                    <p th:text="${article.categorie.libelle}">Catégorie</p>
+                </div>
+
+                <div>
+                    <p th:text="#{saleDetail.description}">Description :</p>
+                    <p th:text="${article.description}">Description</p>
+                </div>
+
+                <div>
+                    <p th:text="#{saleDetail.startingPrice}">Mise à prix :</p>
+                    <p>
+                        <span th:text="${article.prixInitial}">1</span>
+                        <span th:text="#{saleDetail.points}">point(s)</span>
+                    </p>
+                </div>
+
+                <div>
+                    <p th:text="#{saleDetail.bestOffer}">Meilleure offre :</p>
+
+                    <p th:if="${meilleureOffre != null}">
+                        <span th:text="${meilleureOffre.montant}">8</span>
+                        <span th:text="#{saleDetail.points}">point(s)</span>
+                        <span th:text="#{saleDetail.by}">par</span>
+                        <a th:href="@{/profil/{pseudo}(pseudo=${meilleureOffre.acquereur.pseudo})}"
+                        th:text="${meilleureOffre.acquereur.pseudo}">pseudo</a>
+                    </p>
+
+                    <p th:unless="${meilleureOffre != null}"
+                    th:text="#{saleDetail.noOffer}">
+                        Aucune offre
+                    </p>
+                </div>
+
+                <div>
+                    <p th:text="#{saleDetail.startDate}">Début de l'enchère :</p>
+                    <p th:text="${#temporals.format(article.dateDebutEncheres, 'dd/MM/yyyy')}">
+                        01/06/2026
+                    </p>
+                </div>
+                
+                <div>
+                    <p th:text="#{saleDetail.endDate}">Fin de l'enchère :</p>
+                    <p th:text="${#temporals.format(article.dateFinEncheres, 'dd/MM/yyyy')}">
+                        01/06/2026
+                    </p>
+                </div>
+
+                <div>
+                    <p th:text="#{saleDetail.pickup}">Retrait :</p>
+                    <p th:if="${article.retrait != null}"
+                    th:text="${article.retrait.rue + ' ' + article.retrait.codePostal + ' ' + article.retrait.ville}">
+                        Adresse de retrait
+                    </p>
+                </div>
+
+                <div>
+                    <p th:text="#{saleDetail.seller}">Vendeur :</p>
+                    <a th:href="@{/profil/{pseudo}(pseudo=${article.vendeur.pseudo})}"
+                    th:text="${article.vendeur.pseudo}">pseudo</a>
+                </div>
+
+                <div th:if="${article.photo != null}">
+                    <img th:src="@{/uploads/{f}(f=${article.photo})}"
+                        th:alt="#{saleDetail.photo}"
+                        class="img-fluid"
+                        style="max-width: 250px;">
+                </div>
+
+                <section th:if="${maVente}">
+                    <h2>Ajouter ou modifier la photo</h2>
+                    <form th:action="@{/vendre/{id}/photo(id=${article.id})}"
+                        method="post"
+                        enctype="multipart/form-data">
+                        <input type="hidden" name="action" value="enregistrer">
+                        <label for="photo">Choisir une photo :</label>
+                        <input type="file"
+                            id="photo"
+                            name="photo"
+                            accept="image/*"
+                            required>
+                        <button type="submit">Enregistrer la photo</button>
+                    </form>
+                </section>
+
+                <section th:if="${maVente and article.getDateDebutEncheres().isAfter(now)}">
+                    <form th:action="@{/vendre/{id}/annuler-vente(id=${article.id})}"
+                        method="post">
+                        <button type="submit" th:text="#{saleDetail.delete}">
+                            Annuler la vente
+                        </button>
+                    </form>
+                </section>
+
+                <section th:if="${maVente and article.getDateDebutEncheres().isAfter(now)}">
+                    <a th:href="@{/vendre/{id}/modifier-vente(id=${article.id})}"
+                    th:text="#{saleDetail.modify}">
+                        Modifier la vente
+                    </a>
+                </section>
+            </section>
+
+            <section th:if="${!maVente and article.statut == 1}">
+                <form th:action="@{/encheres/{id}(id=${article.id})}" method="post">
+
+                    <label for="montant" th:text="#{saleDetail.myBid}">
+                        Mon enchère :
+                    </label>
+
+                    <input type="number" id="montant" name="montant" required
+                        th:min="${article.prixVente + 1}"
+                        th:max="${monCredit}">
+
+                    <button type="submit" class="btn btn-success"
+                            th:text="#{saleDetail.bid}">
+                        Enchérir
+                    </button>
+
+                </form>
+            </section>
+
+            <div>
+                <a th:href="@{/}" class="btn btn-success"
+                th:text="#{saleDetail.back}">
+                    Retour
+                </a>
+            </div>
+
+            <div>
+                <p>Liste des enchérisseurs :</p>
+                <div th:each="enchere : ${encherisseurs}">
+                    <p>
+                        <a th:href="@{/profil/{pseudo}
+                            (pseudo=${enchere.acquereur.pseudo})}"
+                        th:text="${enchere.acquereur.pseudo}">
+                            pseudo
+                        </a>
+                        <span th:text="${enchere.montant}"></span>
+                        point(s)
+                    </p>
+                </div>
+            </div>
+        </main>
+
+        <th:block id="scripts">
+        </th:block>
+    </body>
+</html>
